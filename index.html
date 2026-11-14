@@ -1,0 +1,2955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1013">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pentris Blast</title>
+<style>
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
+:root {
+  --bg: #0e1013;
+  --s1: #161a20;
+  --s2: #1e232b;
+  --line: #2b313b;
+  --text: #e8ebf0;
+  --muted: #8a93a2;
+  --accent: #f2b441;
+  --accent-ink: #1a1405;
+  --danger: #e8604c;
+  --coral: #e8604c;
+  --amber: #f2b441;
+  --teal: #3fb59a;
+  --blue: #5b8def;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  --u: 48px;              /* base unit for the in-game HUD, set from JS */
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; width: 100%; height: 100%; overflow: hidden;
+  overscroll-behavior: none; touch-action: none;
+  background: var(--bg); color: var(--text);
+  font: 400 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
+.ico { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* ==========================================================================
+   Game layout (portrait grid, landscape two-column)
+   ========================================================================== */
+#app {
+  height: 100vh; height: 100dvh; width: 100vw;
+  padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  display: grid; justify-content: center; align-content: center; justify-items: center; align-items: center; gap: 8px;
+  grid-template-columns: auto;
+  grid-template-areas: "hud" "next" "board" "tray" "pw" "btns";
+}
+#side { display: contents; }
+#app.land { grid-template-columns: auto auto; grid-template-areas: "board side"; column-gap: 14px; }
+#app.land #side { display: flex; flex-direction: column; gap: 8px; grid-area: side; align-self: center; }
+
+#hud { grid-area: hud; height: var(--u); display: flex; gap: 8px; }
+.stat { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 12px;
+        background: var(--s1); border: 1px solid var(--line); border-radius: 10px; }
+.stat .k { font-size: max(9px, calc(var(--u) * .2)); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.stat .v { font: 600 calc(var(--u) * .38)/1.15 var(--mono); font-variant-numeric: tabular-nums; }
+
+#nextbar { grid-area: next; height: calc(var(--u) * 1.2); display: flex; align-items: center; gap: 8px; padding: 0 10px;
+           background: var(--s1); border: 1px solid var(--line); border-radius: 10px; }
+#nextbar .eyebrow { width: 13%; min-width: 30px; font-size: max(9px, calc(var(--u) * .2)); }
+.nbox { flex: 1; min-width: 0; height: calc(var(--u) * .92); background: var(--bg); border-radius: 6px; }
+.nbox canvas, .slot canvas { width: 100%; height: 100%; display: block; }
+
+#board { grid-area: board; border-radius: 10px; background: #12151b; touch-action: none; will-change: transform;
+         box-shadow: 0 0 0 1px var(--line), 0 14px 34px rgba(0,0,0,.5); }
+#board.shake { animation: shake .22s; }
+@keyframes shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-3px,1px); } 50% { transform: translate(3px,-1px); } 75% { transform: translate(-2px,-1px); } }
+
+#tray { grid-area: tray; display: flex; gap: 8px; }
+.slot { flex: 1; min-width: 0; background: var(--s1); border: 1px solid var(--line); border-radius: 12px; touch-action: none; }
+.slot.dim canvas { opacity: .3; }
+.slot.lifted canvas { opacity: .1; }
+.slot.enter canvas { animation: enter .28s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes enter { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+#btns { grid-area: btns; height: var(--u); display: flex; gap: 8px; }
+.icon-btn { flex: 1; min-width: 0; display: grid; place-items: center; background: var(--s1); border: 1px solid var(--line); border-radius: 10px; color: var(--text); }
+.icon-btn .ico { width: calc(var(--u) * .44); height: calc(var(--u) * .44); }
+.icon-btn:active { background: var(--s2); }
+.icon-btn.plain { flex: none; width: 40px; height: 40px; border-color: transparent; background: transparent; }
+
+#toast { position: fixed; top: 11%; left: 50%; transform: translateX(-50%); z-index: 200; max-width: 92vw; pointer-events: none;
+         background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px;
+         font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ==========================================================================
+   Screens: main menu and game over
+   ========================================================================== */
+.screen { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); background: var(--bg); overflow: auto; touch-action: pan-y; }
+#menu::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 44px 44px; background-position: center;
+  -webkit-mask-image: radial-gradient(circle at 50% 38%, #000 0, transparent 68%); mask-image: radial-gradient(circle at 50% 38%, #000 0, transparent 68%); }
+#over { z-index: 75; background: rgba(14,16,19,.9); }
+.menu-body { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(360px, 100%); }
+
+.mark { display: grid; grid-template-columns: repeat(3, 16px); gap: 4px; margin-bottom: 20px; }
+.mark i { width: 16px; height: 16px; border-radius: 3px; }
+.mark .a { background: var(--coral); } .mark .b { background: var(--amber); } .mark .c { background: var(--teal); }
+.wordmark { font-size: clamp(30px, 9vw, 44px); font-weight: 800; letter-spacing: .16em; line-height: 1; margin-right: -.16em; }
+.wordmark b { display: block; margin-top: 8px; font-size: .46em; font-weight: 400; letter-spacing: .72em; margin-right: -.72em; color: var(--accent); }
+
+.menu-stats { display: flex; margin-top: 26px; border: 1px solid var(--line); border-radius: 10px; background: var(--s1); }
+.menu-stats > div { min-width: 88px; padding: 10px 14px; }
+.menu-stats > div + div { border-left: 1px solid var(--line); }
+.menu-stats dt { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.menu-stats dd { font: 600 17px/1.3 var(--mono); }
+
+.play { width: 92px; height: 92px; margin-top: 30px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 28px rgba(242,180,65,.22); transition: transform .12s; }
+.play .ico { width: 38px; height: 38px; margin-left: 4px; }
+.play:active { transform: scale(.95); }
+.play-label { margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.link { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
+.link .ico { width: 16px; height: 16px; }
+
+.tiles { display: flex; gap: 10px; margin-top: 26px; }
+.tile { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 0 11px;
+        background: var(--s1); border: 1px solid var(--line); border-radius: 12px; }
+.tile .ico { width: 24px; height: 24px; }
+.tile span { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.tile:active { background: var(--s2); }
+.menu-foot { position: relative; margin-top: 28px; font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
+
+.over-card { width: min(340px, 100%); padding: 24px; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; text-align: center; }
+.over-score { font: 700 54px/1.1 var(--mono); margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+.new-best { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.rows { margin: 18px 0 20px; border-top: 1px solid var(--line); }
+.rows > div { display: flex; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rows dt { color: var(--muted); } .rows dd { font-family: var(--mono); font-weight: 600; }
+.over-actions { display: flex; flex-direction: column; gap: 10px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 10px;
+       font-size: 14px; font-weight: 600; background: var(--s2); border: 1px solid var(--line); }
+.btn .ico { width: 18px; height: 18px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.danger { color: var(--danger); border-color: rgba(232,96,76,.45); }
+.btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.btn:active { filter: brightness(.9); }
+
+/* ==========================================================================
+   Modal sheets: settings, skins, about
+   ========================================================================== */
+.modal { position: fixed; inset: 0; z-index: 90; display: none; align-items: flex-end; justify-content: center; background: rgba(6,8,10,.72); }
+.modal.open { display: flex; }
+.panel { width: min(480px, 100%); max-height: 90%; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+        background: var(--s1); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
+        padding: 0 18px max(18px, env(safe-area-inset-bottom)); }
+@media (min-width: 700px), (max-height: 520px) { .modal { align-items: center; } .panel { border-radius: 16px; border-bottom: 1px solid var(--line); max-height: 92%; } }
+.panel-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; background: var(--s1); }
+.panel-head h2 { font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+.group { padding: 6px 0 4px; }
+.group h3 { margin: 14px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row .lbl { font-size: 15px; } .row small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+input[type=range] { width: 150px; accent-color: var(--accent); touch-action: pan-x; }
+.switch { flex: none; position: relative; width: 46px; height: 26px; border-radius: 13px; background: var(--line); transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); transition: transform .15s, background .15s; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--accent-ink); }
+.switch:disabled { opacity: .4; pointer-events: none; }
+
+.skin { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.skin canvas { width: 64px; height: 64px; flex: none; background: var(--bg); border-radius: 10px; }
+.skin .info { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.skin .info small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.skin .bar { height: 4px; margin-top: 8px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.skin .bar i { display: block; height: 100%; background: var(--accent); }
+.skin .btn { flex: none; min-width: 96px; }
+.skin .btn[disabled] { opacity: .55; pointer-events: none; }
+
+.about h3 { margin: 18px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.about ol { padding-left: 20px; color: var(--text); } .about li { margin: 5px 0; }
+.about table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.about td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.about td:first-child { color: var(--muted); width: 42%; padding-right: 12px; }
+.about td:last-child { font-family: var(--mono); font-size: 12.5px; }
+.about .ident { padding: 4px 0 6px; }
+.about .ident strong { display: block; font-size: 20px; letter-spacing: .06em; }
+.about .ident span { font: 400 12px var(--mono); color: var(--muted); }
+
+/* ==========================================================================
+   Versus
+   ========================================================================== */
+textarea, input { -webkit-user-select: text; user-select: text; }
+#app.vs { grid-template-areas: "hud" "opp" "next" "board" "tray" "pw" "btns"; }
+#app.vs.land { grid-template-areas: "board side"; }
+#opp { grid-area: opp; height: calc(var(--u) * 1.5); display: flex; align-items: center; gap: 12px; padding: 0 12px;
+       background: var(--s1); border: 1px solid var(--line); border-radius: 10px; }
+#opp canvas { width: calc(var(--u) * 1.14); height: calc(var(--u) * 1.14); flex: none; background: var(--bg); border-radius: 5px; }
+#opp .o-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#opp .o-name { font-weight: 600; font-size: max(12px, calc(var(--u) * .3)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#opp .o-state { font-size: max(10px, calc(var(--u) * .22)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#opp .o-score { text-align: right; }
+#opp .o-score .eyebrow { font-size: max(9px, calc(var(--u) * .2)); }
+#opp .o-score b { display: block; font: 600 calc(var(--u) * .46)/1.1 var(--mono); }
+.count { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(14,16,19,.74); pointer-events: none; }
+.count span { font: 700 96px/1 var(--mono); color: var(--accent); }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
+.tile { width: auto; min-width: 0; }
+.tile span { font-size: 9px; letter-spacing: .05em; }
+.ch-tier { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--tc, var(--muted)); }
+.ch-tier em { font: 500 11px var(--mono); letter-spacing: 0; color: var(--muted); }
+.ch { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.ch .mark { flex: none; width: 24px; height: 24px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); color: transparent; }
+.ch .mark .ico { width: 14px; height: 14px; }
+.ch.done .mark { border-color: var(--tc); background: var(--tc); color: var(--bg); }
+.ch .info { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+.ch .info small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.ch .info small.rw { color: var(--tc); }
+.ch .bar { height: 4px; margin-top: 8px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.ch .bar i { display: block; height: 100%; background: var(--tc); }
+.ch .num { flex: none; font: 500 12px var(--mono); color: var(--muted); padding-top: 3px; }
+[data-tier="0"] { --tc: #3fb59a; } [data-tier="1"] { --tc: #5b8def; } [data-tier="2"] { --tc: #f2b441; } [data-tier="3"] { --tc: #e8604c; } [data-tier="4"] { --tc: #b57bee; }
+#reward { position: fixed; left: 50%; top: 14px; z-index: 120; display: flex; align-items: center; gap: 12px; width: min(340px, calc(100% - 32px)); padding: 10px 14px 10px 10px;
+          background: var(--s2); border: 1px solid var(--tc, var(--line)); border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.45);
+          transform: translate(-50%, -140%); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.2,.9,.3,1.15), opacity .3s; }
+#reward.show { transform: translate(-50%, 0); opacity: 1; }
+#reward canvas { width: 48px; height: 48px; flex: none; background: var(--bg); border-radius: 10px; }
+#reward .eyebrow { color: var(--tc); }
+#reward strong { display: block; font-size: 15px; }
+#reward small { color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  #board.shake, .slot.enter canvas { animation: none; }
+  #reward { transition: opacity .2s; transform: translate(-50%, 0); }
+  * { scroll-behavior: auto !important; }
+}
+#oNote { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.over-card.win .eyebrow { color: var(--accent); }
+.lead { margin: 4px 0 16px; font-size: 14px; color: var(--muted); }
+.field { display: block; margin-bottom: 14px; }
+.field input { width: 100%; height: 46px; margin-top: 6px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; }
+.vs-actions { display: grid; gap: 10px; }
+.fine { margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.step { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.step .n { flex: none; width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--mono); color: var(--muted); }
+.step .b { flex: 1; min-width: 0; }
+.step h4 { margin: 2px 0 8px; font-size: 14px; font-weight: 600; }
+textarea.code { display: block; width: 100%; height: 76px; resize: none; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+                color: var(--text); font: 12px/1.4 var(--mono); word-break: break-all; }
+.btn-row { display: flex; gap: 8px; margin-top: 8px; }
+.status { min-height: 20px; margin: 12px 0 10px; font-size: 13px; color: var(--muted); }
+.status.err { color: var(--danger); }
+.pin { margin: 6px 0 4px; padding: 22px 0; text-align: center; font: 700 44px/1 var(--mono); letter-spacing: .14em; color: var(--accent);
+       background: var(--bg); border: 1px solid var(--line); border-radius: 12px; -webkit-user-select: text; user-select: text; }
+.pin-input { display: block; width: 100%; height: 72px; margin: 6px 0 12px; text-align: center; font: 700 36px var(--mono); letter-spacing: .14em; color: var(--text);
+             background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.pin-input::placeholder { color: var(--line); }
+.pin-input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+details.alt { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+details.alt summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; }
+details.alt .vs-actions { margin-top: 10px; }
+.linked { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 0 6px; text-align: center; }
+.linked .badge { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: rgba(63,181,154,.14); color: var(--teal); margin-bottom: 6px; }
+.linked .badge .ico { width: 30px; height: 30px; }
+.linked h3 { font-size: 18px; }
+.linked p { margin-bottom: 14px; color: var(--muted); }
+.linked p strong { color: var(--text); }
+
+/* ---- v2.1: menu, power-ups, statistics ---- */
+.panel-head { justify-content: flex-start; gap: 6px; }
+.panel-head .icon-btn.plain { margin-left: -10px; }
+.modal.open { animation: fade .2s both; }
+.modal.open .panel { animation: sheet .3s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet { from { transform: translateY(24px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
+@keyframes drift { 0% { transform: translate3d(0,0,0) rotate(0); opacity: 0; } 12% { opacity: .16; } 85% { opacity: .1; } 100% { transform: translate3d(0,-115vh,0) rotate(160deg); opacity: 0; } }
+@keyframes pulse { 40% { transform: scale(1.18); color: var(--accent); } }
+@keyframes flash { 40% { box-shadow: 0 0 0 2px var(--accent), 0 0 42px rgba(242,180,65,.55); } }
+@keyframes glow { 50% { box-shadow: 0 10px 40px rgba(242,180,65,.42); } }
+#board.flash { animation: flash .55s; }
+.stat.pulse .v { display: inline-block; animation: pulse .32s; }
+#menu { justify-content: center; }
+.bgfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bgfx span { position: absolute; bottom: -50px; border-radius: 5px; opacity: 0; animation: drift linear infinite; will-change: transform; }
+#menu .menu-body { width: min(400px, 100%); }
+#menu .menu-body > * { animation: rise .5s cubic-bezier(.2,.9,.3,1) both; }
+#menu .menu-body > :nth-child(2) { animation-delay: .05s; } #menu .menu-body > :nth-child(3) { animation-delay: .1s; }
+#menu .menu-body > :nth-child(4) { animation-delay: .15s; } #menu .menu-body > :nth-child(5) { animation-delay: .2s; }
+#menu .menu-body > :nth-child(6) { animation-delay: .25s; } #menu .menu-body > :nth-child(7) { animation-delay: .3s; }
+.mark { margin-bottom: 14px; }
+.ver { margin-top: 10px; font: 500 11px var(--mono); letter-spacing: .08em; color: var(--muted); }
+.about-btn { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 2; }
+.profile { position: relative; width: 100%; margin-top: 22px; display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left;
+           background: linear-gradient(180deg, var(--s2), var(--s1)); border: 1px solid var(--line); border-radius: 14px; }
+.profile canvas { width: 54px; height: 54px; flex: none; background: var(--bg); border-radius: 10px; }
+.pf-main { flex: 1; min-width: 0; }
+.pf-top { display: flex; align-items: baseline; gap: 8px; }
+.pf-top strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-top span { font: 600 11px var(--mono); color: var(--accent); }
+.xp { height: 6px; margin: 7px 0 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--coral)); border-radius: 3px; transition: width .6s cubic-bezier(.2,.9,.3,1); }
+.pf-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
+.pf-best { text-align: right; padding-left: 12px; border-left: 1px solid var(--line); }
+.pf-best b { display: block; font: 600 20px/1.2 var(--mono); }
+.play { width: 100%; height: 64px; margin-top: 14px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 12px;
+        font-size: 17px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; animation: rise .5s both, glow 3.2s ease-in-out 1s infinite;
+        transition: transform .15s, filter .15s; }
+.play .ico { width: 24px; height: 24px; margin: 0; }
+.play span { margin-right: -.24em; }
+#menu .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; width: 100%; }
+#menu .tile { grid-column: span 2; flex-direction: column; padding: 14px 0 11px; transition: transform .15s, background .15s, border-color .15s; }
+#menu .tile:nth-child(-n+2) { grid-column: span 3; flex-direction: row; justify-content: center; gap: 10px; padding: 16px 0; }
+#menu .tile span { font-size: 10.5px; letter-spacing: .1em; }
+#menu .tile:active, .play:active { transform: scale(.95); }
+@media (hover: hover) { #menu .tile:hover { transform: translateY(-3px); border-color: #3a424e; background: var(--s2); } .play:hover { transform: translateY(-2px); filter: brightness(1.06); } }
+@media (min-width: 700px) { #menu .menu-body { width: 460px; } .wordmark { font-size: 52px; } }
+#pw { grid-area: pw; height: var(--u); display: flex; gap: 8px; }
+.pwb { flex-direction: row; gap: 6px; position: relative; transition: transform .12s, border-color .15s, opacity .15s; }
+.pwb b { font: 700 calc(var(--u) * .32)/1 var(--mono); color: var(--accent); }
+.pwb:active { transform: scale(.94); }
+.pwb.off { opacity: .35; } .pwb.off b { color: var(--muted); }
+.pwb.armed { border-color: var(--accent); background: var(--s2); box-shadow: 0 0 0 1px var(--accent) inset; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.card { padding: 10px 12px; background: var(--s2); border: 1px solid var(--line); border-radius: 10px; }
+.card .eyebrow { font-size: 10px; display: block; }
+.card b { display: block; margin-top: 3px; font: 600 20px/1.2 var(--mono); }
+.sec { margin: 18px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.chart { display: flex; align-items: flex-end; gap: 4px; height: 72px; margin-top: 10px; padding: 8px; background: var(--s2); border: 1px solid var(--line); border-radius: 10px; }
+.chart i { flex: 0 1 26px; min-height: 3px; background: var(--accent); border-radius: 3px 3px 0 0; }
+.split { display: flex; height: 8px; margin-top: 10px; border-radius: 4px; overflow: hidden; background: var(--line); }
+.split i:nth-child(1) { background: var(--teal); } .split i:nth-child(2) { background: var(--muted); } .split i:nth-child(3) { background: var(--coral); }
+.note { margin-top: 6px; font-size: 12px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .bgfx { display: none; }
+  .play, .stat.pulse .v, #board.flash { animation: none !important; }
+  .modal.open, .modal.open .panel, #menu .menu-body > * { animation: none !important; }
+}
+
+/* ---- v2.2: save data ---- */
+.calm .bgfx { display: none; }
+.calm .play, .calm .stat.pulse .v, .calm #board.flash, .calm #board.shake, .calm .slot.enter canvas { animation: none !important; }
+.calm .modal.open, .calm .modal.open .panel, .calm #menu .menu-body > * { animation: none !important; }
+.calm #reward { transition: opacity .2s; transform: translate(-50%, 0); }
+.play:disabled { opacity: .55; pointer-events: none; animation: none; }
+.name-in { width: 150px; min-height: 36px; padding: 0 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font: inherit; font-size: 14px; }
+.swatches { display: flex; gap: 10px; }
+.swatches button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--line); }
+.swatches button[aria-pressed="true"] { border-color: var(--bg); box-shadow: 0 0 0 2px var(--text); }
+#svDot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+#svDot[data-s="saved"], #svDot[data-s="recovered"] { background: var(--teal); }
+#svDot[data-s="saving"], #svDot[data-s="fallback"], #svDot[data-s="loading"] { background: var(--amber); }
+#svDot[data-s="error"], #svDot[data-s="readonly"] { background: var(--coral); }
+.pair { display: flex; gap: 8px; }
+#confirm { z-index: 100; align-items: center; }
+#confirm .panel { width: min(380px, 100% - 32px); padding: 20px; border: 1px solid var(--line); border-radius: 16px; }
+#confirm h2 { font-size: 18px; }
+#confirm p { margin: 8px 0 18px; font-size: 14px; color: var(--muted); }
+.cf-actions { display: flex; gap: 10px; } .cf-actions .btn { flex: 1; }
+.row.col { flex-direction: column; align-items: stretch; gap: 6px; }
+.name-in.wide { width: 100%; }
+.pair > .name-in { flex: 1; min-width: 0; }
+#opp .o-net { display: flex; align-items: center; gap: 5px; font: 500 max(9px, calc(var(--u) * .19))/1.25 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.o-net i, .linknet i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+[data-q="excellent"] i, [data-q="good"] i { background: var(--teal); } [data-q="fair"] i, [data-q="reconnect"] i { background: var(--amber); } [data-q="poor"] i, [data-q="off"] i { background: var(--coral); }
+[data-q="reconnect"] i { animation: pulse 1s infinite; }
+.linknet { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -6px 0 12px; font: 500 12px var(--mono); color: var(--muted); }
+.calm [data-q="reconnect"] i { animation: none; }
+</style>
+</head>
+<body>
+
+<!-- Icon sprite (stroke icons, 24px grid) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20" fill="currentColor" stroke="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5.6 15a8 8 0 1 0 1.9-8.3L4 10"/></symbol>
+  <symbol id="i-skins" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.2" cy="9" r="2.5"/><path d="M16.4 14.2c2.9.3 4.6 2.4 4.6 5.3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="M8.2 10.8l7.1-3.6M8.2 13.2l7.1 3.6"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></symbol>
+  <symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="10.5" cy="14" r="6.5"/><path d="M15 9.5 18 6.5M17 3.5l3.5 3.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5"/><path d="M4 10h9a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1 4-2.4M13.5 9.4C14.5 8 15.7 7 17.5 7H21"/><path d="M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></symbol>
+  <symbol id="i-rescue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M6 6l3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></symbol>
+</svg>
+
+<!-- Game -->
+<main id="app">
+  <div id="side">
+    <header id="hud" class="fit">
+      <div class="stat"><span class="k">Score</span><span class="v" id="score">0</span></div>
+      <div class="stat"><span class="k">Best</span><span class="v" id="best">0</span></div>
+      <div class="stat"><span class="k" id="comboK">Combo</span><span class="v" id="combo">-</span></div>
+    </header>
+    <div id="opp" class="fit" hidden>
+      <canvas id="oppCv"></canvas>
+      <div class="o-info"><span class="o-name" id="oName">Friend</span><span class="o-state" id="oState">Level</span><span class="o-net" id="oNet" data-q="off"><i></i><span id="oNetTxt">Not connected</span></span></div>
+      <div class="o-score"><span class="eyebrow">Score</span><b id="oSc">0</b></div>
+    </div>
+    <div id="nextbar" class="fit" aria-label="Upcoming blocks">
+      <span class="eyebrow">Next</span>
+      <div class="nbox"><canvas></canvas></div>
+      <div class="nbox"><canvas></canvas></div>
+      <div class="nbox"><canvas></canvas></div>
+    </div>
+    <div id="tray" class="fit">
+      <div class="slot"><canvas></canvas></div>
+      <div class="slot"><canvas></canvas></div>
+      <div class="slot"><canvas></canvas></div>
+    </div>
+    <nav id="pw" class="fit" aria-label="Power-ups">
+      <button class="icon-btn pwb" id="pwBomb" aria-label="Bomb clear" title="Bomb clear: clears a 3 x 3 area"><svg class="ico"><use href="#i-bomb"/></svg><b>2</b></button>
+      <button class="icon-btn pwb" id="pwUndo" aria-label="Undo move" title="Undo your last move"><svg class="ico"><use href="#i-undo"/></svg><b>3</b></button>
+      <button class="icon-btn pwb" id="pwShuffle" aria-label="Shuffle blocks" title="Replace the blocks in your tray"><svg class="ico"><use href="#i-shuffle"/></svg><b>2</b></button>
+      <button class="icon-btn pwb" id="pwRescue" aria-label="Board rescue" title="Board rescue: removes 6 blocking cells"><svg class="ico"><use href="#i-rescue"/></svg><b>1</b></button>
+    </nav>
+    <nav id="btns" class="fit">
+      <button class="icon-btn" id="menuBtn" aria-label="Main menu" title="Main menu"><svg class="ico"><use href="#i-home"/></svg></button>
+      <button class="icon-btn" id="restartBtn" aria-label="Restart" title="Restart"><svg class="ico"><use href="#i-restart"/></svg></button>
+      <button class="icon-btn" id="skinBtn" aria-label="Skins" title="Skins"><svg class="ico"><use href="#i-skins"/></svg></button>
+      <button class="icon-btn" id="setBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-sliders"/></svg></button>
+    </nav>
+  </div>
+  <canvas id="board" aria-label="Game board"></canvas>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Main menu -->
+<section id="menu" class="screen" aria-label="Main menu">
+  <div class="bgfx" id="bgfx" aria-hidden="true"></div>
+  <button class="icon-btn plain about-btn" id="mAboutBtn" aria-label="About" title="About"><svg class="ico"><use href="#i-info"/></svg></button>
+  <div class="menu-body">
+    <div class="mark" aria-hidden="true"><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i class="c"></i></div>
+    <h1 class="wordmark">PENTRIS<b>BLAST</b></h1>
+    <div class="ver" id="mVer"></div>
+    <div class="profile">
+      <canvas id="pfSkin" width="108" height="108" aria-hidden="true"></canvas>
+      <div class="pf-main">
+        <div class="pf-top"><strong id="pfName">Player</strong><span id="pfLv">Lv 1</span></div>
+        <div class="xp" role="progressbar" aria-label="XP progress"><i id="pfXp"></i></div>
+        <div class="pf-sub"><span id="pfXpTxt"></span><span id="pfSkinName"></span></div>
+      </div>
+      <div class="pf-best"><span class="eyebrow">Best</span><b id="mBest">0</b></div>
+    </div>
+    <button class="play btn primary" id="playBtn" aria-label="Play"><svg class="ico"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
+    <button class="link" id="newBtn" hidden><svg class="ico"><use href="#i-restart"/></svg>New game</button>
+    <nav class="tiles">
+      <button class="tile" id="mVsBtn" aria-label="Multiplayer"><svg class="ico"><use href="#i-users"/></svg><span>Multiplayer</span></button>
+      <button class="tile" id="mChalBtn" aria-label="Challenges"><svg class="ico"><use href="#i-trophy"/></svg><span>Challenges</span></button>
+      <button class="tile" id="mSkinBtn" aria-label="Skins"><svg class="ico"><use href="#i-skins"/></svg><span>Skins</span></button>
+      <button class="tile" id="mStatBtn" aria-label="Statistics"><svg class="ico"><use href="#i-chart"/></svg><span>Statistics</span></button>
+      <button class="tile" id="mSetBtn" aria-label="Settings"><svg class="ico"><use href="#i-sliders"/></svg><span>Settings</span></button>
+    </nav>
+  </div>
+  <div class="menu-foot" id="mFoot"></div>
+</section>
+
+<!-- Game over -->
+<section id="over" class="screen" aria-label="Game over" hidden>
+  <div class="over-card">
+    <div class="eyebrow" id="oTitle">Game over</div>
+    <div class="over-score" id="oScore">0</div>
+    <div class="new-best" id="oNew" hidden>New best score</div>
+    <p id="oNote" hidden></p>
+    <dl class="rows">
+      <div id="oOppRow" hidden><dt id="oOppLabel">Friend</dt><dd id="oOpp">0</dd></div>
+      <div><dt>Best score</dt><dd id="oBest">0</dd></div>
+      <div><dt>Lines cleared</dt><dd id="oLines">0</dd></div>
+      <div><dt>Best combo</dt><dd id="oCombo">0</dd></div>
+    </dl>
+    <div class="over-actions">
+      <button class="btn primary" id="againBtn"><svg class="ico"><use href="#i-restart"/></svg>Play again</button>
+      <button class="btn primary" id="rematchBtn" hidden><svg class="ico"><use href="#i-restart"/></svg><span>Rematch</span></button>
+      <button class="btn" id="overMenuBtn"><svg class="ico"><use href="#i-home"/></svg>Menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- Countdown -->
+<div id="count" class="count" hidden aria-live="assertive"><span id="countN">3</span></div>
+
+<!-- Versus -->
+<section id="versus" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-vs">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-vs">Multiplayer</h2></header>
+
+    <div class="vs-view" data-view="choose">
+      <p class="lead">Play head to head with a friend on the same Wi-Fi. Both phones receive the same blocks, and the higher score wins.</p>
+      <label class="field"><span class="eyebrow">Your name</span><input id="vsName" maxlength="14" autocomplete="off" placeholder="Player"></label>
+      <div class="vs-actions">
+        <button class="btn primary" id="vsHost"><svg class="ico"><use href="#i-wifi"/></svg>Host a match</button>
+        <button class="btn" id="vsJoin"><svg class="ico"><use href="#i-users"/></svg>Join a match</button>
+      </div>
+      <p class="fine"><strong>Online pairing:</strong> the host gets a 6-digit code and the friend types it in. Both phones need internet for this one step; the game itself then runs directly between the phones.</p>
+      <details class="alt">
+        <summary>Local pairing (no internet)</summary>
+        <p class="fine">Works on the same Wi-Fi or hotspot with no internet and no outside server. The two phones swap two long codes by Nearby Share, Bluetooth, SMS or copy and paste.</p>
+        <div class="vs-actions">
+          <button class="btn sm" id="vsHostLong">Host with a long code</button>
+          <button class="btn sm" id="vsJoinLong">Join with a long code</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="vs-view" data-view="hostnum" hidden>
+      <p class="lead">Tell your friend this code. They tap Join a match and type it in.</p>
+      <div class="pin" id="hostPin">------</div>
+      <p class="status" id="pinStatus"></p>
+      <button class="btn sm" data-vs-back>Cancel</button>
+    </div>
+
+    <div class="vs-view" data-view="joinnum" hidden>
+      <p class="lead">Type the 6-digit code shown on your friend's phone.</p>
+      <input class="pin-input" id="joinPin" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" placeholder="000 000" aria-label="6-digit match code">
+      <button class="btn primary" id="joinPinGo" style="width:100%">Join</button>
+      <p class="status" id="joinPinStatus"></p>
+      <button class="btn sm" data-vs-back><svg class="ico"><use href="#i-back"/></svg>Back</button>
+    </div>
+
+    <div class="vs-view" data-view="host" hidden>
+      <div class="step"><span class="n">1</span><div class="b"><h4>Send this code to your friend</h4>
+        <textarea class="code" id="hostCode" readonly placeholder="Creating code..."></textarea>
+        <div class="btn-row"><button class="btn sm" data-copy="hostCode"><svg class="ico"><use href="#i-copy"/></svg>Copy</button><button class="btn sm" data-share="hostCode"><svg class="ico"><use href="#i-share"/></svg>Share</button></div></div></div>
+      <div class="step"><span class="n">2</span><div class="b"><h4>Paste your friend's reply code</h4>
+        <textarea class="code" id="hostReply" placeholder="Paste the reply here"></textarea>
+        <div class="btn-row"><button class="btn sm" data-paste="hostReply"><svg class="ico"><use href="#i-paste"/></svg>Paste</button><button class="btn sm primary" id="hostGo">Connect</button></div></div></div>
+      <p class="status" id="hostStatus"></p>
+      <button class="btn sm" data-vs-back><svg class="ico"><use href="#i-back"/></svg>Back</button>
+    </div>
+
+    <div class="vs-view" data-view="join" hidden>
+      <div class="step"><span class="n">1</span><div class="b"><h4>Paste the host's code</h4>
+        <textarea class="code" id="joinCode" placeholder="Paste the host's code here"></textarea>
+        <div class="btn-row"><button class="btn sm" data-paste="joinCode"><svg class="ico"><use href="#i-paste"/></svg>Paste</button><button class="btn sm primary" id="joinGo">Create reply</button></div></div></div>
+      <div class="step"><span class="n">2</span><div class="b"><h4>Send this reply back to the host</h4>
+        <textarea class="code" id="joinReply" readonly placeholder="Your reply code appears here"></textarea>
+        <div class="btn-row"><button class="btn sm" data-copy="joinReply"><svg class="ico"><use href="#i-copy"/></svg>Copy</button><button class="btn sm" data-share="joinReply"><svg class="ico"><use href="#i-share"/></svg>Share</button></div></div></div>
+      <p class="status" id="joinStatus"></p>
+      <button class="btn sm" data-vs-back><svg class="ico"><use href="#i-back"/></svg>Back</button>
+    </div>
+
+    <div class="vs-view" data-view="ready" hidden>
+      <div class="linked">
+        <div class="badge"><svg class="ico"><use href="#i-wifi"/></svg></div>
+        <h3>Connected</h3>
+        <p>Playing against <strong id="readyName">Friend</strong></p>
+        <div class="linknet" id="readyNet" data-q="off"><i></i><span id="readyNetTxt"></span></div>
+        <button class="btn primary" id="vsStart"><svg class="ico"><use href="#i-play"/></svg>Start match</button>
+        <p id="readyWait" hidden>Waiting for the host to start...</p>
+        <button class="btn sm" id="vsDisconnect">Disconnect</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skins -->
+<section id="chal" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-chal">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-chal">Challenges</h2></header>
+    <p class="lead" id="chalSum"></p>
+    <div id="chalList"></div>
+  </div>
+</section>
+
+<div id="reward" role="status" aria-live="polite"><canvas id="rwCv" width="96" height="96"></canvas><div><div class="eyebrow">Challenge complete</div><strong id="rwT"></strong><small id="rwS"></small></div></div>
+
+<section id="stats" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-stats">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-stats">Statistics</h2></header>
+    <div id="statBody"></div>
+    <div class="row"><div class="lbl">Reset statistics<small>Clears records and history. Skins, challenges and level are kept.</small></div><button class="btn sm danger" id="statReset"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
+  </div>
+</section>
+
+<section id="confirm" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="cfT" aria-describedby="cfD">
+  <div class="panel"><h2 id="cfT"></h2><p id="cfD"></p><div class="cf-actions"><button class="btn" id="cfNo">Cancel</button><button class="btn danger" id="cfYes"></button></div></div>
+</section>
+
+<section id="skins" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-skins">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-skins">Skins</h2></header>
+    <p class="eyebrow" style="text-transform:none;letter-spacing:.02em;font-weight:400;font-size:13px">Complete the task to unlock a skin, then equip it.</p>
+    <div id="skinList"></div>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-set">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-set">Settings</h2></header>
+    <div class="group">
+      <h3>Audio</h3>
+      <div class="row"><div class="lbl">Music</div><button class="switch" role="switch" aria-checked="false" data-k="music" aria-label="Music"></button></div>
+      <div class="row"><div class="lbl">Music volume</div><input type="range" id="vol" min="0" max="100" aria-label="Music volume"></div>
+      <div class="row"><div class="lbl">Sound effects</div><button class="switch" role="switch" aria-checked="false" data-k="sfx" aria-label="Sound effects"></button></div>
+    </div>
+    <div class="group">
+      <h3>Feedback</h3>
+      <div class="row"><div class="lbl">Vibration<small id="vibNote">Haptic feedback when placing blocks and clearing lines</small></div><button class="switch" role="switch" aria-checked="false" data-k="vibration" aria-label="Vibration"></button></div>
+    </div>
+    <div class="group">
+      <h3>Profile</h3>
+      <div class="row"><div class="lbl">Player name</div><input class="name-in" id="setName" maxlength="14" autocomplete="off" placeholder="Player" aria-label="Player name"></div>
+      <div class="row"><div class="lbl">Theme</div><div class="swatches" id="themes" role="group" aria-label="Theme colour"></div></div>
+      <div class="row"><div class="lbl">Reduce motion<small>Fewer animations and effects</small></div><button class="switch" role="switch" aria-checked="false" data-k="calm" aria-label="Reduce motion"></button></div>
+    </div>
+    <div class="group">
+      <h3>Multiplayer network</h3>
+      <p class="fine" style="margin:4px 0 8px">Direct peer-to-peer is preferred. If direct connectivity fails, Pentris Blast requests temporary Metered TURN credentials securely from its Vercel backend. Your Metered Secret Key is never sent to this browser.</p>
+      <div class="row"><div class="lbl">TURN relay<small id="turnStatus">Checking secure relay service...</small></div><span id="turnDot" data-s="loading"></span></div>
+      <div class="row"><div class="lbl">Always use relay<small>Routes all multiplayer traffic through TURN instead of trying direct P2P first.</small></div><button class="switch" role="switch" aria-checked="false" data-k="relay" aria-label="Always use relay"></button></div>
+    </div>
+    <div class="group">
+      <h3>Save data</h3>
+      <div class="row"><div class="lbl">Status<small id="svStatus"></small></div><span id="svDot" data-s="loading"></span></div>
+      <div class="row"><div class="lbl">Last saved<small id="svLast">-</small></div><button class="btn sm" id="svNow">Save now</button></div>
+      <div class="row"><div class="lbl">Storage<small id="svStore"></small></div></div>
+      <div class="row"><div class="lbl">Backup<small>Export your progress to a file, or restore from one</small></div><div class="pair"><button class="btn sm" id="svExport">Export</button><button class="btn sm" id="svImport">Import</button></div></div>
+      <input type="file" id="svFile" accept="application/json,.json" hidden>
+      <div class="row"><div class="lbl">Reset progress<small>Deletes level, statistics, skins, challenges and settings on this device</small></div><button class="btn sm danger" id="resetBtn"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-about">
+  <div class="panel about">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-about">About</h2></header>
+    <div class="ident"><strong>PENTRIS BLAST</strong><span id="aVersion"></span></div>
+
+    <h3>How to play</h3>
+    <ol>
+      <li>Drag blocks from the tray onto the 8 x 8 grid.</li>
+      <li>A completed row or column is cleared.</li>
+      <li>Clearing on consecutive moves builds a combo multiplier.</li>
+      <li>Numbered cells pay a bonus when cleared. Every block you place lowers each number by one; at zero the bonus is lost.</li>
+      <li>A bomb clears a 3 x 3 area and can be placed on occupied cells.</li>
+      <li>The game ends when none of the remaining blocks fit.</li>
+      <li>Power-ups: Bomb clear (aim, then tap the preview), Undo, Shuffle and Board rescue. Each has limited uses per game; in versus they only touch your own board and Shuffle is off.</li>
+      <li>Challenges: five difficulty tiers. Finish one to earn its reward once; some unlock exclusive skins.</li>
+      <li>Versus: both phones get the same blocks. Each player keeps going until they have no moves left, then the higher final score wins. If your friend disconnects, you can finish your game.</li>
+    </ol>
+
+    <h3>Scoring</h3>
+    <table>
+      <tr><td>Block placed</td><td>1 per cell</td></tr>
+      <tr><td>Lines cleared</td><td>10 x n&sup2;</td></tr>
+      <tr><td>Combo</td><td>+50% per chained clear, max x4</td></tr>
+      <tr><td>Number bonus</td><td>value x 10</td></tr>
+      <tr><td>Bomb</td><td>8 per cell destroyed</td></tr>
+      <tr><td>Perfect clear</td><td>+300</td></tr>
+    </table>
+
+    <h3>Technical</h3>
+    <table>
+      <tr><td>Rendering</td><td>Canvas 2D, cached sprites</td></tr>
+      <tr><td>Audio</td><td>Web Audio, synthesized</td></tr>
+      <tr><td>Storage</td><td>IndexedDB, versioned</td></tr>
+      <tr><td>Block dealer</td><td>Beam search, adaptive</td></tr>
+      <tr><td>Multiplayer</td><td>WebRTC events, STUN/TURN</td></tr>
+      <tr><td>Dependencies</td><td>None</td></tr>
+      <tr><td>Offline</td><td>Yes</td></tr>
+      <tr><td>Display</td><td id="aDisplay"></td></tr>
+      <tr><td>Haptics</td><td id="aHaptics"></td></tr>
+    </table>
+  </div>
+</section>
+
+<script>
+'use strict';
+(() => {
+
+/* ==========================================================================
+   Configuration
+   ========================================================================== */
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.4.0', build: '2026-11-14' });
+const CFG = Object.freeze({
+  GRID: 8,               // board is GRID x GRID
+  DRAG_LIFT: 46,         // px the dragged block floats above the finger
+  NUM_CHANCE: 0.5,       // chance that a block carries a number bonus
+  BOMB_CHANCE: 0.05,     // chance per dealt set that one block is a bomb
+  SOLVER_BUDGET: 6000,   // node budget for the exact solvability search
+  DEAL_ATTEMPTS: 8,      // candidate sets scored per deal
+  BEAM: 3,               // placements kept per piece when planning a set
+  MAX_PARTICLES: 160
+});
+const KEYS = Object.freeze({ settings: 'pentrisBlastSettings', progress: 'pentrisBlastProgress', best: 'pentrisBlastBest' });
+const N = CFG.GRID;
+const FULL = (1 << N) - 1;
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+const easeOut = u => 1 - Math.pow(1 - u, 3);
+const storage = {
+  read(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+  write(key, value)   { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ } },
+  remove(key)         { try { localStorage.removeItem(key); } catch (e) { /* storage unavailable */ } }
+};
+const popcount = v => { let c = 0; while (v) { v &= v - 1; c++; } return c; };
+const clamp01 = v => Math.max(0, Math.min(1, v));
+/** Small seeded PRNG so both phones in a versus match deal the same blocks. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const seedFor = (seed, n) => mulberry32((seed ^ Math.imul(n + 1, 0x9E3779B1)) >>> 0);
+let rnd = Math.random;     // swapped for a seeded generator while dealing a versus round
+
+/* ==========================================================================
+   Persistent state: settings, progress, best score
+   ========================================================================== */
+const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: false });
+const THEMES = { amber: ['#f2b441', '#1a1405'], teal: ['#3fb59a', '#04140f'], blue: ['#5b8def', '#050d1f'], coral: ['#e8604c', '#1f0905'] };
+const defaultProgress = () => ({
+  stats: { games: 0, lines: 0, bonus: 0, bombs: 0, bestCombo: 0, bestScore: 0, wins: 0, losses: 0, draws: 0, disc: 0, blocks: 0, longest: 0,
+           sGames: 0, sScore: 0, sN: 0, mGames: 0, mBest: 0, mMargin: 0, pw: { bomb: 0, undo: 0, shuffle: 0, rescue: 0 } },
+  hist: [], xp: 0,
+  unlocked: { classic: true },
+  chal: {}, cbest: {},
+  skin: 'classic'
+});
+
+/* ==========================================================================
+   Save data. Primary store: IndexedDB. A synchronous localStorage copy is kept
+   as a mirror (last-resort recovery and instant first paint).
+   Record shape (schema 2): { schema, rev, epoch, updated, device, profile, best,
+   settings, stats, hist, unlocked, chal, cbest, skin }
+     rev    increases on every save; decides which copy is newer
+     epoch  increases on reset or restore, so an old tab can never resurrect wiped data
+   Cloud sync can be added by assigning Store.remote = { pull(), push(record) }
+   (see Store.init and Store.commit). It needs a real backend; no keys belong here.
+   ========================================================================== */
+const TURN_RE = /^turns?:[\w.\-\[\]:]+(\?transport=(udp|tcp))?$/i;
+const SCHEMA = 3, LS_SAVE = 'pentrisBlastSave', ID_RE = /^[a-z0-9_]{1,24}$/;
+const nn = (v, d = 0) => (Number.isFinite(+v) && +v >= 0 ? Math.floor(+v) : d);
+const flags = o => { const r = {}; if (o && typeof o === 'object') Object.keys(o).forEach(k => { if (ID_RE.test(k) && o[k] === true) r[k] = true; }); return r; };
+/** Validates and upgrades any saved shape (legacy v1 keys included) into the current schema; null if unusable. */
+function migrate(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const v = nn(raw.schema, 1), d = defaultProgress(), D = DEFAULT_SETTINGS;
+  // a current-schema record must be structurally complete; otherwise it is treated as corrupt rather than as 'a new player'
+  if (v >= 2 && v <= SCHEMA && !(raw.stats && typeof raw.stats === 'object' && raw.unlocked && typeof raw.unlocked === 'object' && raw.settings && typeof raw.settings === 'object' && Number.isFinite(+raw.rev))) return null;
+  const st = raw.stats && typeof raw.stats === 'object' ? raw.stats : {}, se = raw.settings && typeof raw.settings === 'object' ? raw.settings : {}, pf = raw.profile || {};
+  const out = { schema: SCHEMA, future: v > SCHEMA, rev: nn(raw.rev), epoch: nn(raw.epoch), updated: nn(raw.updated), device: String(raw.device || '').slice(0, 24), stats: {} };
+  Object.keys(d.stats).forEach(k => { if (k !== 'pw') out.stats[k] = nn(st[k], d.stats[k]); });
+  if (st.sGames === undefined) out.stats.sGames = nn(st.games);          // saves from before v2.1: every past game was solo
+  out.stats.pw = {}; Object.keys(d.stats.pw).forEach(k => { out.stats.pw[k] = nn(st.pw && st.pw[k]); });
+  out.hist = Array.isArray(raw.hist) ? raw.hist.map(x => nn(x)).slice(-12) : [];
+  out.xp = nn(raw.xp !== undefined ? raw.xp : pf.xp); out.best = nn(raw.best);
+  out.unlocked = Object.assign({ classic: true }, flags(raw.unlocked)); out.chal = flags(raw.chal);
+  out.cbest = {}; if (raw.cbest && typeof raw.cbest === 'object') Object.keys(raw.cbest).forEach(k => { if (ID_RE.test(k)) out.cbest[k] = nn(raw.cbest[k]); });
+  out.skin = typeof raw.skin === 'string' && out.unlocked[raw.skin] ? raw.skin : 'classic';
+  const bool = (k) => (typeof se[k] === 'boolean' ? se[k] : D[k]);
+  out.settings = { music: bool('music'), sfx: bool('sfx'), vibration: bool('vibration'), calm: bool('calm'),
+    volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
+    name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
+    relay: bool('relay') };
+  out.session = validateSession(raw.session);
+  return out;
+}
+/** Combines two saves of the same epoch without losing progress: counters take the larger value, unlocks are unioned. */
+function mergeSaves(a, b) {
+  const newer = a.updated > b.updated ? a : b, r = JSON.parse(JSON.stringify(newer));
+  Object.keys(r.stats).forEach(k => { if (k !== 'pw') r.stats[k] = Math.max(a.stats[k], b.stats[k]); });
+  Object.keys(r.stats.pw).forEach(k => { r.stats.pw[k] = Math.max(a.stats.pw[k], b.stats.pw[k]); });
+  r.xp = Math.max(a.xp, b.xp); r.best = Math.max(a.best, b.best);
+  r.unlocked = Object.assign({}, a.unlocked, b.unlocked); r.chal = Object.assign({}, a.chal, b.chal);
+  Object.keys(Object.assign({}, a.cbest, b.cbest)).forEach(k => { r.cbest[k] = Math.max(a.cbest[k] || 0, b.cbest[k] || 0); });
+  if (!r.unlocked[r.skin]) r.skin = 'classic';
+  r.epoch = a.epoch; r.rev = Math.max(a.rev, b.rev) + 1; r.updated = Date.now();
+  return r;
+}
+const newest = (a, b) => (b.epoch - a.epoch) || (b.rev - a.rev) || (b.updated - a.updated);
+function readMirror() {
+  const cur = storage.read(LS_SAVE, null); if (migrate(cur)) return cur;
+  const p = storage.read(KEYS.progress, null), se = storage.read(KEYS.settings, null), b = storage.read(KEYS.best, null);   // keys used up to v2.1
+  return p || se || b ? Object.assign({ schema: 1, settings: se || {}, best: b }, p || {}) : null;
+}
+const idbReq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const Store = {
+  db: null, ready: false, canWrite: false, status: 'loading', last: 0, rev: 0, epoch: 0, known: 0, device: '', timer: 0, dirty: false, bkAt: 0,
+  chain: Promise.resolve(), puts: 0, persisted: null, remote: null, onChange() {}, onForeign() {},
+  setStatus(st) { this.status = st; this.onChange(); },
+  open() {
+    return new Promise(res => {
+      let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+      try {
+        if (!window.indexedDB) return fin(null);
+        const r = indexedDB.open('pentrisBlast', 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore('kv'); };      // future versions migrate their stores here
+        r.onsuccess = () => fin(r.result); r.onerror = r.onblocked = () => fin(null);
+        setTimeout(() => fin(null), 3000);
+      } catch (e) { fin(null); }
+    });
+  },
+  /** Reads IndexedDB and the mirror and returns the newest valid save (or null for a brand new player). Never writes defaults over data. */
+  async init() {
+    try { this.device = localStorage.getItem('pentrisBlastDevice') || ''; if (!this.device) { this.device = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('pentrisBlastDevice', this.device); } } catch (e) { this.device = this.device || 'nodevice'; }
+    this.db = await this.open();
+    let main = null, rawMain = null, bak = null, failed = false;
+    if (this.db) {
+      this.db.onversionchange = () => { this.db.close(); this.db = null; this.canWrite = false; };
+      try {
+        rawMain = await idbReq(this.db.transaction('kv').objectStore('kv').get('save')); main = migrate(rawMain);
+        if (rawMain && !main) bak = migrate(await idbReq(this.db.transaction('kv').objectStore('kv').get('backup')));
+      } catch (e) { failed = true; }
+    }
+    const local = migrate(readMirror());
+    const chosen = [main, bak, local].filter(Boolean).sort(newest)[0] || null;
+    this.canWrite = !!this.db && !failed && !(main && main.future) && !(chosen && chosen.future);
+    this.status = !this.db ? 'fallback' : failed ? 'error' : (main && main.future) ? 'readonly' : (rawMain && !main && chosen) ? 'recovered' : 'saved';
+    this.needsWrite = this.canWrite && (!main || chosen !== main);
+    try { if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => { this.persisted = !!p; this.onChange(); }).catch(() => {}); } catch (e) { /* optional */ }
+    if (this.remote) { try { const far = migrate(await this.remote.pull()); if (far && (!chosen || far.epoch >= chosen.epoch)) return { save: chosen ? mergeSaves(far, chosen) : far, main, chosen }; } catch (e) { /* offline: keep local */ } }
+    return { save: chosen, main, chosen };
+  },
+  adopt(sv, applied) { this.rev = sv ? sv.rev : 0; this.epoch = sv ? sv.epoch : 0; this.last = sv ? sv.updated : 0; this.known = applied || !sv ? this.rev : Math.max(0, sv.rev - 1); },
+  touch(now) { this.dirty = true; if (now) this.flush(); else if (!this.timer) this.timer = setTimeout(() => this.flush(), 700); },   // bursts coalesce into one write
+  flush() {
+    clearTimeout(this.timer); this.timer = 0;
+    if (!this.dirty) return; this.dirty = false;
+    const rec = snapshot(); rec.rev = ++this.rev; rec.epoch = this.epoch;
+    storage.write(LS_SAVE, rec);                                           // synchronous mirror, survives a killed tab
+    if (!this.ready || !this.canWrite) { if (this.ready) this.setStatus(this.db ? this.status : 'fallback'); return; }
+    this.setStatus('saving');
+    this.chain = this.chain.then(() => this.commit(rec)).then(() => { this.last = Date.now(); this.setStatus('saved'); },
+      () => { this.dirty = true; this.setStatus('error'); setTimeout(() => this.touch(), 5000); });
+  },
+  /** One atomic read-modify-write: if another tab saved meanwhile, merge instead of overwriting. */
+  async commit(rec) {
+    const db = this.db; if (!db) throw new Error('storage closed');
+    const out = await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite'), os = tx.objectStore('kv'), g = os.get('save'); let result = rec;
+      g.onsuccess = () => {
+        const cur = migrate(g.result);
+        if (cur && !cur.future) {
+          if (cur.epoch > rec.epoch) result = cur;                                           // another tab reset or restored: theirs wins
+          else if (cur.epoch === rec.epoch && cur.rev > this.known) result = mergeSaves(cur, rec);   // another tab saved since we looked
+          if (Date.now() - this.bkAt > 300000) { os.put(g.result, 'backup'); this.bkAt = Date.now(); }
+        }
+        if (result !== cur) { os.put(result, 'save'); this.puts++; }
+      };
+      tx.oncomplete = () => res(result); tx.onerror = tx.onabort = () => rej(tx.error);
+    });
+    this.rev = this.known = out.rev; this.epoch = out.epoch;
+    if (out !== rec) { storage.write(LS_SAVE, out); this.onForeign(out); }
+    if (this.remote) this.remote.push(out).catch(() => {});
+  }
+};
+/** Only solo sessions are recoverable; WebRTC peer connections cannot survive a browser restart. */
+function captureSession() {
+  if (typeof state === 'undefined' || (state !== 'play' && state !== 'paused') || (typeof mp !== 'undefined' && mp.match) || !grid || !tray || !nextSet) return null;
+  const clone = v => JSON.parse(JSON.stringify(v));
+  return { v: 1, savedAt: Date.now(), grid: clone(grid), nums: clone(nums), tray: clone(tray), nextSet: clone(nextSet),
+    score, combo, gameLines, gameBestCombo, bestAtStart, G: clone(G), pw: clone(pw), trayRound, movesSinceClear,
+    recentClears: clone(recentClears), gameCounted: false };
+}
+function validateSession(raw) {
+  if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.grid) || raw.grid.length !== N ||
+      !Array.isArray(raw.nums) || raw.nums.length !== N || !Array.isArray(raw.tray) || raw.tray.length !== 3 ||
+      !Array.isArray(raw.nextSet) || raw.nextSet.length !== 3) return null;
+  const gridOk = a => a.every(row => Array.isArray(row) && row.length === N && row.every(v => v === 0 || typeof v === 'string'));
+  const numsOk = a => a.every(row => Array.isArray(row) && row.length === N && row.every(v => Number.isFinite(+v) && +v >= 0));
+  const piece = p => p === null || (p && typeof p === 'object' && Array.isArray(p.cells) && p.cells.length <= 25 &&
+    p.cells.every(c => Array.isArray(c) && c.length === 2 && Number.isInteger(c[0]) && Number.isInteger(c[1]) && c[0] >= 0 && c[1] >= 0));
+  if (!gridOk(raw.grid) || !numsOk(raw.nums) || !raw.tray.every(piece) || !raw.nextSet.every(piece)) return null;
+  try { return JSON.parse(JSON.stringify(raw)); } catch (e) { return null; }
+}
+/** Live game state to a save record. */
+const snapshot = () => ({ schema: SCHEMA, rev: Store.rev, epoch: Store.epoch, updated: Date.now(), device: Store.device,
+  profile: { name: settings.name, xp: prog.xp, level: levelInfo(prog.xp).lv }, best, settings: Object.assign({}, settings),
+  stats: prog.stats, hist: prog.hist, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: prog.skin, session: captureSession() });
+
+const boot0 = migrate(readMirror()) || migrate({});
+const settings = Object.assign({}, boot0.settings);
+const prog = { stats: boot0.stats, hist: boot0.hist, xp: boot0.xp, unlocked: boot0.unlocked, chal: boot0.chal, cbest: boot0.cbest, skin: boot0.skin };
+const saveSettings = () => Store.touch(true);
+const saveProgress = () => Store.touch();
+let best = boot0.best;
+let skin = boot0.skin;
+Store.adopt(boot0.rev || boot0.updated ? boot0 : null, true);
+
+/* ==========================================================================
+   Skins and tasks
+   ========================================================================== */
+const SKINS = [
+  { id: 'classic', name: 'Classic', task: '',                              need: 1,    get: () => 1 },
+  { id: 'candy',   name: 'Candy',   task: 'Reach 300 points in one game',  need: 300,  get: () => prog.stats.bestScore },
+  { id: 'wood',    name: 'Wood',    task: 'Finish 5 games',                need: 5,    get: () => prog.stats.games },
+  { id: 'glass',   name: 'Glass',   task: 'Clear 25 lines in total',       need: 25,   get: () => prog.stats.lines },
+  { id: 'neon',    name: 'Neon',    task: 'Reach a x3 combo',              need: 3,    get: () => prog.stats.bestCombo },
+  { id: 'pixel',   name: 'Pixel',   task: 'Collect 5 number bonuses',      need: 5,    get: () => prog.stats.bonus },
+  { id: 'galaxy',  name: 'Galaxy',  task: 'Detonate 3 bombs',              need: 3,    get: () => prog.stats.bombs },
+  { id: 'gold',    name: 'Gold',    task: 'Reach 1500 points in one game', need: 1500, get: () => prog.stats.bestScore },
+  { id: 'ice', name: 'Ice', chal: 'e1' },
+  { id: 'brick', name: 'Brick', chal: 'e2' },
+  { id: 'circuit', name: 'Circuit', chal: 'n1' },
+  { id: 'bubble', name: 'Bubble', chal: 'n3' },
+  { id: 'lava', name: 'Lava', chal: 'h2' },
+  { id: 'sunset', name: 'Sunset', chal: 'h3' },
+  { id: 'obsidian', name: 'Obsidian', chal: 'x2' },
+  { id: 'prism', name: 'Prism', chal: 'x1' }
+];
+
+function checkUnlocks() {
+  checkChallenges();
+  SKINS.forEach(sk => {
+    if (!sk.chal && !prog.unlocked[sk.id] && sk.get() >= sk.need) {
+      prog.unlocked[sk.id] = true;
+      toast('Skin unlocked: ' + sk.name);
+      vibrate([30, 40, 30]); Store.touch(true);
+    }
+  });
+  saveProgress();
+}
+
+/* ==========================================================================
+   Challenges: per-game objectives in five tiers. Each pays out once.
+   ========================================================================== */
+const TIERS = ['Easy', 'Normal', 'Hard', 'Very hard', 'Extremely hard'];
+const newG = () => ({ moves: 0, lines: 0, bombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0 });
+let G = newG();   // live statistics of the current game
+const CHALLENGES = [
+  { id: 'e1', tier: 0, title: 'Warm up',        goal: 'Clear 5 lines in one game',                       need: 5,    val: () => G.lines,                     reward: 'ice' },
+  { id: 'e2', tier: 0, title: 'Steady hands',   goal: 'Place 20 blocks in one game',                     need: 20,   val: () => G.moves,                     reward: 'brick' },
+  { id: 'e3', tier: 0, title: 'Long shot',      goal: 'Clear a line using a 5-block bar',                need: 1,    val: () => G.line5 },
+  { id: 'e4', tier: 0, title: 'Square deal',    goal: 'Clear a line using a 3 x 3 block',                need: 1,    val: () => G.sq3 },
+  { id: 'n1', tier: 1, title: 'Climbing',       goal: 'Score 800 points in one game',                    need: 800,  val: () => score,                       reward: 'circuit' },
+  { id: 'n2', tier: 1, title: 'Line cook',      goal: 'Clear 12 lines in one game',                      need: 12,   val: () => G.lines },
+  { id: 'n3', tier: 1, title: 'Clean run',      goal: 'Score 500 points without using a bomb',           need: 500,  val: () => G.bombs ? 0 : score,         reward: 'bubble' },
+  { id: 'h1', tier: 2, title: 'High roller',    goal: 'Score 2000 points in one game',                   need: 2000, val: () => score },
+  { id: 'h2', tier: 2, title: 'On a roll',      goal: 'Clear lines on 4 moves in a row',                 need: 4,    val: () => gameBestCombo,               reward: 'lava' },
+  { id: 'h3', tier: 2, title: 'Tight squeeze',  goal: 'Place 10 blocks while the board is 60% full',     need: 10,   val: () => G.crowded,                   reward: 'sunset' },
+  { id: 'v1', tier: 3, title: 'Chain reaction', goal: 'Reach a x6 combo',                                need: 6,    val: () => gameBestCombo },
+  { id: 'v2', tier: 3, title: 'Sprint',         goal: 'Clear 6 lines within your first 15 blocks',       need: 6,    val: () => G.early },
+  { id: 'v3', tier: 3, title: 'Master',         goal: 'Score 4000 points in one game',                   need: 4000, val: () => score },
+  { id: 'x1', tier: 4, title: 'Legend',         goal: 'Score 7000 points in one game',                   need: 7000, val: () => score,                       reward: 'prism' },
+  { id: 'x2', tier: 4, title: 'Unbroken',       goal: 'Reach a x9 combo',                                need: 9,    val: () => gameBestCombo,               reward: 'obsidian' },
+  { id: 'x3', tier: 4, title: 'Pressure',       goal: 'Place 25 blocks while the board is 60% full',     need: 25,   val: () => G.crowded },
+  { id: 'x4', tier: 4, title: 'Marathon',       goal: 'Clear 40 lines in one game',                      need: 40,   val: () => G.lines },
+  { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 2500 points without using a bomb',          need: 2500, val: () => G.bombs ? 0 : score }
+];
+const CH = Object.fromEntries(CHALLENGES.map(c => [c.id, c]));
+const chalProgress = c => prog.chal[c.id] ? c.need : Math.min(c.need, prog.cbest[c.id] || 0);
+/** Updates per-game counters after a block is placed (call once the board is synced). */
+function trackGame(p, lines) {
+  if (p.bomb) { G.bombs++; return; }
+  G.moves++; G.lines += lines; prog.stats.blocks++;
+  if (lines) {
+    if (p.cells.length === 5 && (p.w === 1 || p.h === 1)) G.line5++;
+    if (p.cells.length === 9 && p.w === 3 && p.h === 3) G.sq3++;
+    if (G.moves <= 15) G.early += lines;
+  }
+  if (fillRatio() >= 0.6) G.crowded++;
+}
+function checkChallenges() {
+  CHALLENGES.forEach(c => {
+    if (prog.chal[c.id]) return;
+    const v = Math.min(c.need, c.val());
+    if (v > (prog.cbest[c.id] || 0)) prog.cbest[c.id] = v;
+    if (v >= c.need) completeChallenge(c);
+  });
+}
+function completeChallenge(c) {
+  if (prog.chal[c.id]) return;          // never pay out twice
+  prog.chal[c.id] = true; Store.touch(true);
+  if (c.reward) prog.unlocked[c.reward] = true;
+  vibrate([30, 40, 30, 40, 60]);
+  rewardQueue.push(c); if (!rewardBusy) nextReward();
+}
+const rewardQueue = []; let rewardBusy = false;
+function nextReward() {
+  const c = rewardQueue.shift(), box = $('reward');
+  if (!c) { rewardBusy = false; return; }
+  rewardBusy = true;
+  box.dataset.tier = c.tier;
+  $('rwT').textContent = c.title;
+  $('rwS').textContent = c.reward ? 'Skin unlocked: ' + SKINS.find(k => k.id === c.reward).name : TIERS[c.tier] + ' challenge';
+  const cv = $('rwCv'), g = cv.getContext('2d'); g.clearRect(0, 0, 96, 96);
+  if (c.reward) ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => { g.save(); g.translate(4 + (i % 2) * 44, 4 + (i >> 1) * 44); paintSkin(c.reward, g, 44, col); g.restore(); });
+  else { g.strokeStyle = getComputedStyle(box).getPropertyValue('--tc') || '#fff'; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(24, 50); g.lineTo(42, 68); g.lineTo(72, 30); g.stroke(); }
+  sfx.clear(4);
+  box.classList.add('show');
+  setTimeout(() => { box.classList.remove('show'); setTimeout(nextReward, 450); }, 2600);
+}
+
+/* ==========================================================================
+   Block shapes
+   ========================================================================== */
+const rect = (w, h) => { const c = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c.push([x, y]); return c; };
+const parseShape = rows => { const c = []; rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') c.push([x, y]); })); return c; };
+const normalize = c => { const mx = Math.min(...c.map(a => a[0])), my = Math.min(...c.map(a => a[1])); return c.map(a => [a[0] - mx, a[1] - my]); };
+const rotate90 = c => normalize(c.map(([x, y]) => [-y, x]));
+const mirror = c => normalize(c.map(([x, y]) => [-x, y]));
+const shapeKey = c => c.map(a => a.join(',')).sort().join(';');
+
+const SHAPES = [];
+/** Registers every unique rotation of a shape. */
+function addShape(cells, color, weight) {
+  let c = normalize(cells); const seen = new Set();
+  for (let i = 0; i < 4; i++) {
+    const k = shapeKey(c);
+    if (!seen.has(k)) { seen.add(k); SHAPES.push({ cells: c, color, weight, id: SHAPES.length }); }
+    c = rotate90(c);
+  }
+}
+const L_SHAPE = parseShape(['#.', '#.', '##']), Z_SHAPE = parseShape(['##.', '.##']);
+addShape(rect(2, 2), '#f2b441', 1.2);
+addShape(rect(3, 3), '#e8604c', 0.4);
+addShape(rect(3, 2), '#3fb59a', 0.9);
+addShape(rect(4, 1), '#5b8def', 0.8);
+addShape(rect(5, 1), '#b07ee0', 0.6);
+addShape(L_SHAPE, '#8fbf5a', 0.5);
+addShape(mirror(L_SHAPE), '#8fbf5a', 0.5);
+addShape(Z_SHAPE, '#e87fa8', 0.7);
+addShape(mirror(Z_SHAPE), '#e87fa8', 0.7);
+addShape(parseShape(['###', '.#.']), '#52b7d9', 0.6);
+
+function makePiece(shape) {
+  const numbered = rnd() < CFG.NUM_CHANCE;
+  return {
+    cells: shape.cells, color: shape.color, bomb: false, sid: shape.id,
+    w: Math.max(...shape.cells.map(a => a[0])) + 1, h: Math.max(...shape.cells.map(a => a[1])) + 1,
+    numI: numbered ? rnd() * shape.cells.length | 0 : -1, numV: 1 + (rnd() * 10 | 0)
+  };
+}
+const makeBomb = () => ({ cells: [[0, 0]], color: 'bomb', bomb: true, sid: -1, w: 1, h: 1, numI: -1, numV: 0 });
+
+/* ==========================================================================
+   Audio (all sounds are synthesized, no asset files)
+   ========================================================================== */
+const audio = { ctx: null, music: null, sfx: null, timer: null, nextT: 0, step: 0 };
+const midiToHz = m => 440 * Math.pow(2, (m - 69) / 12);
+const CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+const ARPEGGIO = [0, 1, 2, 1, 2, 1, 2, 1];
+
+function initAudio() {
+  if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
+  try {
+    audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    audio.music = audio.ctx.createGain(); audio.sfx = audio.ctx.createGain();
+    audio.music.connect(audio.ctx.destination); audio.sfx.connect(audio.ctx.destination);
+    audio.sfx.gain.value = 0.9; applyVolume();
+  } catch (e) { audio.ctx = null; }
+}
+function applyVolume() {
+  if (!audio.music) return;
+  audio.music.gain.cancelScheduledValues(0);
+  audio.music.gain.value = settings.volume * 0.7;
+}
+function tone(freq, t, dur, type, vol, dest) {
+  const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+}
+function scheduleMusic() {
+  const a = audio; if (!a.ctx) return;
+  const beat = 60 / 92 / 2;
+  while (a.nextT < a.ctx.currentTime + 0.45) {
+    const bar = Math.floor(a.step / 8) % 4, i = a.step % 8, ch = CHORDS[bar];
+    tone(midiToHz(ch[ARPEGGIO[i]] + 12), a.nextT, beat * 1.7, 'triangle', 0.22, a.music);
+    if (i === 0) tone(midiToHz(ch[0] - 12), a.nextT, beat * 7.5, 'sine', 0.34, a.music);
+    if (i === 4) tone(midiToHz(ch[0] - 5), a.nextT, beat * 3, 'sine', 0.18, a.music);
+    if (i % 2 === 0 && Math.random() < 0.35) tone(midiToHz(ch[Math.random() * 3 | 0] + 24), a.nextT, beat * 2.5, 'sine', 0.1, a.music);
+    a.step++; a.nextT += beat;
+  }
+}
+function startMusic() {
+  const a = audio;
+  if (!a.ctx || a.timer || !settings.music) return;
+  if (a.ctx.state === 'suspended') a.ctx.resume();
+  applyVolume(); a.nextT = a.ctx.currentTime + 0.1; scheduleMusic();
+  a.timer = setInterval(scheduleMusic, 120);
+}
+function stopMusic() {
+  const a = audio;
+  clearInterval(a.timer); a.timer = null;
+  if (a.ctx && a.music) { a.music.gain.cancelScheduledValues(a.ctx.currentTime); a.music.gain.setTargetAtTime(0, a.ctx.currentTime, 0.04); }
+}
+const sfxReady = () => audio.ctx && settings.sfx && audio.ctx.state === 'running';
+const sfx = {
+  pick()  { if (sfxReady()) tone(620, audio.ctx.currentTime, 0.05, 'sine', 0.12, audio.sfx); },
+  place() { if (!sfxReady()) return; const t = audio.ctx.currentTime; tone(220, t, 0.09, 'triangle', 0.3, audio.sfx); tone(330, t + 0.03, 0.08, 'sine', 0.18, audio.sfx); },
+  clear(n) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime, notes = [72, 74, 76, 79, 81, 84, 88];
+    for (let i = 0; i < Math.min(n + 3, 7); i++) tone(midiToHz(notes[i]), t + i * 0.06, 0.22, 'triangle', 0.24, audio.sfx);
+  },
+  bomb() {
+    if (!sfxReady()) return;
+    const c = audio.ctx, t = c.currentTime, len = c.sampleRate * 0.45, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(90, t + 0.4);
+    const g = c.createGain(); g.gain.value = 0.7;
+    src.connect(f); f.connect(g); g.connect(audio.sfx); src.start(t);
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.35);
+    og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    o.connect(og); og.connect(audio.sfx); o.start(t); o.stop(t + 0.45);
+  },
+  over() { if (!sfxReady()) return; const t = audio.ctx.currentTime; [67, 64, 60, 55].forEach((m, i) => tone(midiToHz(m), t + i * 0.18, 0.3, 'triangle', 0.28, audio.sfx)); }
+};
+const canVibrate = typeof navigator.vibrate === 'function';
+function vibrate(pattern) { if (settings.vibration && canVibrate) { try { navigator.vibrate(pattern); } catch (e) { /* ignore */ } } }
+
+/* ==========================================================================
+   Board logic on row bitmasks + block dealer
+   ========================================================================== */
+let grid, nums;                       // grid: colour per cell (0 = empty), nums: number bonus per cell
+const occ = new Array(N).fill(0);     // occupancy mask per row, mirrors `grid`
+
+function newBoard() {
+  grid = Array.from({ length: N }, () => Array(N).fill(0));
+  nums = Array.from({ length: N }, () => Array(N).fill(0));
+  syncOccupancy();
+}
+function syncOccupancy() {
+  for (let y = 0; y < N; y++) { let m = 0; for (let x = 0; x < N; x++) if (grid[y][x]) m |= 1 << x; occ[y] = m; }
+}
+function rowMasks(p) {
+  if (p.rows) return p.rows;
+  const r = new Array(p.h).fill(0);
+  p.cells.forEach(([x, y]) => { r[y] |= 1 << x; });
+  return (p.rows = r);
+}
+function fitsOn(p, gx, gy, masks) {
+  if (gx < 0 || gy < 0 || gx + p.w > N || gy + p.h > N) return false;
+  const r = rowMasks(p);
+  for (let i = 0; i < r.length; i++) if ((r[i] << gx) & masks[gy + i]) return false;
+  return true;
+}
+function fits(p, gx, gy) {
+  if (p.bomb) return gx >= 0 && gy >= 0 && gx < N && gy < N;
+  return fitsOn(p, gx, gy, occ);
+}
+function canFitAnywhere(p) {
+  if (p.bomb) return true;
+  for (let y = 0; y <= N - p.h; y++) for (let x = 0; x <= N - p.w; x++) if (fitsOn(p, x, y, occ)) return true;
+  return false;
+}
+/** Places a piece on a copy of the masks and applies line clears. */
+function simulate(masks, p, gx, gy) {
+  const g = masks.slice(), r = rowMasks(p);
+  for (let i = 0; i < r.length; i++) g[gy + i] |= r[i] << gx;
+  let cols = FULL, cleared = 0;
+  for (let y = 0; y < N; y++) cols &= g[y];
+  for (let y = 0; y < N; y++) if (g[y] === FULL) { cleared++; g[y] = 0; }
+  if (cols) { cleared += popcount(cols); for (let y = 0; y < N; y++) g[y] &= ~cols; }
+  return { masks: g, cleared };
+}
+/** Rows and columns that would complete if the piece were dropped here. */
+function linesIf(p, gx, gy) {
+  const g = occ.slice(), r = rowMasks(p);
+  for (let i = 0; i < r.length; i++) g[gy + i] |= r[i] << gx;
+  let cols = FULL; const rows = [], colsList = [];
+  for (let y = 0; y < N; y++) { cols &= g[y]; if (g[y] === FULL) rows.push(y); }
+  for (let x = 0; x < N; x++) if ((cols >> x) & 1) colsList.push(x);
+  return { fr: rows, fc: colsList };
+}
+/** Depth-first search: can every piece be placed one after another, in any order? */
+function solve(pieces, masks, budget) {
+  if (!pieces.length) return true;
+  for (let k = 0; k < pieces.length; k++) {
+    if (pieces.findIndex(q => q.sid === pieces[k].sid) !== k) continue;   // identical shape already tried
+    const p = pieces[k], rest = pieces.filter((_, j) => j !== k);
+    for (let gy = 0; gy <= N - p.h; gy++) for (let gx = 0; gx <= N - p.w; gx++) {
+      if (--budget.n < 0) return false;
+      if (fitsOn(p, gx, gy, masks) && solve(rest, simulate(masks, p, gx, gy).masks, budget)) return true;
+    }
+  }
+  return false;
+}
+const isSolvable = set => solve(set.filter(p => !p.bomb), occ.slice(), { n: CFG.SOLVER_BUDGET });
+const isDealable = set => set.some(p => p.bomb) || isSolvable(set);
+function canClearNow(set) {
+  return set.some(p => {
+    if (p.bomb) return false;
+    for (let y = 0; y <= N - p.h; y++) for (let x = 0; x <= N - p.w; x++)
+      if (fitsOn(p, x, y, occ) && simulate(occ, p, x, y).cleared > 0) return true;
+    return false;
+  });
+}
+const fillRatio = () => occ.reduce((a, m) => a + popcount(m), 0) / (N * N);
+
+/* ---------- dealer: adaptive difficulty with look-ahead planning ---------- */
+let movesSinceClear = 0;    // how long the player has gone without clearing a line
+let recentClears = [];      // 1/0 per recent move: did it clear anything? (skill estimate)
+let trayRound = 0;          // index of the current tray; seeds the dealer in versus matches
+
+/** Remembers whether recent moves cleared lines; this is the dealer's estimate of player skill. */
+function noteMove(cleared) { recentClears.push(cleared ? 1 : 0); if (recentClears.length > 10) recentClears.shift(); }
+/** Representative shapes used to measure how roomy a board still is. */
+const PROBES = [[2, 2], [3, 2], [2, 3], [3, 3], [5, 1], [1, 5]].map(([w, h]) =>
+  makePiece(SHAPES.find(sh => sh.cells.length === w * h && Math.max(...sh.cells.map(c => c[0])) === w - 1 && Math.max(...sh.cells.map(c => c[1])) === h - 1)));
+function roominess(m) {
+  let ok = 0;
+  for (const p of PROBES) {
+    let fit = false;
+    for (let y = 0; y <= N - p.h && !fit; y++) for (let x = 0; x <= N - p.w; x++) if (fitsOn(p, x, y, m)) { fit = true; break; }
+    if (fit) ok++;
+  }
+  return ok;
+}
+/** Board health, lower is better: sealed pockets, ragged rows, near-complete rows and total fill. */
+function boardCost(m) {
+  let filled = 0, pockets = 0, transitions = 0, nearFull = 0;
+  for (let y = 0; y < N; y++) {
+    const row = m[y], n = popcount(row);
+    filled += n; if (n >= 6) nearFull++;
+    const up = y > 0 ? m[y - 1] : FULL, down = y < N - 1 ? m[y + 1] : FULL;
+    const leftBlocked = ((row << 1) | 1) & FULL, rightBlocked = (row >> 1) | (1 << (N - 1));
+    pockets += popcount(~row & FULL & leftBlocked & rightBlocked & up & down);
+    transitions += popcount((row ^ (row >> 1)) & (FULL >> 1));
+  }
+  return pockets * 5 + transitions * 0.35 + filled * 0.5 - nearFull * 0.5;
+}
+/** Best end-of-turn board cost reachable with this set (beam search over order and position). */
+function planCost(set) {
+  const pieces = set.filter(p => !p.bomb);
+  let best = Infinity;
+  const walk = (rest, masks, cleared) => {
+    if (!rest.length) { best = Math.min(best, boardCost(masks) - cleared * 6 + (PROBES.length - roominess(masks)) * 3); return; }
+    for (let k = 0; k < rest.length; k++) {
+      if (rest.findIndex(q => q.sid === rest[k].sid) !== k) continue;
+      const p = rest[k], others = rest.filter((_, j) => j !== k), options = [];
+      for (let gy = 0; gy <= N - p.h; gy++) for (let gx = 0; gx <= N - p.w; gx++) {
+        if (!fitsOn(p, gx, gy, masks)) continue;
+        const sim = simulate(masks, p, gx, gy);
+        options.push({ masks: sim.masks, cleared: sim.cleared, cost: boardCost(sim.masks) - sim.cleared * 6 });
+      }
+      options.sort((a, b) => a.cost - b.cost);
+      for (let i = 0; i < Math.min(CFG.BEAM, options.length); i++) walk(others, options[i].masks, cleared + options[i].cleared);
+    }
+  };
+  walk(pieces, occ.slice(), 0);
+  return best;
+}
+/** Weighted pick: smaller blocks as the board fills up, avoid duplicates within a set. */
+function pickShape(fill, set) {
+  let total = 0;
+  const weights = SHAPES.map(s => {
+    const n = s.cells.length; let w = s.weight;
+    if (fill > 0.55) w *= n <= 4 ? 2.2 : n >= 9 ? 0.25 : 0.8;
+    else if (fill > 0.38) w *= n >= 9 ? 0.6 : 1;
+    if (set.some(q => q.sid === s.id)) w *= 0.3;
+    total += w; return w;
+  });
+  let r = rnd() * total;
+  for (let i = 0; i < SHAPES.length; i++) { r -= weights[i]; if (r <= 0) return SHAPES[i]; }
+  return SHAPES[0];
+}
+/**
+ * Picks one candidate set. `help` rises with board pressure and with the length of the
+ * player's dry spell: high help favours easy plans and sets that can clear a line right now,
+ * low help favours variety and slightly harder sets.
+ */
+function chooseCandidate(cands, fill) {
+  const costs = cands.map(c => c.cost), lo = Math.min(...costs), span = (Math.max(...costs) - lo) || 1;
+  const skill = recentClears.length >= 4 ? recentClears.reduce((a, b) => a + b, 0) / recentClears.length : 0.4;
+  const help = clamp01((fill - 0.35) / 0.4 * 0.7 + Math.min(movesSinceClear, 6) / 6 * 0.5 - (skill - 0.4) * 0.5);
+  let pick = cands[0], top = -Infinity;
+  cands.forEach(c => {
+    const ease = 1 - (c.cost - lo) / span;
+    const score = help * (ease + (c.clear ? 0.35 : 0)) + (1 - help) * (0.55 * rnd() + 0.25 * (1 - ease));
+    if (score > top) { top = score; pick = c; }
+  });
+  return pick.set;
+}
+/**
+ * Deals three blocks. With `preview` the set is only a plausible guess (used for NEXT);
+ * otherwise every candidate is proven solvable and scored by the planner.
+ * `round` seeds the generator in versus matches so both players see the same stream.
+ */
+function dealSet(preview, round) {
+  rnd = mp.match && round !== undefined ? seedFor(mp.seed, round * 2 + (preview ? 1 : 0)) : Math.random;
+  const fill = fillRatio();
+  let set = null;
+  if (preview) {
+    set = [];
+    for (let i = 0; i < 3; i++) set.push(makePiece(pickShape(fill, set)));
+  } else {
+    const attempts = fill < 0.3 ? 3 : CFG.DEAL_ATTEMPTS, cands = [];
+    for (let t = 0; t < attempts; t++) {
+      const cand = [];
+      for (let i = 0; i < 3; i++) cand.push(makePiece(pickShape(fill, cand)));
+      if (!isSolvable(cand)) continue;
+      const cost = planCost(cand);
+      cands.push({ set: cand, cost: isFinite(cost) ? cost : 99, clear: fill > 0.3 && canClearNow(cand) });
+    }
+    if (cands.length) set = chooseCandidate(cands, fill);
+    else {                                              // crowded board: fall back to the smallest blocks
+      const small = SHAPES.filter(s => s.cells.length <= 4);
+      for (let t = 0; t < 20 && !set; t++) {
+        const cand = [0, 1, 2].map(() => makePiece(small[rnd() * small.length | 0]));
+        if (isSolvable(cand)) set = cand;
+      }
+      if (!set) set = [0, 1, 2].map(() => makePiece(small[rnd() * small.length | 0]));
+    }
+  }
+  if (rnd() < CFG.BOMB_CHANCE) set[rnd() * 3 | 0] = makeBomb();
+  rnd = Math.random;
+  return set;
+}
+
+/* ==========================================================================
+   Rendering: sprites, skins, board
+   ========================================================================== */
+const view = {
+  board: $('board'), ctx: $('board').getContext('2d'), app: $('app'),
+  slots: [...document.querySelectorAll('.slot')], nextCanvases: [...document.querySelectorAll('.nbox canvas')],
+  size: 300, cell: 37, dpr: 1, bg: null, rect: null
+};
+const bctx = view.ctx;
+const sprites = new Map();
+let dirty = true, animUntil = 0;
+const kick = (ms = 0) => { dirty = true; if (ms) animUntil = Math.max(animUntil, performance.now() + ms); };
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function shade(hex, a) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const t = Math.abs(a), f = a < 0 ? 0 : 255;
+  r = Math.round(r + (f - r) * t); g = Math.round(g + (f - g) * t); b = Math.round(b + (f - b) * t);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+const SKIN_PAINTERS = {
+  classic(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.fillStyle = c; g.fill();
+    const gr = g.createLinearGradient(0, 0, 0, s);
+    gr.addColorStop(0, 'rgba(255,255,255,.18)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.18)');
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.fillStyle = gr; g.fill();
+    roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.15); g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; g.stroke();
+  },
+  candy(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.32);
+    const gr = g.createRadialGradient(s * 0.38, s * 0.3, s * 0.05, s * 0.5, s * 0.5, s * 0.72);
+    gr.addColorStop(0, shade(c, 0.6)); gr.addColorStop(0.45, c); gr.addColorStop(1, shade(c, -0.3));
+    g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = Math.max(1.5, s * 0.05); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(s * 0.3, s * 0.26, s * 0.13, s * 0.07, -0.6, 0, 7); g.fill();
+  },
+  neon(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.18); g.fillStyle = 'rgba(10,12,18,.94)'; g.fill();
+    g.shadowColor = c; g.shadowBlur = s * 0.22; g.strokeStyle = c; g.lineWidth = Math.max(2, s * 0.07);
+    roundRect(g, s * 0.12, s * 0.12, s * 0.76, s * 0.76, s * 0.14); g.stroke(); g.shadowBlur = 0;
+    roundRect(g, s * 0.28, s * 0.28, s * 0.44, s * 0.44, s * 0.08); g.globalAlpha = 0.55; g.fillStyle = c; g.fill(); g.globalAlpha = 1;
+  },
+  glass(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.22); g.globalAlpha = 0.55; g.fillStyle = c; g.fill(); g.globalAlpha = 1;
+    const gr = g.createLinearGradient(0, 0, s, s);
+    gr.addColorStop(0, 'rgba(255,255,255,.65)'); gr.addColorStop(0.5, 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(255,255,255,.25)');
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.22); g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(1.5, s * 0.045); g.stroke();
+  },
+  pixel(g, s, c) {
+    const p = Math.max(2, Math.round(s / 8));
+    g.fillStyle = shade(c, -0.5); g.fillRect(1, 1, s - 2, s - 2);
+    g.fillStyle = c; g.fillRect(1 + p, 1 + p, s - 2 - p * 2, s - 2 - p * 2);
+    g.fillStyle = shade(c, 0.55); g.fillRect(1 + p, 1 + p, p * 2, p); g.fillRect(1 + p, 1 + p, p, p * 2);
+    g.fillStyle = shade(c, -0.3); g.fillRect(s - 1 - p * 3, s - 1 - p * 2, p * 2, p); g.fillRect(s - 1 - p * 2, s - 1 - p * 3, p, p * 2);
+    g.clearRect(1, 1, p, p); g.clearRect(s - 1 - p, 1, p, p); g.clearRect(1, s - 1 - p, p, p); g.clearRect(s - 1 - p, s - 1 - p, p, p);
+  },
+  wood(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.fillStyle = '#b9824a'; g.fill();
+    g.globalAlpha = 0.3; g.fillStyle = c; g.fill(); g.globalAlpha = 1;
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.clip();
+    g.strokeStyle = 'rgba(70,38,12,.38)'; g.lineWidth = Math.max(1, s * 0.03);
+    for (let i = 1; i < 5; i++) { const y = s * i / 5; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s * 0.3, y - s * 0.06, s * 0.65, y + s * 0.06, s, y); g.stroke(); }
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.strokeStyle = 'rgba(60,30,10,.75)'; g.lineWidth = Math.max(1.5, s * 0.06); g.stroke();
+    g.fillStyle = 'rgba(40,20,5,.55)';
+    [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(([x, y]) => { g.beginPath(); g.arc(s * x, s * y, s * 0.04, 0, 7); g.fill(); });
+  },
+  gold(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.16);
+    const gr = g.createLinearGradient(0, 0, s, s);
+    gr.addColorStop(0, '#fff1a8'); gr.addColorStop(0.35, '#f5c542'); gr.addColorStop(0.7, '#b8860b'); gr.addColorStop(1, '#f5c542');
+    g.fillStyle = gr; g.fill(); g.strokeStyle = '#8a6508'; g.lineWidth = Math.max(1.5, s * 0.05); g.stroke();
+    roundRect(g, s * 0.16, s * 0.16, s * 0.68, s * 0.68, s * 0.1); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = Math.max(1, s * 0.035); g.stroke();
+    g.beginPath(); g.arc(s / 2, s / 2, s * 0.14, 0, 7); g.fillStyle = c; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = Math.max(1, s * 0.03); g.stroke();
+  },
+  ice(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.12);
+    const gr = g.createLinearGradient(0, 0, s, s);
+    gr.addColorStop(0, shade(c, 0.75)); gr.addColorStop(1, shade(c, 0.15));
+    g.fillStyle = gr; g.fill();
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.12); g.clip();
+    g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(s, 0); g.lineTo(s * 0.5, s * 0.5); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(10,40,90,.16)'; g.beginPath(); g.moveTo(0, s); g.lineTo(s, s); g.lineTo(s * 0.5, s * 0.5); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = Math.max(1, s * 0.03);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 0.5, s * 0.5); g.lineTo(s, 0); g.moveTo(s * 0.5, s * 0.5); g.lineTo(s * 0.5, s); g.stroke();
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.12); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = Math.max(1.5, s * 0.045); g.stroke();
+  },
+  lava(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.clip();
+    const bg = g.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#2a1c1a'); bg.addColorStop(1, '#140c0b');
+    g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    g.shadowColor = c; g.shadowBlur = s * 0.2; g.strokeStyle = c; g.lineWidth = Math.max(1.5, s * 0.07); g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(s * 0.1, s * 0.3); g.lineTo(s * 0.38, s * 0.42); g.lineTo(s * 0.3, s * 0.7); g.lineTo(s * 0.62, s * 0.78); g.lineTo(s * 0.9, s * 0.6);
+    g.moveTo(s * 0.38, s * 0.42); g.lineTo(s * 0.7, s * 0.22); g.stroke(); g.shadowBlur = 0;
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.strokeStyle = shade(c, -0.35); g.lineWidth = Math.max(1.5, s * 0.05); g.stroke();
+  },
+  circuit(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.fillStyle = '#0d241c'; g.fill();
+    g.strokeStyle = c; g.lineWidth = Math.max(1.5, s * 0.055); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(s * 0.12, s * 0.3); g.lineTo(s * 0.4, s * 0.3); g.lineTo(s * 0.4, s * 0.62); g.lineTo(s * 0.78, s * 0.62);
+    g.moveTo(s * 0.62, s * 0.12); g.lineTo(s * 0.62, s * 0.4); g.lineTo(s * 0.88, s * 0.4);
+    g.moveTo(s * 0.22, s * 0.88); g.lineTo(s * 0.22, s * 0.62); g.stroke();
+    g.fillStyle = c;
+    [[0.4, 0.3], [0.78, 0.62], [0.88, 0.4], [0.62, 0.12], [0.22, 0.88]].forEach(([x, y]) => { g.beginPath(); g.arc(s * x, s * y, s * 0.06, 0, 7); g.fill(); });
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.strokeStyle = shade(c, -0.4); g.lineWidth = Math.max(1.5, s * 0.045); g.stroke();
+  },
+  brick(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.08); g.clip();
+    g.fillStyle = shade(c, -0.3); g.fillRect(0, 0, s, s);
+    const rows = 3, h = s / rows;
+    for (let r = 0; r < rows; r++) {
+      const off = r % 2 ? s * 0.25 : 0;
+      for (let x = -off; x < s; x += s * 0.5) { g.fillStyle = shade(c, r % 2 ? -0.1 : 0.05); g.fillRect(x + 1.5, r * h + 1.5, s * 0.5 - 3, h - 3); }
+    }
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.08); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = Math.max(1.5, s * 0.05); g.stroke();
+  },
+  bubble(g, s, c) {
+    const r = s * 0.46;
+    g.beginPath(); g.arc(s / 2, s / 2, r, 0, 7);
+    const gr = g.createRadialGradient(s * 0.4, s * 0.36, s * 0.04, s / 2, s / 2, r);
+    gr.addColorStop(0, shade(c, 0.7)); gr.addColorStop(0.55, c); gr.addColorStop(1, shade(c, -0.35));
+    g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1.2, s * 0.035); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(s * 0.36, s * 0.3, s * 0.12, s * 0.07, -0.7, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(s * 0.62, s * 0.72, s * 0.1, s * 0.05, -0.7, 0, 7); g.fill();
+  },
+  sunset(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.clip();
+    const gr = g.createLinearGradient(0, 0, 0, s);
+    gr.addColorStop(0, shade(c, 0.55)); gr.addColorStop(0.5, c); gr.addColorStop(1, shade(c, -0.5));
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(s * 0.5, s * 0.52, s * 0.2, 0, 7); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.28)';
+    for (let i = 0; i < 4; i++) g.fillRect(0, s * (0.58 + i * 0.1), s, s * (0.02 + i * 0.012));
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1.2, s * 0.04); g.stroke();
+  },
+  obsidian(g, s, c) {
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.1);
+    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#2b2f38'); gr.addColorStop(1, '#0a0b0e');
+    g.fillStyle = gr; g.fill();
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.clip();
+    g.fillStyle = shade(c, 0.1); g.globalAlpha = 0.28; g.beginPath(); g.moveTo(0, s); g.lineTo(s * 0.55, 0); g.lineTo(s, 0); g.lineTo(s * 0.45, s); g.closePath(); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = Math.max(1, s * 0.03); g.beginPath(); g.moveTo(0, s * 0.62); g.lineTo(s * 0.62, 0); g.stroke();
+    g.restore();
+    roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.1); g.strokeStyle = c; g.lineWidth = Math.max(1.5, s * 0.06); g.stroke();
+    roundRect(g, s * 0.2, s * 0.2, s * 0.6, s * 0.6, s * 0.06); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = Math.max(1, s * 0.025); g.stroke();
+  },
+  prism(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.clip();
+    const gr = g.createLinearGradient(0, 0, s, s);
+    ['#ff5d73', '#ffb347', '#f6f06a', '#5fe3a1', '#5bb8ff', '#b57bee'].forEach((col, i, a) => gr.addColorStop(i / (a.length - 1), col));
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    g.fillStyle = 'rgba(255,255,255,.34)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(s, 0); g.lineTo(s * 0.5, s * 0.5); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.moveTo(0, s); g.lineTo(s, s); g.lineTo(s * 0.5, s * 0.5); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = Math.max(1, s * 0.03); g.beginPath(); g.moveTo(0, 0); g.lineTo(s, s); g.moveTo(s, 0); g.lineTo(0, s); g.stroke();
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(1.5, s * 0.045); g.stroke();
+  },
+  galaxy(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.clip();
+    const bg = g.createRadialGradient(s * 0.4, s * 0.4, 0, s * 0.5, s * 0.5, s * 0.8);
+    bg.addColorStop(0, '#2a1d6e'); bg.addColorStop(1, '#05030f'); g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    const nb = g.createRadialGradient(s * 0.68, s * 0.34, 0, s * 0.68, s * 0.34, s * 0.55);
+    nb.addColorStop(0, c); nb.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.65; g.fillStyle = nb; g.fillRect(0, 0, s, s); g.globalAlpha = 1;
+    g.fillStyle = '#ffffff';
+    [[0.2, 0.25, 0.035], [0.72, 0.2, 0.025], [0.45, 0.62, 0.03], [0.82, 0.78, 0.035], [0.24, 0.8, 0.025], [0.6, 0.45, 0.02]]
+      .forEach(([x, y, r]) => { g.beginPath(); g.arc(s * x, s * y, s * r, 0, 7); g.fill(); });
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.strokeStyle = c; g.globalAlpha = 0.7; g.lineWidth = Math.max(1.5, s * 0.045); g.stroke(); g.globalAlpha = 1;
+  }
+};
+function paintSkin(id, g, s, c) { (SKIN_PAINTERS[id] || SKIN_PAINTERS.classic)(g, s, c); }
+function paintBomb(g, s) {
+  roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.fillStyle = '#262b34'; g.fill();
+  g.strokeStyle = '#e8604c'; g.lineWidth = Math.max(1.5, s * 0.05); g.stroke();
+  g.fillStyle = '#0b0d10'; g.beginPath(); g.arc(s * 0.48, s * 0.57, s * 0.24, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(s * 0.4, s * 0.49, s * 0.06, 0, 7); g.fill();
+  g.strokeStyle = '#c9a46a'; g.lineWidth = Math.max(1.5, s * 0.05); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(s * 0.58, s * 0.4); g.quadraticCurveTo(s * 0.66, s * 0.3, s * 0.74, s * 0.3); g.stroke();
+  g.fillStyle = '#f2b441'; g.beginPath(); g.arc(s * 0.76, s * 0.3, s * 0.06, 0, 7); g.fill();
+}
+function paintBadge(g, s, v) {
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(s / 2, s / 2, s * 0.31, 0, 7); g.fill();
+  g.font = '700 ' + (s * 0.44) + 'px ui-monospace, Menlo, Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = v <= 3 ? '#e8604c' : '#ffffff'; g.fillText(v, s / 2, s / 2 + 1);
+}
+/** Returns a cached sprite for (kind, size, skin). */
+function sprite(kind, s) {
+  const px = Math.max(1, Math.round(s * view.dpr)), key = kind + '|' + px + '|' + skin;
+  let c = sprites.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = px;
+  const g = c.getContext('2d'); g.setTransform(px / s, 0, 0, px / s, 0, 0);
+  if (kind === 'bomb') paintBomb(g, s);
+  else if (kind.charAt(0) === 'n') paintBadge(g, s, +kind.slice(1));
+  else paintSkin(skin, g, s, kind);
+  sprites.set(key, c); return c;
+}
+function drawBlock(c, x, y, s, color, alpha = 1, scale = 1) {
+  const img = sprite(color, s);
+  if (alpha !== 1) c.globalAlpha = alpha;
+  if (scale === 1) c.drawImage(img, x, y, s, s);
+  else { const d = s * scale; c.drawImage(img, x + (s - d) / 2, y + (s - d) / 2, d, d); }
+  if (alpha !== 1) c.globalAlpha = 1;
+}
+const drawBadge = (c, x, y, s, v, alpha = 1) => drawBlock(c, x, y, s, 'n' + v, alpha);
+function drawPiece(c, p, ox, oy, s, alpha = 1) {
+  p.cells.forEach(([x, y], i) => {
+    drawBlock(c, ox + x * s, oy + y * s, s, p.color, alpha);
+    if (i === p.numI) drawBadge(c, ox + x * s, oy + y * s, s, p.numV, alpha);
+  });
+}
+function fitCanvas(cv) {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  const pw = Math.max(1, Math.round(w * view.dpr)), ph = Math.max(1, Math.round(h * view.dpr));
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const c = cv.getContext('2d'); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); c.clearRect(0, 0, w, h);
+  return { c, w, h };
+}
+function drawCentered(cv, p, k) {
+  const { c, w, h } = fitCanvas(cv);
+  if (!p) return;
+  const s = Math.min(w, h) / k;
+  drawPiece(c, p, (w - p.w * s) / 2, (h - p.h * s) / 2, s);
+}
+
+/* ---------- game state ---------- */
+let tray, nextSet, score = 0, shown = 0, combo = 0, state = 'menu';   // state: menu | play | paused | over
+let gameLines = 0, gameBestCombo = 0, bestAtStart = 0, gameCounted = false;
+let drag = null, particles = [], texts = [], clears = [], flyers = [];
+const pops = new Array(N * N).fill(0);
+
+function refreshTray() {
+  view.slots.forEach((slot, i) => {
+    drawCentered(slot.querySelector('canvas'), tray[i], 5.4);
+    slot.classList.toggle('dim', !!tray[i] && !canFitAnywhere(tray[i]));
+  });
+}
+const drawNext = () => view.nextCanvases.forEach((cv, i) => drawCentered(cv, nextSet[i], 5.4));
+const comboMult = c => Math.min(4, 1 + (c - 1) * 0.5);       // x1.0 up to x4.0 (reached at combo 7)
+function updateHud() {
+  $('best').textContent = best; $('combo').textContent = combo > 1 ? 'x' + combo : '-';
+  $('comboK').textContent = combo > 1 ? 'Combo ' + comboMult(combo).toFixed(1) + 'x' : 'Combo';
+  if (combo > 1 && !calm()) { const e = $('combo').parentNode; e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
+}
+const MILESTONES = { 3: 'GREAT', 5: 'AMAZING', 8: 'INCREDIBLE', 12: 'UNSTOPPABLE' };
+/** Announces the combo; milestones get extra particles, a board flash and a louder chime. */
+function comboFx() {
+  const hue = combo >= 8 ? '#e8604c' : combo >= 5 ? '#f2b441' : '#3fb59a';
+  floatText('COMBO x' + combo + '  ' + comboMult(combo).toFixed(1) + 'x', view.size / 2, view.size / 2, hue, 24);
+  const m = MILESTONES[combo];
+  if (!m) return;
+  floatText(m, view.size / 2, view.size / 2 - view.cell * 2.2, '#ffffff', 34);
+  for (let i = 0; i < 4; i++) burst(Math.random() * N, Math.random() * N, hue, 8);
+  if (!calm()) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
+  sfx.clear(6); vibrate([20, 30, 20, 30, 60]);
+}
+function animateTrayIn() {
+  view.slots.forEach(s => { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); });
+  setTimeout(() => view.slots.forEach(s => s.classList.remove('enter')), 400);
+}
+const calm = () => settings.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function shakeBoard() {
+  if (calm()) return; view.board.classList.remove('shake'); void view.board.offsetWidth; view.board.classList.add('shake'); }
+
+function drawBoard(t) {
+  const c = bctx, s = view.cell, size = view.size;
+  c.clearRect(0, 0, size, size);
+  if (view.bg) c.drawImage(view.bg, 0, 0, size, size);
+  if (drag && drag.valid) {
+    if (!drag.p.bomb) {
+      c.fillStyle = 'rgba(255,255,255,.13)'; c.strokeStyle = 'rgba(242,180,65,.8)'; c.lineWidth = 2;
+      drag.fr.forEach(y => { c.fillRect(0, y * s, size, s); c.strokeRect(1, y * s + 1, size - 2, s - 2); });
+      drag.fc.forEach(x => { c.fillRect(x * s, 0, s, size); c.strokeRect(x * s + 1, 1, s - 2, size - 2); });
+    } else {
+      c.fillStyle = 'rgba(232,96,76,.28)';
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const x = drag.gx + dx, y = drag.gy + dy;
+        if (x >= 0 && y >= 0 && x < N && y < N) c.fillRect(x * s, y * s, s, s);
+      }
+    }
+  }
+  if (aim && aim.gx >= 0) {
+    c.fillStyle = aim.set ? 'rgba(232,96,76,.42)' : 'rgba(232,96,76,.22)'; c.strokeStyle = 'rgba(232,96,76,.95)'; c.lineWidth = 2;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = aim.gx + dx, y = aim.gy + dy;
+      if (x >= 0 && y >= 0 && x < N && y < N) { c.fillRect(x * s, y * s, s, s); if (grid[y][x]) c.strokeRect(x * s + 2, y * s + 2, s - 4, s - 4); }
+    }
+  }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const col = grid[y][x]; if (!col) continue;
+    let sc = 1; const pt = pops[y * N + x];
+    if (pt) { const u = (t - pt) / 170; if (u < 1) sc = 1 + 0.2 * (1 - easeOut(Math.max(u, 0))); else pops[y * N + x] = 0; }
+    drawBlock(c, x * s, y * s, s, col, 1, sc);
+    if (nums[y][x]) drawBadge(c, x * s, y * s, s, nums[y][x]);
+  }
+  if (drag && drag.valid) drag.p.cells.forEach(([x, y], i) => {
+    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, drag.p.color, 0.55);
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; roundRect(c, (drag.gx + x) * s + 1.5, (drag.gy + y) * s + 1.5, s - 3, s - 3, s * 0.18); c.stroke();
+    if (i === drag.p.numI) drawBadge(c, (drag.gx + x) * s, (drag.gy + y) * s, s, drag.p.numV, 0.6);
+  });
+  else if (drag && !drag.p.bomb) {            // invalid drop: show which cells collide or fall outside
+    c.fillStyle = 'rgba(232,96,76,.3)'; c.strokeStyle = 'rgba(232,96,76,.9)'; c.lineWidth = 1.5;
+    drag.p.cells.forEach(([x, y]) => {
+      const gx = drag.gx + x, gy = drag.gy + y;
+      if (gx < 0 || gy < 0 || gx >= N || gy >= N) return;
+      roundRect(c, gx * s + 1.5, gy * s + 1.5, s - 3, s - 3, s * 0.18); c.fill(); c.stroke();
+    });
+  }
+  clears.forEach(it => {
+    const u = t - it.t0;
+    if (u < 0) { drawBlock(c, it.x * s, it.y * s, s, it.color); return; }
+    if (!it.burst) { it.burst = true; burst(it.x, it.y, it.color, 4); }
+    const k = Math.min(u / 280, 1);
+    drawBlock(c, it.x * s, it.y * s, s, it.color, 1 - k * 0.3, Math.max(0, 1 - k * k));
+    if (u < 70) { c.globalAlpha = 0.6 * (1 - u / 70); c.fillStyle = '#fff'; roundRect(c, it.x * s + 2, it.y * s + 2, s - 4, s - 4, s * 0.2); c.fill(); c.globalAlpha = 1; }
+  });
+  clears = clears.filter(it => t - it.t0 < 280);
+  particles.forEach(p => { c.globalAlpha = Math.max(p.life, 0); c.fillStyle = p.color; c.fillRect(p.x, p.y, p.sz, p.sz); });
+  c.globalAlpha = 1;
+  texts.forEach(tx => {
+    c.globalAlpha = Math.min(1, tx.life * 1.5);
+    c.font = '700 ' + tx.size + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.65)'; c.strokeText(tx.t, tx.x, tx.y);
+    c.fillStyle = tx.color; c.fillText(tx.t, tx.x, tx.y);
+  });
+  c.globalAlpha = 1;
+}
+
+let lastT = 0;
+function frame(t) {
+  const dt = Math.min(50, t - (lastT || t)); lastT = t;
+  const f = dt / 16.67;
+  if (particles.length) {
+    particles.forEach(p => { p.x += p.vx * f; p.y += p.vy * f; p.vy += view.cell * 0.012 * f; p.life -= dt / 1000 * 1.8; });
+    particles = particles.filter(p => p.life > 0);
+  }
+  if (texts.length) { texts.forEach(x => { x.y -= dt * 0.03; x.life -= dt / 1000 * 0.9; }); texts = texts.filter(x => x.life > 0); }
+  if (drag) {
+    drag.sc += (1 - drag.sc) * (1 - Math.exp(-dt / 55));
+    drag.el.style.transform = 'translate3d(' + drag.x + 'px,' + drag.y + 'px,0) scale(' + drag.sc + ')';
+  }
+  if (flyers.length) flyers = flyers.filter(fl => {
+    const u = Math.min((t - fl.t0) / fl.dur, 1), e = easeOut(u);
+    fl.el.style.transform = 'translate3d(' + (fl.x0 + (fl.x1 - fl.x0) * e) + 'px,' + (fl.y0 + (fl.y1 - fl.y0) * e) + 'px,0) scale(' + (fl.s0 + (fl.s1 - fl.s0) * e) + ')';
+    if (u >= 1) { fl.el.remove(); fl.slot.classList.remove('lifted'); fl.slot.flying = false; return false; }
+    return true;
+  });
+  if (shown !== score) {
+    shown += (score - shown) * Math.min(1, dt / 110);
+    if (Math.abs(score - shown) < 1) shown = score;
+    $('score').textContent = Math.round(shown);
+  }
+  if (grid && (dirty || drag || clears.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function burst(x, y, color, n = 6) {
+  if (particles.length > CFG.MAX_PARTICLES || calm()) return;
+  if (color === 'bomb') color = '#e8604c';
+  for (let i = 0; i < n; i++) particles.push({
+    x: (x + 0.5) * view.cell, y: (y + 0.5) * view.cell, vx: (Math.random() - 0.5) * view.cell * 0.2, vy: (Math.random() - 0.8) * view.cell * 0.2,
+    life: 1, color, sz: view.cell * (0.1 + Math.random() * 0.12) });
+}
+const floatText = (t, x, y, color = '#fff', size = 20) => texts.push({ t, x, y, life: 1, color, size });
+let toastTimer;
+function toast(msg) {
+  const e = $('toast'); e.textContent = msg; e.style.opacity = 1;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { e.style.opacity = 0; }, 1700);
+}
+
+/* ==========================================================================
+   Game flow
+   ========================================================================== */
+/** Every number on the board drops by one per placed block (freshly placed numbers are exempt). */
+function tickNumbers(fresh) {
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (nums[y][x] > 0 && !fresh.has(y * N + x)) {
+      nums[y][x]--;
+      if (nums[y][x] === 0) burst(x, y, '#ffffff', 3);
+    }
+  }
+}
+function placePiece(i, gx, gy) {
+  takeSnap();
+  const p = tray[i]; tray[i] = null;
+  const now = performance.now(), fresh = new Set();
+  let gained = 0, lines = 0, bonus = 0;
+  const collectBonus = (x, y) => { if (nums[y][x]) { bonus += nums[y][x] * 10; prog.stats.bonus++; nums[y][x] = 0; } };
+
+  if (p.bomb) {
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = gx + dx, y = gy + dy;
+      if (x >= 0 && y >= 0 && x < N && y < N && grid[y][x]) {
+        n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0; collectBonus(x, y);
+      }
+    }
+    burst(gx, gy, '#ffffff', 14); burst(gx, gy, '#e8604c', 10);
+    prog.stats.bombs++; movesSinceClear = 0; noteMove(true); gained = n * 8; vibrate([40, 30, 80]); shakeBoard(); sfx.bomb();
+    floatText('BLAST', (gx + 0.5) * view.cell, (gy + 0.5) * view.cell, '#e8604c', 24);
+  } else {
+    p.cells.forEach(([x, y], i2) => {
+      grid[gy + y][gx + x] = p.color; pops[(gy + y) * N + gx + x] = now;
+      nums[gy + y][gx + x] = i2 === p.numI ? p.numV : 0; fresh.add((gy + y) * N + gx + x);
+    });
+    gained = p.cells.length;
+    const rows = [], cols = [];
+    for (let y = 0; y < N; y++) if (grid[y].every(Boolean)) rows.push(y);
+    for (let x = 0; x < N; x++) if (grid.every(r => r[x])) cols.push(x);
+    lines = rows.length + cols.length;
+    if (lines) {
+      prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
+      const delay = new Map();
+      const addCell = (x, y, d) => { const k = y * N + x; if (!delay.has(k) || delay.get(k) > d) delay.set(k, d); };
+      rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
+      cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
+      delay.forEach((d, k) => {
+        const x = k % N, y = k / N | 0;
+        clears.push({ x, y, color: grid[y][x], t0: now + 60 + d }); grid[y][x] = 0; collectBonus(x, y);
+      });
+      combo++; gameBestCombo = Math.max(gameBestCombo, combo);
+      if (combo > prog.stats.bestCombo) prog.stats.bestCombo = combo;
+      gained += Math.round(lines * lines * 10 * comboMult(combo));
+      if (grid.every(r => r.every(v => !v))) { gained += 300; toast('Perfect clear  +300'); }
+      const word = lines >= 4 ? 'MASSIVE' : lines === 3 ? 'TRIPLE' : lines === 2 ? 'DOUBLE' : 'CLEAR';
+      floatText(word, view.size / 2, view.size / 2 - view.cell, '#f2b441', 28);
+      if (combo > 1) comboFx();
+      vibrate(lines > 1 ? [30, 20, 60] : 40); sfx.clear(lines);
+      if (lines > 1) shakeBoard();
+    } else { combo = 0; movesSinceClear++; noteMove(false); vibrate(15); sfx.place(); }
+    floatText('+' + gained, (gx + p.w / 2) * view.cell, (gy + p.h / 2) * view.cell, '#ffffff', 18);
+  }
+  if (bonus) { gained += bonus; floatText('+' + bonus + ' bonus', view.size / 2, view.size / 2 + view.cell, '#3fb59a', 22); sfx.clear(3); }
+  tickNumbers(fresh);
+  score += gained;
+  if (score > prog.stats.bestScore) prog.stats.bestScore = score;
+  if (score > best) { best = score; Store.touch(); }
+  syncOccupancy(); trackGame(p, lines); checkUnlocks(); kick(260);
+  if (mp.match) { netPlaced(p, gx, gy); updateOpp(); checkMatch(); }
+  afterMove();
+  if (!mp.match) Store.touch();
+}
+function afterMove() {
+  let refilled = false;
+  if (tray.every(p => !p)) {
+    trayRound++;
+    tray = nextSet;
+    const crowded = fillRatio() > 0.6;                  // crowded board: always deal a vetted set
+    if (crowded || !isDealable(tray)) tray = dealSet(false, trayRound);
+    nextSet = dealSet(true, trayRound + 1); refilled = true;
+    if (!tray.some(canFitAnywhere)) { tray[1] = makeBomb(); toast('Rescue bomb dealt'); }
+  }
+  refreshTray(); drawNext(); updateHud();
+  if (refilled) animateTrayIn();
+  renderPw(); scheduleDeadCheck();
+}
+/** Records a finished game exactly once (guarded by gameCounted), however it ended. */
+function countGame() {
+  if (gameCounted) return;
+  gameCounted = true;
+  const st = prog.stats; st.games++; st.longest = Math.max(st.longest, G.moves);
+  if (mp.match) { st.mGames++; st.mBest = Math.max(st.mBest, score); }
+  else { st.sGames++; st.sN++; st.sScore += score; prog.hist.push(score); if (prog.hist.length > 12) prog.hist.shift(); }
+  addXp(10 + (score / 10 | 0) + gameLines * 2);
+  checkUnlocks();
+}
+function levelInfo(xp) { let lv = 1, need = 100; while (xp >= need) { xp -= need; lv++; need = 100 + (lv - 1) * 40; } return { lv, cur: xp, need }; }
+function addXp(n) {
+  const before = levelInfo(prog.xp).lv; prog.xp += n; const after = levelInfo(prog.xp).lv;
+  if (after > before) toast('Level up. You are level ' + after);
+  Store.touch(true);                                     // a finished game is saved at once
+}
+function gameOver() {
+  if (state !== 'play') return;
+  aim = null; snap = null; renderPw();
+  state = 'over'; stopMusic(); combo = 0; updateHud(); countGame(); Store.touch(true);
+  sfx.over(); vibrate([100, 50, 200]);
+  if (mp.match) {
+    mp.me.over = true; mp.me.final = score;
+    sendEv({ t: 'ov', s: score }); updateOpp(); checkMatch();
+    if (!mp.ended && mp.opp.gone && !mp.opp.over) endMatch('left');
+    if (!mp.ended) renderOver();
+    return;
+  }
+  renderOver();
+}
+/** Fills and shows the end-of-game card for solo games and versus matches. */
+function renderOver() {
+  const solo = !mp.match;
+  const card = $('over').querySelector('.over-card');
+  $('oScore').textContent = score; $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
+  $('oNew').hidden = !(solo && score > bestAtStart && score > 0);
+  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo;
+  $('oNote').hidden = solo;
+  card.classList.toggle('win', !solo && mp.result === 'win');
+  const rematch = $('rematchBtn');
+  rematch.hidden = solo || !mp.ended || mp.result === 'left';
+  rematch.disabled = mp.rm.me; rematch.querySelector('span').textContent = mp.rm.me ? 'Waiting for friend' : 'Rematch';
+  if (solo) { $('oTitle').textContent = 'Game over'; }
+  else {
+    $('oOppLabel').textContent = mp.oppName; $('oOpp').textContent = mp.opp.score;
+    if (!mp.ended) {
+      $('oTitle').textContent = 'Out of moves';
+      $('oNote').textContent = net.state === 'reconnecting' ? 'The connection to ' + mp.oppName + ' was interrupted. Waiting for it to come back...'
+        : 'Waiting for ' + mp.oppName + ' to finish. They have ' + mp.opp.score + ' and you scored ' + mp.me.final + '.';
+    } else {
+      $('oTitle').textContent = { win: 'Victory', lose: 'Defeat', draw: 'Draw', left: 'Friend left' }[mp.result];
+      $('oNote').textContent = { win: 'You finished ahead of ' + mp.oppName + '.', lose: mp.oppName + ' finished ahead.', draw: 'Both players finished level.', left: mp.oppName + ' disconnected before finishing. Your final score is ' + mp.me.final + '.' }[mp.result];
+    }
+  }
+  $('over').hidden = false;
+}
+function resetBoardState() {
+  newBoard();
+  score = 0; shown = 0; combo = 0; gameLines = 0; gameBestCombo = 0; bestAtStart = best;
+  gameCounted = false; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG();
+  pw = Object.assign({}, PW_LIMITS[mp.match ? 'versus' : 'solo']); snap = null; aim = null; clearTimeout(overTimer); renderPw();
+  particles = []; texts = []; clears = []; pops.fill(0);
+  $('score').textContent = 0;
+  tray = dealSet(false, 0); nextSet = dealSet(true, 1);
+  layout(); updateHud(); animateTrayIn(); kick();
+}
+function startGame() {
+  resetBoardState(); state = 'play';
+  $('menu').hidden = true; $('over').hidden = true;
+  initAudio(); startMusic(); Store.touch(true);
+}
+function restoreSession(saved) {
+  const sv = validateSession(saved); if (!sv) return false;
+  grid = sv.grid.map(r => r.slice()); nums = sv.nums.map(r => r.slice()); syncOccupancy();
+  tray = sv.tray; nextSet = sv.nextSet; score = nn(sv.score); shown = score; combo = nn(sv.combo);
+  gameLines = nn(sv.gameLines); gameBestCombo = nn(sv.gameBestCombo); bestAtStart = nn(sv.bestAtStart);
+  G = Object.assign(newG(), sv.G || {}); pw = Object.assign({}, PW_LIMITS.solo, sv.pw || {});
+  trayRound = nn(sv.trayRound); movesSinceClear = nn(sv.movesSinceClear); recentClears = Array.isArray(sv.recentClears) ? sv.recentClears.slice(-10) : [];
+  gameCounted = false; mp.match = false; mp.ended = false; mp.me.over = false; mp.opp.over = false;
+  state = 'play'; $('menu').hidden = true; $('over').hidden = true; $('score').textContent = score;
+  refreshTray(); drawNext(); renderPw(); layout(); updateHud(); kick();
+  initAudio(); startMusic(); toast('Previous game restored'); Store.touch(true); return true;
+}
+
+/* ==========================================================================
+   Power-ups: limited uses per game, always confined to the player's own board
+   ========================================================================== */
+const PW_LIMITS = { solo: { bomb: 2, undo: 3, shuffle: 2, rescue: 1 }, versus: { bomb: 1, undo: 1, shuffle: 0, rescue: 1 } };
+const PW_BTN = { bomb: 'pwBomb', undo: 'pwUndo', shuffle: 'pwShuffle', rescue: 'pwRescue' };
+const RESCUE_CELLS = 6, STAT_KEYS = ['lines', 'bonus', 'bombs', 'bestCombo', 'bestScore', 'blocks'];
+let pw = Object.assign({}, PW_LIMITS.solo), aim = null, snap = null, overTimer = 0;
+function renderPw() {
+  Object.keys(PW_BTN).forEach(k => {
+    const b = $(PW_BTN[k]); b.querySelector('b').textContent = pw[k];
+    b.classList.toggle('off', pw[k] <= 0 || (k === 'undo' && !snap)); b.classList.toggle('armed', k === 'bomb' && !!aim);
+  });
+}
+function gate(k) {                                   // shared checks; never fires during a drag or outside play
+  if (state !== 'play' || drag) return false;
+  if (pw[k] <= 0) { toast(k === 'shuffle' && mp.match ? 'Shuffle is off in versus' : 'No uses left'); return false; }
+  return true;
+}
+function spend(k) {
+  pw[k]--; prog.stats.pw[k]++; checkUnlocks(); renderPw(); syncAfterPw();
+}
+function syncAfterPw() {
+  syncOccupancy(); refreshTray(); updateHud(); kick(260); Store.touch();
+  if (mp.match) updateOpp();
+  scheduleDeadCheck();
+}
+function scheduleDeadCheck() {
+  clearTimeout(overTimer);
+  if (state === 'play' && !tray.some(p => p && canFitAnywhere(p))) overTimer = setTimeout(() => { if (state === 'play' && !tray.some(p => p && canFitAnywhere(p))) gameOver(); }, 700);
+}
+function addScore(v) {
+  score += v; if (score > prog.stats.bestScore) prog.stats.bestScore = score;
+  if (score > best) { best = score; Store.touch(); }
+}
+function takeSnap() {
+  snap = { grid: grid.map(r => r.slice()), nums: nums.map(r => r.slice()), tray: tray.slice(), next: nextSet, score, combo, gl: gameLines, gc: gameBestCombo,
+           G: Object.assign({}, G), msc: movesSinceClear, round: trayRound, rc: recentClears.slice(), best, st: STAT_KEYS.map(k => prog.stats[k]) };
+}
+/* Undo: one step back, and only while the move is the latest one. Statistics roll back with it. */
+function undoMove() {
+  if (!gate('undo')) return;
+  if (!snap) { toast('Nothing to undo'); return; }
+  const o = snap; snap = null; clearTimeout(overTimer);
+  grid = o.grid; nums = o.nums; tray = o.tray; nextSet = o.next; score = o.score; combo = o.combo; gameLines = o.gl; gameBestCombo = o.gc; G = o.G;
+  movesSinceClear = o.msc; trayRound = o.round; recentClears = o.rc; best = o.best; Store.touch();
+  STAT_KEYS.forEach((k, i) => { prog.stats[k] = o.st[i]; });
+  clears = []; particles = []; texts = []; pops.fill(0);
+  netEv('pu'); drawNext(); toast('Move undone'); sfx.pick(); vibrate(20);
+  pw.undo--; prog.stats.pw.undo++; saveProgress(); renderPw(); syncAfterPw();
+}
+/* Shuffle: replaces the blocks still in the tray with a freshly vetted, solvable set. */
+function shuffleTray() {
+  if (!gate('shuffle') || !tray.some(Boolean)) return;
+  const fresh = dealSet(false, trayRound);
+  tray = tray.map((p, i) => p ? fresh[i] : null); snap = null;
+  animateTrayIn(); toast('Blocks shuffled'); sfx.pick(); vibrate(20); spend('shuffle');
+}
+/* Board rescue: removes the few cells that hurt the board most (pockets, ragged edges). Needs a crowded board. */
+function rescueBoard() {
+  if (!gate('rescue')) return;
+  if (fillRatio() < 0.5) { toast('Board is not in danger yet'); return; }
+  const m = occ.slice(), now = performance.now(), gone = []; let n = 0;
+  for (let k = 0; k < RESCUE_CELLS; k++) {
+    let bc = Infinity, bx = -1, by = -1;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (!(m[y] >> x & 1)) continue;
+      m[y] ^= 1 << x; const c = boardCost(m); m[y] ^= 1 << x;
+      if (c < bc) { bc = c; bx = x; by = y; }
+    }
+    if (bx < 0) break;
+    m[by] ^= 1 << bx; clears.push({ x: bx, y: by, color: grid[by][bx], t0: now + k * 55 }); grid[by][bx] = 0; nums[by][bx] = 0; n++; gone.push(by * N + bx);
+  }
+  netEv('pr', gone);
+  burst(N / 2 - 0.5, N / 2 - 0.5, '#3fb59a', 12); snap = null;
+  floatText('RESCUE  -' + n, view.size / 2, view.size / 2, '#3fb59a', 28); toast('Board rescue'); sfx.clear(3); vibrate([30, 30, 60]);
+  spend('rescue');
+}
+/* Bomb clear: arm, aim on the board (the 3 x 3 area is previewed), then tap the preview to detonate. */
+function cancelAim() { if (aim) { aim = null; renderPw(); kick(); } }
+function armBomb() {
+  if (aim) { cancelAim(); return; }
+  if (!gate('bomb')) return;
+  aim = { gx: -9, gy: -9, set: false, confirm: false }; renderPw(); toast('Aim on the board, tap the preview to fire'); kick();
+}
+function detonate(gx, gy) {
+  const now = performance.now(); let n = 0, bonus = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const x = gx + dx, y = gy + dy;
+    if (x < 0 || y < 0 || x >= N || y >= N || !grid[y][x]) continue;
+    n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0;
+    if (nums[y][x]) { bonus += nums[y][x] * 10; prog.stats.bonus++; nums[y][x] = 0; }
+  }
+  if (!n) { toast('Nothing to clear there'); aim.set = false; kick(); return; }
+  aim = null; snap = null; G.bombs++; prog.stats.bombs++;
+  addScore(n * 5 + bonus); netEv('pb', [gy * N + gx]);
+  burst(gx, gy, '#ffffff', 14); burst(gx, gy, '#e8604c', 10); shakeBoard(); sfx.bomb(); vibrate([40, 30, 80]);
+  floatText('BOMB CLEAR', (gx + 0.5) * view.cell, (gy + 0.5) * view.cell, '#e8604c', 24);
+  spend('bomb');
+}
+const aimCell = e => {
+  const r = view.board.getBoundingClientRect(), lift = e.pointerType === 'touch' ? view.cell * 1.3 : 0;   // keep the preview clear of the finger
+  return [Math.max(0, Math.min(N - 1, Math.floor((e.clientX - r.left) / view.cell))), Math.max(0, Math.min(N - 1, Math.floor((e.clientY - lift - r.top) / view.cell)))];
+};
+const aimTo = e => { const [x, y] = aimCell(e); if (x !== aim.gx || y !== aim.gy) { aim.gx = x; aim.gy = y; kick(); } };
+view.board.addEventListener('pointerdown', e => {
+  if (!aim || state !== 'play') return;
+  e.preventDefault(); try { view.board.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  const [x, y] = aimCell(e);
+  aim.confirm = aim.set && Math.abs(x - aim.gx) <= 1 && Math.abs(y - aim.gy) <= 1;   // tapping the preview arms the detonation
+  if (!aim.confirm) { aim.set = false; aimTo(e); }
+});
+view.board.addEventListener('pointermove', e => {
+  if (!aim || state !== 'play') return;
+  if (aim.confirm) { const [x, y] = aimCell(e); if (Math.abs(x - aim.gx) > 1 || Math.abs(y - aim.gy) > 1) { aim.confirm = false; aim.set = false; } else return; }
+  if (e.buttons || !aim.set) aimTo(e);
+});
+view.board.addEventListener('pointerup', e => {
+  if (!aim || state !== 'play') return;
+  if (aim.confirm) { aim.confirm = false; detonate(aim.gx, aim.gy); }
+  else if (aim.gx >= 0) { aim.set = true; toast('Tap the preview to detonate'); kick(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cancelAim(); });
+$('pwBomb').onclick = armBomb; $('pwUndo').onclick = undoMove; $('pwShuffle').onclick = shuffleTray; $('pwRescue').onclick = rescueBoard;
+
+/* ==========================================================================
+   Input: drag and drop from the tray
+   ========================================================================== */
+view.slots.forEach((slot, i) => {
+  slot.addEventListener('pointerdown', e => {
+    if (state !== 'play' || !tray[i] || drag || slot.flying) return;
+    cancelAim(); e.preventDefault();
+    const p = tray[i], cell = view.cell;
+    view.rect = view.board.getBoundingClientRect();
+    const el = document.createElement('canvas');
+    const w = p.w * cell, h = p.h * cell;
+    el.width = Math.round(w * view.dpr); el.height = Math.round(h * view.dpr);
+    el.style.cssText = 'position:fixed;left:0;top:0;width:' + w + 'px;height:' + h + 'px;pointer-events:none;z-index:50;will-change:transform';
+    const c = el.getContext('2d'); c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    drawPiece(c, p, 0, 0, cell);
+    document.body.appendChild(el);
+    slot.classList.add('lifted');
+    const trayCell = Math.min(slot.clientWidth, slot.clientHeight) / 5.4;
+    drag = { i, p, el, slot, gx: -99, gy: -99, valid: false, fr: [], fc: [], pid: e.pointerId, x: 0, y: 0, sc: Math.min(1, trayCell / cell) };
+    moveDrag(e); sfx.pick(); vibrate(8);
+  });
+});
+function moveDrag(e) {
+  const d = drag, p = d.p, r = view.rect, cell = view.cell;
+  d.x = e.clientX - p.w * cell / 2; d.y = e.clientY - p.h * cell - CFG.DRAG_LIFT;
+  d.el.style.transform = 'translate3d(' + d.x + 'px,' + d.y + 'px,0) scale(' + d.sc + ')';
+  const gx = Math.round((d.x - r.left) / cell), gy = Math.round((d.y - r.top) / cell);
+  if (gx !== d.gx || gy !== d.gy) {
+    d.gx = gx; d.gy = gy; d.valid = fits(p, gx, gy);
+    if (d.valid && !p.bomb) { const l = linesIf(p, gx, gy); d.fr = l.fr; d.fc = l.fc; } else { d.fr = []; d.fc = []; }
+    kick();
+  }
+}
+function endDrag(e, cancelled) {
+  if (!drag || (e && e.pointerId !== drag.pid)) return;
+  const d = drag; drag = null; kick();
+  if (!cancelled && d.valid && state === 'play') {
+    d.el.remove(); d.slot.classList.remove('lifted');
+    placePiece(d.i, d.gx, d.gy);
+  } else {
+    const r = d.slot.getBoundingClientRect(), p = d.p, cell = view.cell;
+    const trayCell = Math.min(d.slot.clientWidth, d.slot.clientHeight) / 5.4;
+    d.slot.flying = true;
+    flyers.push({ el: d.el, slot: d.slot, x0: d.x, y0: d.y, s0: d.sc,
+                  x1: r.left + r.width / 2 - p.w * cell / 2, y1: r.top + r.height / 2 - p.h * cell / 2,
+                  s1: Math.min(1, trayCell / cell), t0: performance.now(), dur: 180 });
+  }
+}
+window.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.pid) moveDrag(e); });
+window.addEventListener('pointerup', e => endDrag(e, false));
+window.addEventListener('pointercancel', e => endDrag(e, true));
+window.addEventListener('blur', () => endDrag(null, true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) endDrag(null, true); });
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ==========================================================================
+   Responsive layout
+   ========================================================================== */
+function layout() {
+  view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  sprites.clear();
+  const app = view.app, cs = getComputedStyle(app);
+  const availW = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const landscape = availW > availH * 1.2;
+  app.classList.toggle('land', landscape);
+  const u = Math.round(Math.max(38, Math.min(58, Math.min(availH * 0.068, availW * 0.13))));
+  app.style.setProperty('--u', u + 'px');
+  const oppH = mp.match ? Math.round(u * 1.5) + 8 : 0;
+  app.classList.toggle('vs', mp.match);
+  $('opp').hidden = !mp.match;
+  let slotH, panelW;
+  if (!landscape) {
+    const w0 = Math.min(availW, 860);
+    slotH = Math.round(Math.min(130, Math.max(68, (w0 - 16) / 3 * 0.8)));
+    view.size = Math.floor(Math.max(180, Math.min(w0, availH - (u + u * 1.2 + slotH + u * 2 + 40 + oppH))));
+    panelW = view.size;
+  } else {
+    view.size = Math.floor(Math.max(180, Math.min(availH, availW - 300 - 14)));
+    panelW = Math.min(availW - view.size - 14, 460);
+    slotH = Math.round(Math.max(56, Math.min(120, availH - (u * 4.2 + 32 + oppH), (panelW - 16) / 3 * 0.85)));
+  }
+  view.cell = view.size / N;
+  document.querySelectorAll('.fit').forEach(e => { e.style.width = panelW + 'px'; });
+  view.slots.forEach(s => { s.style.height = slotH + 'px'; });
+  view.board.style.width = view.board.style.height = view.size + 'px';
+  view.board.width = view.board.height = Math.round(view.size * view.dpr);
+  bctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  // cached empty-board background
+  view.bg = document.createElement('canvas'); view.bg.width = view.bg.height = Math.round(view.size * view.dpr);
+  const g = view.bg.getContext('2d'); g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    roundRect(g, x * view.cell + 2, y * view.cell + 2, view.cell - 4, view.cell - 4, view.cell * 0.14);
+    g.fillStyle = ((x >> 2) + (y >> 2)) % 2 ? 'rgba(255,255,255,.065)' : 'rgba(255,255,255,.038)'; g.fill();
+  }
+  if (tray) { refreshTray(); drawNext(); }
+  if (mp.match) drawOpp();
+  kick();
+}
+let layoutRaf;
+const queueLayout = () => { cancelAnimationFrame(layoutRaf); layoutRaf = requestAnimationFrame(layout); };
+window.addEventListener('resize', queueLayout);
+window.addEventListener('orientationchange', () => setTimeout(queueLayout, 150));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', queueLayout);
+document.addEventListener('visibilitychange', () => {
+  if (!audio.ctx) return;
+  if (document.hidden) { stopMusic(); audio.ctx.suspend(); }
+  else audio.ctx.resume().then(() => { if (settings.music && state === 'play') startMusic(); });
+});
+
+/* ==========================================================================
+   Versus: peer-to-peer over WebRTC. Phones pair by exchanging two short codes,
+   so no server is involved. Both players receive the same seeded block stream.
+   ========================================================================== */
+const PALETTE = [...new Set(SHAPES.map(sh => sh.color))];
+const mp = {
+  match: false, ended: false, result: null, role: null, seed: 0, oppName: 'Friend',
+  me: { over: false, final: 0 }, opp: { score: 0, combo: 0, rows: null, over: false, final: 0 }, rm: { me: false, opp: false }
+};
+const net = { pc: null, ch: null, open: false, lostTimer: 0, state: 'idle', rtt: 0, samples: [], pings: new Map(), pingId: 0, route: '', gen: 0, code: null, es: null, downAt: 0, lastRx: 0, hole: false };
+const NET = { GRACE_MS: 60000, PING_MS: 2000, RTO_MS: 2500, ACK_MS: 400, RESTART_MS: 8000, DEAD_MS: 12000, OUTBOX_MAX: 400 };
+const proto = { tx: 0, rx: 0, out: [], buf: new Map(), ackT: 0, nackAt: 0, rqAt: 0, dup: 0, sent: 0, gap: false };
+let vsView = 'choose', cdToken = 0, connTimer = 0;
+const playerName = () => (settings.name || '').trim().slice(0, 14) || 'Player';
+
+/* ---------- pairing codes ---------- */
+const b64u = {
+  enc(bytes) { let t = ''; bytes.forEach(b => { t += String.fromCharCode(b); }); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec(str) {
+    str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '=';
+    const bin = atob(str), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+};
+async function pipeBytes(bytes, stream) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+}
+async function packCode(obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream === 'function') return 'PB1.' + b64u.enc(await pipeBytes(raw, new CompressionStream('deflate-raw')));
+  return 'PB0.' + b64u.enc(raw);
+}
+async function unpackCode(text) {
+  const t = String(text).replace(/\s+/g, ''), dot = t.indexOf('.');
+  const tag = t.slice(0, dot), bytes = b64u.dec(t.slice(dot + 1));
+  let raw;
+  if (tag === 'PB1') raw = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+  else if (tag === 'PB0') raw = bytes;
+  else throw new Error('unknown code');
+  const msg = JSON.parse(new TextDecoder().decode(raw));
+  if (typeof msg.s !== 'string' || (msg.t !== 'o' && msg.t !== 'a')) throw new Error('bad code');
+  return msg;
+}
+
+/* ---------- connection ---------- */
+function iceDone(pc, timeoutMs = 3000) {
+  return new Promise(resolve => {
+    if (pc.iceGatheringState === 'complete') return resolve();
+    const finish = () => { clearTimeout(timer); pc.removeEventListener('icegatheringstatechange', check); resolve(); };
+    const check = () => { if (pc.iceGatheringState === 'complete') finish(); };
+    const timer = setTimeout(finish, timeoutMs);
+    pc.addEventListener('icegatheringstatechange', check);
+  });
+}
+/** Secure Metered credentials are fetched from /api/turn; no TURN secret is stored in this HTML. */
+const TURN_CACHE_KEY = 'pb_metered_ice_v1';
+let turnIceServers = [], turnFetchPromise = null, turnStatus = 'loading', turnExpiresAt = 0;
+const STUN_SERVERS = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+function renderTurnStatus() {
+  const el = $('turnStatus'), dot = $('turnDot'); if (!el || !dot) return;
+  el.textContent = turnStatus === 'ready' ? 'Secure Metered relay credentials ready' : turnStatus === 'error' ? 'Relay unavailable. Direct P2P will still be attempted.' : 'Preparing secure relay credentials...';
+  dot.dataset.s = turnStatus;
+}
+async function getTurnServers(force) {
+  if (!force && turnIceServers.length && turnExpiresAt > Date.now() + 60000) return turnIceServers;
+  if (turnExpiresAt && turnExpiresAt <= Date.now() + 60000) { turnIceServers = []; turnExpiresAt = 0; }
+  if (!force && turnFetchPromise) return turnFetchPromise;
+  turnFetchPromise = (async () => {
+    try {
+      if (!force) {
+        try { const cached = JSON.parse(sessionStorage.getItem(TURN_CACHE_KEY) || 'null');
+          if (cached && cached.until > Date.now() + 60000 && Array.isArray(cached.servers) && cached.servers.length) {
+            turnIceServers = cached.servers; turnExpiresAt = cached.until; turnStatus = 'ready'; renderTurnStatus(); return turnIceServers;
+          }
+        } catch (e) { /* invalid browser cache: request fresh credentials */ }
+      }
+      const response = await fetch('/api/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !Array.isArray(data.iceServers) || !data.iceServers.length) throw new Error(data.error || 'TURN service unavailable');
+      turnIceServers = data.iceServers; turnStatus = 'ready';
+      turnExpiresAt = Date.now() + Math.max(60000, (data.expiryInSeconds || 3600) * 1000 - 120000);
+      try { sessionStorage.setItem(TURN_CACHE_KEY, JSON.stringify({ servers: turnIceServers, until: turnExpiresAt })); } catch (e) { /* cache is optional */ }
+      renderTurnStatus(); return turnIceServers;
+    } catch (e) { turnStatus = 'error'; renderTurnStatus(); return []; }
+    finally { turnFetchPromise = null; }
+  })();
+  return turnFetchPromise;
+}
+function iceConfig(extra = []) {
+  const servers = STUN_SERVERS.concat(extra || []);
+  return { iceServers: servers, iceTransportPolicy: settings.relay && extra.length ? 'relay' : 'all' };
+}
+function warmTurnCredentials() { getTurnServers(false).catch(() => {}); }
+const chOpen = () => !!net.ch && net.ch.readyState === 'open';
+function resetProto() { clearTimeout(proto.ackT); Object.assign(proto, { tx: 0, rx: 0, out: [], buf: new Map(), ackT: 0, nackAt: 0, rqAt: 0, dup: 0, sent: 0, gap: false }); }
+function stopTimers() { ['lostTimer', 'graceTimer', 'restartTimer', 'pingT', 'rtoT', 'routeT'].forEach(k => { clearTimeout(net[k]); clearInterval(net[k]); net[k] = 0; }); }
+function closeNet() {
+  stopTimers(); if (net.es) { net.es.close(); net.es = null; }
+  const { pc, ch } = net; net.pc = net.ch = null; net.open = false; net.state = 'idle'; net.code = null; net.route = ''; net.rtt = 0; net.samples = []; net.pings.clear();
+  if (ch) { ch.onopen = ch.onclose = ch.onmessage = null; try { ch.close(); } catch (e) { /* already closed */ } }
+  if (pc) { pc.onconnectionstatechange = pc.ondatachannel = null; try { pc.close(); } catch (e) { /* already closed */ } }
+}
+async function newPeer() {
+  closeNet(); resetProto(); net.gen = 0;
+  const relays = await getTurnServers(false);
+  const pc = new RTCPeerConnection(iceConfig(relays));
+  net.pc = pc;
+  pc.onconnectionstatechange = () => {
+    if (net.pc !== pc) return;
+    const st = pc.connectionState;
+    if (st === 'connected') { clearTimeout(net.lostTimer); if (net.state === 'reconnecting') pingTick(); } else if (st === 'disconnected') linkDown(false); else if (st === 'failed') linkDown(true);
+  };
+  return pc;
+}
+function bindChannel(ch) {
+  net.ch = ch;
+  ch.onopen = () => {
+    net.open = true; net.state = 'open'; net.lastRx = performance.now(); clearTimeout(connTimer); sigClose();
+    sendEv({ t: 'hi', n: playerName() }); showVsView('ready'); startTimers(); probeRoute(); sessionWatch(); renderNet();
+  };
+  ch.onclose = () => linkDown(true);
+  ch.onmessage = e => onWire(e.data);
+}
+
+/* ---------- link state: connected, reconnecting, lost ---------- */
+/** Called only when a frame actually arrives, so a path that merely looks connected is never trusted. */
+function linkUp() {
+  clearTimeout(net.lostTimer);
+  if (net.state !== 'reconnecting' || !chOpen()) return;
+  clearTimeout(net.graceTimer); clearInterval(net.restartTimer); net.state = 'open'; net.lastRx = performance.now();
+  toast('Reconnected'); flushOutbox(); probeRoute(); renderNet(); if (mp.me.over && !mp.ended) renderOver();
+}
+function linkDown(failed) {
+  if (!net.pc) return;
+  if (!net.open) { if (failed) onLinkLost(); return; }                 // pairing never completed
+  if (mp.match && !mp.ended) { enterReconnecting(failed); return; }
+  if (failed) onLinkLost(); else { clearTimeout(net.lostTimer); net.lostTimer = setTimeout(onLinkLost, 6000); }
+}
+/** A network interruption is not a game over: both boards keep running while the link is repaired. */
+function enterReconnecting(failed) {
+  if (net.state !== 'reconnecting') {
+    net.state = 'reconnecting'; net.downAt = performance.now();
+    clearTimeout(net.graceTimer); net.graceTimer = setTimeout(() => onLinkLost(false), NET.GRACE_MS);
+    toast('Connection interrupted. Keep playing'); if (mp.me.over && !mp.ended) renderOver();
+  }
+  if (mp.role === 'host' && net.code) { clearInterval(net.restartTimer); net.restartTimer = setInterval(restartIce, NET.RESTART_MS); if (failed) restartIce(); }
+  updateOpp(); renderNet();
+}
+/** Genuine loss: the friend left, or the link stayed down past the grace period. */
+function onLinkLost(deliberate) {
+  if (!net.pc && !net.ch) return;
+  closeNet(); net.state = 'lost';
+  if (mp.match) {
+    if (!mp.ended) { mp.opp.gone = true; updateOpp(); if (mp.me.over) endMatch('left'); else toast(mp.oppName + ' disconnected. Keep playing'); }
+  } else if ($('versus').classList.contains('open')) { showVsView('choose'); toast('Connection lost'); }
+  renderNet();
+}
+
+/* ---------- ICE restart over the pairing channel (6-digit matches) ---------- */
+async function restartIce() {
+  const pc = net.pc; if (!pc || !net.code || (pc.signalingState !== 'stable' && pc.signalingState !== 'have-local-offer')) return;
+  try {
+    const g = ++net.gen;
+    await pc.setLocalDescription(await pc.createOffer({ iceRestart: true })); await iceDone(pc, 8000);
+    await sigPublish(net.code, 'R|' + await packCode({ t: 'o', s: pc.localDescription.sdp, g }));
+  } catch (e) { /* offline: the next attempt retries */ }
+}
+function sessionWatch() {
+  if (!net.code || net.es) return;
+  const es = new EventSource(SIGNAL.base + '/' + topicFor(net.code) + '/sse?since=2m'), seen = new Set(); net.es = es;
+  es.onmessage = async e => {
+    try {
+      const d = JSON.parse(e.data); if (d.event !== 'message' || seen.has(d.id)) return; seen.add(d.id);
+      const text = String(d.message || ''), kind = text.charAt(0), pc = net.pc; if ((kind !== 'R' && kind !== 'X') || !pc) return;
+      const msg = await unpackCode(text.slice(2)), g = msg.g | 0;
+      if (kind === 'R' && mp.role === 'guest' && g > net.gen) {
+        net.gen = g; await pc.setRemoteDescription({ type: 'offer', sdp: msg.s }); await pc.setLocalDescription(await pc.createAnswer()); await iceDone(pc, 8000);
+        await sigPublish(net.code, 'X|' + await packCode({ t: 'a', s: pc.localDescription.sdp, g }));
+        if (pc.connectionState === 'connected') pingTick();
+      } else if (kind === 'X' && mp.role === 'host' && g === net.gen && pc.signalingState === 'have-local-offer') {
+        await pc.setRemoteDescription({ type: 'answer', sdp: msg.s }); if (pc.connectionState === 'connected') pingTick();
+      }
+    } catch (err) { /* ignore malformed or stale signalling */ }
+  };
+}
+
+/* ---------- reliable gameplay events: sequence numbers, acks, de-duplication ---------- */
+function sendRaw(m) { if (!chOpen() || net.hole) return false; try { net.ch.send(JSON.stringify(m)); proto.sent++; return true; } catch (e) { return false; } }
+/** Sequenced event: kept in the outbox until the friend acknowledges it, so it survives a dropped link. */
+function sendEv(m) {
+  m.q = ++proto.tx; m.a = proto.rx; proto.out.push({ m, t: performance.now() });
+  if (proto.out.length > NET.OUTBOX_MAX) { proto.out.shift(); proto.gap = true; }
+  sendRaw(m);
+}
+function resendFrom(f) { const now = performance.now(); proto.out.forEach(e => { if (e.m.q >= f) { e.m.a = proto.rx; sendRaw(e.m); e.t = now; } }); }
+function flushOutbox() {
+  if (proto.gap && mp.match) { proto.gap = false; sendSnapshot(); }
+  resendFrom(1); sendRaw({ t: 'ack', a: proto.rx });
+}
+const ackTo = a => { while (proto.out.length && proto.out[0].m.q <= a) proto.out.shift(); };
+function scheduleAck() { if (!proto.ackT) proto.ackT = setTimeout(() => { proto.ackT = 0; sendRaw({ t: 'ack', a: proto.rx }); }, NET.ACK_MS); }
+function onWire(raw) {
+  if (net.hole) return;                                                      // test hook: simulates a dead link
+  let m; try { m = JSON.parse(raw); } catch (e) { return; }
+  if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
+  net.lastRx = performance.now(); if (net.state === 'reconnecting') linkUp();
+  if (Number.isInteger(m.a)) ackTo(m.a);
+  switch (m.t) {
+    case 'pi': sendRaw({ t: 'po', n: m.n }); return;
+    case 'po': gotPong(m.n); return;
+    case 'ack': return;
+    case 'nk': resendFrom(m.f | 0); return;
+    case 'rq': if (mp.match) sendSnapshot(); return;
+    case 'bye': onLinkLost(true); return;
+  }
+  if (!Number.isInteger(m.q) || m.q < 1) return;
+  if (m.q <= proto.rx) { proto.dup++; scheduleAck(); return; }                // duplicate or already applied
+  if (m.q > proto.rx + 1) {                                                   // gap: hold it back and ask for the missing ones
+    if (proto.buf.size < 200) proto.buf.set(m.q, m);
+    if (net.lastRx - proto.nackAt > 1500) { proto.nackAt = net.lastRx; sendRaw({ t: 'nk', f: proto.rx + 1, a: proto.rx }); }
+    return;
+  }
+  proto.rx = m.q; deliver(m);
+  while (proto.buf.has(proto.rx + 1)) { const n = proto.buf.get(proto.rx + 1); proto.buf.delete(proto.rx + 1); proto.rx++; deliver(n); }
+  proto.buf.forEach((_, q) => { if (q <= proto.rx) proto.buf.delete(q); });
+  scheduleAck();
+}
+const clampN = (v, max) => Math.max(0, Math.min(max, Number.isFinite(+v) ? Math.floor(+v) : 0));
+function deliver(m) {
+  switch (m.t) {
+    case 'hi': mp.oppName = String(m.n || 'Friend').slice(0, 14); renderReady(); break;
+    case 'go': if (net.open && Number.isFinite(m.seed) && !(mp.match && !mp.ended)) startMatch(m.seed >>> 0); break;
+    case 'p': case 'b': case 'pb': case 'pr': case 'pu': if (mp.match) oppEvent(m); break;
+    case 'sn': if (mp.match) oppSnapshot(m); break;
+    case 'ov':
+      if (!mp.match) break;
+      mp.opp.over = true; mp.opp.final = mp.opp.score = clampN(m.s, 1e7);
+      updateOpp(); checkMatch(); break;
+    case 'rm':
+      mp.rm.opp = true;
+      if (mp.ended) $('oNote').textContent = mp.oppName + ' wants a rematch.';
+      maybeRematch(); break;
+  }
+}
+
+/* ---------- the friend's board is a shadow rebuilt from events; it never touches your own board ---------- */
+const EMPTY_ROWS = Array(N).fill('.'.repeat(N));
+function hashRows(rows) { let h = 2166136261; const t = rows.join(''); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+const boardRows = () => grid.map(row => row.map(c => c ? String.fromCharCode(48 + Math.max(0, PALETTE.indexOf(c))) : '.').join(''));
+const cellsOk = (a, max) => Array.isArray(a) && a.length <= max && a.every(i => Number.isInteger(i) && i >= 0 && i < N * N);
+function netEv(t, cells, k) {
+  if (!mp.match) return;
+  const m = { t, s: score, o: combo, h: hashRows(boardRows()) }; if (cells) m.c = cells; if (k !== undefined) m.k = k;
+  sendEv(m);
+}
+function netPlaced(p, gx, gy) {
+  if (p.bomb) netEv('b', [gy * N + gx]);
+  else netEv('p', p.cells.map(([x, y]) => (gy + y) * N + gx + x), Math.max(0, PALETTE.indexOf(p.color)));
+}
+function sendSnapshot() { if (mp.match) sendEv({ t: 'sn', r: boardRows(), s: score, o: combo }); }
+function requestSnap() { const now = performance.now(); if (now - proto.rqAt > 3000) { proto.rqAt = now; sendRaw({ t: 'rq' }); } }
+function oppEvent(m) {
+  const o = mp.opp, cells = Array.isArray(m.c) ? m.c : [];
+  if (!cellsOk(cells, m.t === 'pr' ? 16 : 12)) { requestSnap(); return; }
+  let g = (o.rows || EMPTY_ROWS).map(r => r.split('')), ok = true;
+  const at = i => [i / N | 0, i % N], wipe = (y, x) => { if (y >= 0 && x >= 0 && y < N && x < N) g[y][x] = '.'; };
+  if (m.t === 'p') {
+    const k = Number(m.k); if (!(k >= 0 && k < PALETTE.length)) ok = false;
+    o.prev = o.rows; cells.forEach(i => { const [y, x] = at(i); if (g[y][x] !== '.') ok = false; g[y][x] = String.fromCharCode(48 + (k | 0)); });
+    const rows = [], cols = [];
+    for (let y = 0; y < N; y++) if (g[y].every(c => c !== '.')) rows.push(y);
+    for (let x = 0; x < N; x++) if (g.every(r => r[x] !== '.')) cols.push(x);
+    rows.forEach(y => { for (let x = 0; x < N; x++) wipe(y, x); }); cols.forEach(x => { for (let y = 0; y < N; y++) wipe(y, x); });
+  } else if (m.t === 'b' || m.t === 'pb') {
+    if (m.t === 'b') o.prev = o.rows; else o.prev = null;
+    const [cy, cx] = at(cells[0] | 0); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) wipe(cy + dy, cx + dx);
+  } else if (m.t === 'pr') { o.prev = null; cells.forEach(i => { const [y, x] = at(i); wipe(y, x); }); }
+  else if (m.t === 'pu') { if (o.prev) g = o.prev.map(r => r.split('')); else ok = false; o.prev = null; }
+  o.rows = g.map(r => r.join('')); o.score = clampN(m.s, 1e7); o.combo = clampN(m.o, 100);
+  if (!ok || hashRows(o.rows) !== m.h) requestSnap();                       // shadow disagrees with the sender: ask for a snapshot
+  updateOpp(); drawOpp();
+}
+function oppSnapshot(m) {
+  if (!Array.isArray(m.r) || m.r.length !== N || !m.r.every(r => typeof r === 'string' && r.length === N && /^[.0-9:;<=>?@A-Za-z]*$/.test(r))) return;
+  mp.opp.rows = m.r.slice(); mp.opp.prev = null; mp.opp.score = clampN(m.s, 1e7); mp.opp.combo = clampN(m.o, 100); updateOpp(); drawOpp();
+}
+
+/* ---------- measured connection quality ---------- */
+function startTimers() {
+  stopTimersKeep(); net.pingT = setInterval(pingTick, NET.PING_MS); net.rtoT = setInterval(rtoTick, 1000); net.routeT = setInterval(probeRoute, 6000);
+}
+const stopTimersKeep = () => { ['pingT', 'rtoT', 'routeT'].forEach(k => { clearInterval(net[k]); net[k] = 0; }); };
+function pingTick() {
+  const now = performance.now();
+  if (net.state === 'open' && now - net.lastRx > NET.DEAD_MS) enterReconnecting(false);       // silence: treat as an interruption, not a defeat
+  if (chOpen()) {
+    const id = ++net.pingId; net.pings.set(id, now); if (net.pings.size > 8) net.pings.delete(net.pings.keys().next().value);
+    sendRaw({ t: 'pi', n: id });
+  }
+  renderNet();
+}
+function rtoTick() {
+  const now = performance.now();
+  if (chOpen()) { let n = 0; proto.out.forEach(e => { if (n < 50 && now - e.t > NET.RTO_MS) { e.m.a = proto.rx; sendRaw(e.m); e.t = now; n++; } }); }
+  if (net.state === 'reconnecting') renderNet();
+}
+function gotPong(id) {
+  const t0 = net.pings.get(id); if (t0 === undefined) return;
+  net.pings.delete(id); [...net.pings.keys()].forEach(k => { if (k < id) net.pings.delete(k); });
+  net.samples.push(performance.now() - t0); if (net.samples.length > 5) net.samples.shift();
+  net.rtt = net.samples.reduce((a, b) => a + b, 0) / net.samples.length; renderNet();
+}
+/** Reads the selected ICE candidate pair to tell a direct path from a TURN relay. */
+async function probeRoute() {
+  const pc = net.pc; if (!pc || !pc.getStats) return;
+  try {
+    const st = await pc.getStats(); let pair = null;
+    st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); });
+    if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || (r.nominated && r.state === 'succeeded'))) pair = r; });
+    if (!pair) return;
+    const l = st.get(pair.localCandidateId), r = st.get(pair.remoteCandidateId);
+    net.route = (l && l.candidateType === 'relay') || (r && r.candidateType === 'relay') ? 'TURN relay' : 'Direct P2P'; renderNet();
+  } catch (e) { /* stats unavailable */ }
+}
+function gradeLink() {
+  const miss = [...net.pings.values()].filter(t => performance.now() - t > 3500).length;
+  if (!net.rtt || miss >= 2) return miss >= 2 ? 'Poor' : 'Checking';
+  return net.rtt < 60 ? 'Excellent' : net.rtt < 120 ? 'Good' : net.rtt < 250 ? 'Fair' : 'Poor';
+}
+function netInfo() {
+  if (net.state === 'lost') return { q: 'off', text: 'Disconnected' };
+  if (!net.open && !net.pc) return { q: 'off', text: 'Not connected' };
+  if (net.state === 'reconnecting') return { q: 'reconnect', text: 'Reconnecting ' + Math.round((performance.now() - net.downAt) / 1000) + 's' };
+  const g = gradeLink();
+  return { q: g.toLowerCase(), text: g + (net.rtt ? '  ' + Math.round(net.rtt) + ' ms' : '') + (net.route ? '  ' + net.route : '') };
+}
+function renderNet() {
+  const i = netInfo();
+  $('oNet').dataset.q = i.q; $('oNetTxt').textContent = i.text; $('readyNet').dataset.q = i.q; $('readyNetTxt').textContent = i.text;
+}
+
+/* ---------- match flow ---------- */
+function startMatch(seed) {
+  mp.match = true; mp.ended = false; mp.result = null; mp.seed = seed;
+  mp.me = { over: false, final: 0 }; mp.opp = { score: 0, combo: 0, rows: null, over: false, final: 0, gone: false }; mp.rm = { me: false, opp: false };
+  closeModal('versus'); $('menu').hidden = true; $('over').hidden = true;
+  state = 'count'; resetBoardState(); updateOpp(); drawOpp();
+  const token = ++cdToken;
+  const box = $('count'), num = $('countN'); box.hidden = false;
+  let n = 3;
+  const tick = () => {
+    if (token !== cdToken) return;
+    if (n > 0) { num.textContent = n--; setTimeout(tick, 750); }
+    else { num.textContent = 'GO'; setTimeout(() => { if (token !== cdToken) return; box.hidden = true; state = 'play'; startMusic(); }, 450); }
+  };
+  tick();
+}
+/** The result is decided identically on both phones once both players are out of moves. */
+function checkMatch() {
+  if (!mp.match || mp.ended) return;
+  const me = mp.me, op = mp.opp;
+  // Each player keeps playing until they have no moves left; only then is the winner decided.
+  if (me.over && op.over) endMatch(me.final > op.final ? 'win' : me.final < op.final ? 'lose' : 'draw');
+}
+function endMatch(result) {
+  if (mp.ended) return;
+  mp.ended = true; mp.result = result;
+  if (state === 'play' || state === 'count') { state = 'over'; stopMusic(); combo = 0; updateHud(); countGame(); }
+  const st = prog.stats;
+  if (result === 'win') { st.wins++; st.mMargin = Math.max(st.mMargin, mp.me.final - mp.opp.final); addXp(40); }
+  else if (result === 'lose') st.losses++; else if (result === 'draw') st.draws++; else st.disc++;
+  checkUnlocks(); Store.touch(true);
+  if (result === 'win') { sfx.clear(4); vibrate([30, 20, 60]); } else sfx.over();
+  renderOver();
+}
+function maybeRematch() {
+  if (mp.rm.me && mp.rm.opp && mp.role === 'host') {
+    const seed = (Math.random() * 4294967296) >>> 0;
+    sendEv({ t: 'go', seed }); startMatch(seed);
+  }
+}
+function leaveMatch() {
+  sendRaw({ t: 'bye' }); cdToken++; $('count').hidden = true;
+  mp.match = false; mp.ended = false;
+  setTimeout(closeNet, 150);
+  stopMusic(); state = 'menu'; $('over').hidden = true; layout(); showMenu();
+}
+let leaveArmed = false, leaveTimer;
+function confirmLeave() {
+  if (!leaveArmed) { leaveArmed = true; toast('Tap again to leave the match'); leaveTimer = setTimeout(() => { leaveArmed = false; }, 2000); }
+  else { clearTimeout(leaveTimer); leaveArmed = false; leaveMatch(); }
+}
+
+/* ---------- opponent panel ---------- */
+function updateOpp() {
+  $('oName').textContent = mp.oppName; $('oSc').textContent = mp.opp.score;
+  const diff = score - mp.opp.score;
+  $('oState').textContent = mp.opp.gone && !mp.opp.over ? 'Disconnected' : net.state === 'reconnecting' && !mp.opp.over ? 'Connection interrupted'
+    : mp.opp.over
+    ? (score > mp.opp.final ? mp.oppName + ' is out. You are ahead' : mp.oppName + ' is out. Beat ' + mp.opp.final)
+    : diff > 0 ? 'You lead by ' + diff : diff < 0 ? mp.oppName + ' leads by ' + (-diff) : 'Level';
+}
+function drawOpp() {
+  const cv = $('oppCv'); if (!cv.clientWidth) return;
+  const { c, w } = fitCanvas(cv), s = w / N, rows = mp.opp.rows;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const ch = rows ? rows[y][x] : '.';
+    c.fillStyle = ch === '.' ? '#1c2129' : (PALETTE[ch.charCodeAt(0) - 48] || '#888');
+    c.fillRect(x * s + 0.6, y * s + 0.6, s - 1.2, s - 1.2);
+  }
+}
+
+/* ---------- versus dialog ---------- */
+function showVsView(v) {
+  vsView = v;
+  document.querySelectorAll('.vs-view').forEach(el => { el.hidden = el.dataset.view !== v; });
+  if (v === 'ready') renderReady();
+}
+function renderReady() {
+  $('readyName').textContent = mp.oppName; renderNet();
+  const host = mp.role === 'host';
+  $('vsStart').hidden = !host; $('readyWait').hidden = host;
+}
+function vsStatus(id, msg, isError) { const el = $(id); el.textContent = msg || ''; el.classList.toggle('err', !!isError); }
+async function vsHostLong() {
+  initAudio(); mp.role = 'host'; $('hostCode').value = ''; $('hostReply').value = '';
+  showVsView('host'); vsStatus('hostStatus', 'Creating your code...');
+  try {
+    const pc = await newPeer();
+    bindChannel(pc.createDataChannel('pb', { ordered: true }));
+    await pc.setLocalDescription(await pc.createOffer());
+    await iceDone(pc, 8000);
+    $('hostCode').value = await packCode({ t: 'o', s: pc.localDescription.sdp });
+    vsStatus('hostStatus', 'Ready. Send the code, then paste the reply.');
+  } catch (e) { vsStatus('hostStatus', 'This browser cannot create a match code.', true); }
+}
+async function vsHostConnect() {
+  try {
+    const msg = await unpackCode($('hostReply').value);
+    if (msg.t !== 'a' || !net.pc) throw new Error('wrong code');
+    await net.pc.setRemoteDescription({ type: 'answer', sdp: msg.s });
+    vsStatus('hostStatus', 'Connecting...');
+  } catch (e) { vsStatus('hostStatus', 'That reply code is not valid. Ask your friend to send it again.', true); }
+}
+async function vsJoinCreate() {
+  initAudio(); mp.role = 'guest'; $('joinReply').value = '';
+  vsStatus('joinStatus', 'Creating your reply...');
+  try {
+    const msg = await unpackCode($('joinCode').value);
+    if (msg.t !== 'o') throw new Error('wrong code');
+    const pc = await newPeer();
+    pc.ondatachannel = e => bindChannel(e.channel);
+    await pc.setRemoteDescription({ type: 'offer', sdp: msg.s });
+    await pc.setLocalDescription(await pc.createAnswer());
+    await iceDone(pc, 8000);
+    $('joinReply').value = await packCode({ t: 'a', s: pc.localDescription.sdp });
+    vsStatus('joinStatus', 'Send this reply to the host and keep this screen open.');
+  } catch (e) { vsStatus('joinStatus', 'That code is not valid. Ask the host to send it again.', true); }
+}
+/* ---------- 6-digit matchmaking ----------
+   The host publishes its connection offer to a public message topic named after the code;
+   the friend reads it, replies on the same topic, and from then on the phones talk directly.
+   Only this short handshake touches the internet. */
+const SIGNAL = { base: 'https://ntfy.sh', since: '10m', es: null, expiry: 0 };
+const topicFor = code => 'pentrisblast-v1-' + code;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function sigClose() { if (SIGNAL.es) { SIGNAL.es.close(); SIGNAL.es = null; } clearTimeout(SIGNAL.expiry); }
+function sigOpen(code, onText) {
+  sigClose();
+  return new Promise((resolve, reject) => {
+    const seen = new Set(), es = new EventSource(SIGNAL.base + '/' + topicFor(code) + '/sse?since=' + SIGNAL.since);
+    SIGNAL.es = es;
+    const timer = setTimeout(() => reject(new Error('no connection to matchmaking')), 7000);
+    es.onopen = () => { clearTimeout(timer); resolve(); };
+    es.onmessage = e => {
+      try {
+        const d = JSON.parse(e.data);
+        if (d.event !== 'message' || seen.has(d.id)) return;
+        seen.add(d.id); onText(String(d.message || ''));
+      } catch (err) { /* ignore keepalives and malformed events */ }
+    };
+  });
+}
+async function sigPublish(code, text) {
+  const r = await fetch(SIGNAL.base + '/' + topicFor(code), { method: 'POST', body: text });
+  if (!r.ok) throw new Error('publish failed');
+}
+function watchConnection(statusId) {
+  clearTimeout(connTimer);
+  connTimer = setTimeout(() => { if (!net.open) vsStatus(statusId, 'Could not connect. Check the relay service, internet, and pairing code, then try again.', true); }, 15000);
+}
+async function vsHostPin() {
+  initAudio(); mp.role = 'host'; showVsView('hostnum');
+  $('hostPin').textContent = '------'; vsStatus('pinStatus', 'Creating your code...');
+  try {
+    const pc = await newPeer();
+    bindChannel(pc.createDataChannel('pb', { ordered: true }));
+    await pc.setLocalDescription(await pc.createOffer());
+    await iceDone(pc, 8000);
+    const offer = await packCode({ t: 'o', s: pc.localDescription.sdp });
+    const code = String(100000 + (Math.random() * 900000 | 0)); net.code = code;
+    await sigOpen(code, async text => {
+      if (text.charAt(0) !== 'A' || net.pc !== pc || pc.remoteDescription) return;
+      try {
+        const msg = await unpackCode(text.slice(2));
+        if (msg.t !== 'a') return;
+        await pc.setRemoteDescription({ type: 'answer', sdp: msg.s });
+        sigClose(); vsStatus('pinStatus', 'Friend found. Connecting...'); watchConnection('pinStatus');
+      } catch (err) { /* not a valid reply, keep waiting */ }
+    });
+    await sigPublish(code, 'O|' + offer);
+    $('hostPin').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+    vsStatus('pinStatus', 'Waiting for your friend to enter the code...');
+    SIGNAL.expiry = setTimeout(() => {
+      sigClose(); closeNet(); $('hostPin').textContent = '------';
+      vsStatus('pinStatus', 'This code expired. Go back and host again.', true);
+    }, 8 * 60 * 1000);
+  } catch (e) {
+    sigClose(); closeNet();
+    vsStatus('pinStatus', 'Could not reach the matchmaking service. Check your internet, or use long-code pairing.', true);
+  }
+}
+async function vsJoinPin() {
+  const code = $('joinPin').value.replace(/\D/g, '');
+  if (code.length !== 6) { vsStatus('joinPinStatus', 'Enter all 6 digits.', true); return; }
+  initAudio(); mp.role = 'guest'; vsStatus('joinPinStatus', 'Looking for the match...');
+  let offer = null;
+  try {
+    await sigOpen(code, text => { if (text.charAt(0) === 'O') offer = text.slice(2); });
+    for (let i = 0; i < 20 && !offer; i++) await sleep(200);   // cached offers replay right after connecting
+    sigClose();
+    if (!offer) { vsStatus('joinPinStatus', 'No match found for that code. Check the digits and make sure your friend is still on the host screen.', true); return; }
+    const msg = await unpackCode(offer);
+    if (msg.t !== 'o') throw new Error('wrong code');
+    const pc = await newPeer(); net.code = code;
+    pc.ondatachannel = e => bindChannel(e.channel);
+    await pc.setRemoteDescription({ type: 'offer', sdp: msg.s });
+    await pc.setLocalDescription(await pc.createAnswer());
+    await iceDone(pc, 8000);
+    await sigPublish(code, 'A|' + await packCode({ t: 'a', s: pc.localDescription.sdp }));
+    vsStatus('joinPinStatus', 'Connecting...'); watchConnection('joinPinStatus');
+  } catch (e) {
+    sigClose(); closeNet();
+    vsStatus('joinPinStatus', 'Could not connect. Check your internet connection and the code.', true);
+  }
+}
+async function copyField(id) {
+  const el = $(id), text = el.value; if (!text) return;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); toast('Copied'); return; } } catch (e) { /* fall through */ }
+  el.focus(); el.select(); el.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* ignore */ }
+  toast(ok ? 'Copied' : 'Press and hold the code to copy it');
+}
+function shareField(id) { const text = $(id).value; if (text && navigator.share) navigator.share({ title: 'Pentris Blast match code', text }).catch(() => {}); }
+function pasteInto(id) {
+  if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => { $(id).value = t; }).catch(() => toast('Press and hold the box, then choose Paste'));
+  else toast('Press and hold the box, then choose Paste');
+}
+$('vsHostLong').onclick = vsHostLong;
+$('vsJoinLong').onclick = () => { $('joinCode').value = ''; $('joinReply').value = ''; vsStatus('joinStatus', ''); showVsView('join'); };
+$('vsHost').onclick = vsHostPin;
+$('vsJoin').onclick = () => { $('joinPin').value = ''; vsStatus('joinPinStatus', ''); showVsView('joinnum'); setTimeout(() => $('joinPin').focus(), 60); };
+$('joinPinGo').onclick = vsJoinPin;
+$('joinPin').addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 6);
+  e.target.value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d;
+});
+$('hostGo').onclick = vsHostConnect;
+$('joinGo').onclick = vsJoinCreate;
+$('vsStart').onclick = () => { initAudio(); const seed = (Math.random() * 4294967296) >>> 0; sendEv({ t: 'go', seed }); startMatch(seed); };
+$('vsDisconnect').onclick = () => { sendRaw({ t: 'bye' }); setTimeout(closeNet, 100); showVsView('choose'); };
+document.querySelectorAll('[data-vs-back]').forEach(b => { b.onclick = () => { closeNet(); sigClose(); clearTimeout(connTimer); showVsView('choose'); }; });
+document.querySelectorAll('[data-copy]').forEach(b => { b.onclick = () => copyField(b.dataset.copy); });
+document.querySelectorAll('[data-share]').forEach(b => { b.hidden = !navigator.share; b.onclick = () => shareField(b.dataset.share); });
+document.querySelectorAll('[data-paste]').forEach(b => { b.onclick = () => pasteInto(b.dataset.paste); });
+$('vsName').addEventListener('input', e => { settings.name = e.target.value.slice(0, 14); Store.touch(); });
+$('rematchBtn').onclick = () => { if (mp.rm.me) return; mp.rm.me = true; sendEv({ t: 'rm' }); renderOver(); maybeRematch(); };
+$('mVsBtn').onclick = () => {
+  $('vsName').value = settings.name || '';
+  if (typeof RTCPeerConnection !== 'function') { toast('Versus is not supported in this browser'); return; }
+  showVsView(net.open ? 'ready' : vsView === 'ready' ? 'choose' : vsView);
+  openModal('versus');
+};
+
+/* ==========================================================================
+   Screens and dialogs
+   ========================================================================== */
+function showMenu() {
+  const paused = state === 'paused';
+  $('playLabel').textContent = paused ? 'Continue' : 'Play';
+  $('newBtn').hidden = !paused;
+  $('mBest').textContent = best; $('mVer').textContent = 'v' + APP.version;
+  const li = levelInfo(prog.xp);
+  $('pfLv').textContent = 'Lv ' + li.lv; $('pfName').textContent = playerName();
+  $('pfXpTxt').textContent = li.cur + ' / ' + li.need + ' XP'; $('pfSkinName').textContent = SKINS.find(k => k.id === skin).name + ' skin';
+  $('pfXp').style.width = (li.cur / li.need * 100) + '%';
+  const pg = $('pfSkin').getContext('2d'); pg.clearRect(0, 0, 108, 108);
+  ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => { pg.save(); pg.translate(4 + (i % 2) * 50, 4 + (i >> 1) * 50); paintSkin(skin, pg, 50, col); pg.restore(); });
+  $('menu').hidden = false;
+}
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); if (id !== 'versus') showMenuStatsIfVisible(); }
+function showMenuStatsIfVisible() { if (!$('menu').hidden) showMenu(); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModal(m.id); }));
+document.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) closeModal(b.closest('.modal').id); });
+
+$('playBtn').onclick = () => {
+  if (state === 'paused') { state = 'play'; $('menu').hidden = true; initAudio(); startMusic(); }
+  else startGame();
+};
+$('newBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('overMenuBtn').onclick = () => { if (mp.match) { leaveMatch(); return; } $('over').hidden = true; state = 'menu'; showMenu(); };
+$('menuBtn').onclick = () => {
+  if (mp.match) { confirmLeave(); return; }
+  if (state === 'play') { state = 'paused'; stopMusic(); Store.touch(true); showMenu(); }
+};
+let restartArmed = false, restartTimer;
+$('restartBtn').onclick = () => {
+  if (mp.match) { toast('Restart is not available in a versus match'); return; }
+  if (state !== 'play') return;
+  if (!restartArmed) { restartArmed = true; toast('Tap restart again to confirm'); restartTimer = setTimeout(() => { restartArmed = false; }, 2000); }
+  else { clearTimeout(restartTimer); restartArmed = false; startGame(); }
+};
+['skinBtn', 'mSkinBtn'].forEach(id => { $(id).onclick = () => { renderSkins(); openModal('skins'); }; });
+['setBtn', 'mSetBtn'].forEach(id => { $(id).onclick = () => { syncSettingsUi(); renderSave(); openModal('settings'); }; });
+$('mAboutBtn').onclick = () => { renderAbout(); openModal('about'); };
+
+/* ---------- skins dialog ---------- */
+function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); }
+/** Unlock requirement of a skin: either a stat target or a challenge reward. */
+function skinReq(sk) {
+  if (sk.chal) { const c = CH[sk.chal]; return { task: TIERS[c.tier] + ' challenge: ' + c.goal, cur: chalProgress(c), need: c.need }; }
+  return { task: sk.task, cur: sk.get(), need: sk.need };
+}
+function renderSkins() {
+  const list = $('skinList'); list.innerHTML = '';
+  SKINS.forEach(sk => {
+    const open = !!prog.unlocked[sk.id], rq = skinReq(sk), cur = rq.cur, pct = Math.min(1, cur / rq.need);
+    const row = document.createElement('div'); row.className = 'skin';
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; row.appendChild(cv);
+    const info = document.createElement('div'); info.className = 'info';
+    info.appendChild(document.createTextNode(sk.name));
+    const sub = document.createElement('small'); sub.textContent = open ? 'Unlocked' : rq.task; info.appendChild(sub);
+    if (!open) {
+      const bar = document.createElement('div'); bar.className = 'bar';
+      const fill = document.createElement('i'); fill.style.width = (pct * 100) + '%'; bar.appendChild(fill); info.appendChild(bar);
+      const prog2 = document.createElement('small'); prog2.textContent = Math.min(cur, rq.need) + ' / ' + rq.need; info.appendChild(prog2);
+    }
+    row.appendChild(info);
+    const b = document.createElement('button'); b.className = 'btn sm';
+    const icon = (name) => '<svg class="ico"><use href="#i-' + name + '"/></svg>';
+    if (!open) { b.disabled = true; b.innerHTML = icon('lock') + '<span>Locked</span>'; }
+    else if (skin === sk.id) { b.disabled = true; b.innerHTML = icon('check') + '<span>Equipped</span>'; }
+    else { b.className = 'btn sm primary'; b.textContent = 'Equip'; b.onclick = () => { setSkin(sk.id); renderSkins(); }; }
+    row.appendChild(b); list.appendChild(row);
+    const g = cv.getContext('2d'), S = 56;
+    ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => {
+      g.save(); g.translate(8 + (i % 2) * S, 8 + (i >> 1) * S); paintSkin(sk.id, g, S, col); g.restore();
+    });
+  });
+}
+
+/* ---------- challenges dialog ---------- */
+function renderChallenges() {
+  const list = $('chalList'); list.innerHTML = '';
+  const done = CHALLENGES.filter(c => prog.chal[c.id]).length;
+  $('chalSum').textContent = done + ' of ' + CHALLENGES.length + ' completed. Goals are tracked within a single game and each reward is paid once.';
+  TIERS.forEach((name, t) => {
+    const set = CHALLENGES.filter(c => c.tier === t), n = set.filter(c => prog.chal[c.id]).length;
+    const head = document.createElement('div'); head.className = 'ch-tier'; head.dataset.tier = t;
+    head.appendChild(document.createTextNode(name)); const em = document.createElement('em'); em.textContent = n + '/' + set.length; head.appendChild(em);
+    list.appendChild(head);
+    set.forEach(c => {
+      const ok = !!prog.chal[c.id], cur = chalProgress(c);
+      const row = document.createElement('div'); row.className = 'ch' + (ok ? ' done' : ''); row.dataset.tier = t;
+      row.innerHTML = '<div class="mark"><svg class="ico"><use href="#i-check"/></svg></div><div class="info"></div><div class="num"></div>';
+      const info = row.querySelector('.info');
+      info.appendChild(document.createTextNode(c.title));
+      const g = document.createElement('small'); g.textContent = c.goal; info.appendChild(g);
+      const r = document.createElement('small'); r.className = 'rw';
+      r.textContent = 'Reward: ' + (c.reward ? SKINS.find(k => k.id === c.reward).name + ' skin' : 'Completion badge'); info.appendChild(r);
+      if (!ok) { const b = document.createElement('div'); b.className = 'bar'; const f = document.createElement('i'); f.style.width = (cur / c.need * 100) + '%'; b.appendChild(f); info.appendChild(b); }
+      row.querySelector('.num').textContent = ok ? 'Done' : cur + ' / ' + c.need;
+      list.appendChild(row);
+    });
+  });
+}
+$('mChalBtn').onclick = () => { renderChallenges(); openModal('chal'); };
+
+/* ---------- statistics dialog ---------- */
+function renderStats() {
+  const st = prog.stats, card = (k, v) => '<div class="card"><span class="eyebrow">' + k + '</span><b>' + v + '</b></div>';
+  const decided = st.wins + st.losses + st.draws, rate = decided ? Math.round(st.wins / decided * 100) : 0;
+  const bars = prog.hist.length ? prog.hist.map(v => '<i title="' + v + '" style="height:' + Math.max(4, v / Math.max(1, ...prog.hist) * 100) + '%"></i>').join('') : '';
+  const part = v => decided ? (v / decided * 100) + '%' : '0';
+  $('statBody').innerHTML =
+    '<div class="sec">Overview</div><div class="cards">' + card('Highest score', Math.max(best, st.bestScore)) + card('Games played', st.games) + card('Highest combo', 'x' + st.bestCombo) +
+      card('Lines cleared', st.lines) + card('Blocks placed', st.blocks) + card('Longest survival', st.longest + ' moves') + '</div>' +
+    '<div class="sec">Single player</div><div class="cards">' + card('Games', st.sGames) + card('Average score', st.sN ? Math.round(st.sScore / st.sN) : '-') + '</div>' +
+    (bars ? '<div class="chart" aria-label="Scores of your last games">' + bars + '</div><p class="note">Last ' + prog.hist.length + ' games, oldest to newest</p>' : '<p class="note">Finish a game to see your score trend.</p>') +
+    '<div class="sec">Multiplayer</div><div class="cards">' + card('Played', st.mGames) + card('Games won', st.wins) + card('Games lost', st.losses) + card('Win rate', rate + '%') +
+      card('Best score', st.mBest) + card('Biggest win', st.mMargin ? '+' + st.mMargin : '-') + '</div>' +
+    '<div class="split" role="img" aria-label="Won, drawn and lost"><i style="width:' + part(st.wins) + '"></i><i style="width:' + part(st.draws) + '"></i><i style="width:' + part(st.losses) + '"></i></div>' +
+    '<p class="note">' + st.draws + ' drawn, ' + st.disc + ' ended by a disconnect (not counted as won or lost).</p>' +
+    '<div class="sec">Power-ups used</div><div class="cards">' + card('Bomb clear', st.pw.bomb) + card('Undo', st.pw.undo) + card('Shuffle', st.pw.shuffle) + card('Rescue', st.pw.rescue) + '</div>';
+}
+$('mStatBtn').onclick = () => { renderStats(); openModal('stats'); };
+let statArmed = false, statTimer;
+$('statReset').onclick = () => {
+  const label = $('statReset').querySelector('span');
+  if (!statArmed) { statArmed = true; label.textContent = 'Confirm'; statTimer = setTimeout(() => { statArmed = false; label.textContent = 'Reset'; }, 2500); return; }
+  clearTimeout(statTimer); statArmed = false; label.textContent = 'Reset';
+  prog.stats = defaultProgress().stats; prog.hist = []; best = 0; Store.touch(true); updateHud(); renderStats(); toast('Statistics reset');
+};
+
+/* ---------- settings dialog ---------- */
+function syncSettingsUi() {
+  document.querySelectorAll('.switch').forEach(sw => sw.setAttribute('aria-checked', String(!!settings[sw.dataset.k])));
+  $('vol').value = Math.round(settings.volume * 100);
+  $('setName').value = settings.name || ''; renderTurnStatus();
+  $('themes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === settings.theme)));
+  if (!canVibrate) { $('vibNote').textContent = 'Not supported on this device or browser'; document.querySelector('[data-k=vibration]').disabled = true; }
+}
+document.querySelectorAll('.switch').forEach(sw => sw.addEventListener('click', () => {
+  const k = sw.dataset.k; settings[k] = !settings[k]; saveSettings();
+  if (k === 'music') { initAudio(); if (settings.music) { if (state === 'play') startMusic(); } else stopMusic(); }
+  if (k === 'sfx') { initAudio(); if (settings.sfx) setTimeout(sfx.pick, 50); }
+  if (k === 'vibration' && settings.vibration) vibrate(40);
+  if (k === 'calm') applyLook();
+  syncSettingsUi();
+}));
+$('vol').addEventListener('input', e => { settings.volume = e.target.value / 100; applyVolume(); saveSettings(); });
+Object.keys(THEMES).forEach(t => {
+  const b = document.createElement('button'); b.dataset.t = t; b.style.background = THEMES[t][0]; b.setAttribute('aria-label', t + ' theme');
+  b.onclick = () => { settings.theme = t; applyLook(); syncSettingsUi(); saveSettings(); }; $('themes').appendChild(b);
+});
+$('setName').addEventListener('input', e => { settings.name = e.target.value.slice(0, 14); $('vsName').value = settings.name; Store.touch(); });
+/** Theme colour and motion preference. */
+function applyLook() {
+  const [a, ink] = THEMES[settings.theme] || THEMES.amber, root = document.documentElement.style;
+  root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); document.body.classList.toggle('calm', !!settings.calm);
+}
+/** Pushes a loaded or restored save into the running game and refreshes every screen that shows it. */
+function applySave(sv) {
+  Object.assign(settings, sv.settings);
+  prog.stats = sv.stats; prog.hist = sv.hist; prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin;
+  best = sv.best; skin = sv.skin;
+  applyLook(); applyVolume(); syncSettingsUi(); if (tray) { layout(); updateHud(); }
+  if (!$('menu').hidden) showMenu();
+}
+Store.onForeign = sv => { applySave(sv); toast('Progress merged from another tab'); };
+
+/* ---------- save data panel ---------- */
+const SAVE_MSG = { loading: 'Loading saved progress...', saved: 'All progress is saved', saving: 'Saving...',
+  fallback: 'IndexedDB is not available here. Progress is kept in browser storage only.', error: 'Could not write to IndexedDB. A copy is kept in browser storage and saving will retry.',
+  readonly: 'This save is from a newer version of the game. Saving is paused to protect it.', recovered: 'Your progress was recovered from the backup copy.' };
+function renderSave() {
+  $('svStatus').textContent = SAVE_MSG[Store.status] || ''; $('svDot').dataset.s = Store.status;
+  $('svLast').textContent = Store.last ? new Date(Store.last).toLocaleString() : 'Nothing saved yet';
+  const base = (Store.db ? 'IndexedDB' : 'Browser storage (fallback)') + (Store.persisted === true ? ', protected from cleanup' : Store.persisted === false ? ', may be cleared if the device runs low on space' : '');
+  $('svStore').textContent = base;
+  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { if (e && e.usage != null) $('svStore').textContent = base + '. Using ' + Math.max(1, Math.round(e.usage / 1024)) + ' KB'; }).catch(() => {});
+}
+Store.onChange = () => { if ($('settings').classList.contains('open')) renderSave(); };
+$('svNow').onclick = () => { Store.touch(true); toast('Saved'); };
+$('svExport').onclick = () => {
+  Store.flush();
+  const a = document.createElement('a'), snap2 = snapshot();
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(snap2, null, 1)], { type: 'application/json' }));
+  a.download = 'pentris-blast-save-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Backup file created');
+};
+$('svImport').onclick = () => $('svFile').click();
+$('svFile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 262144) { toast('That file is too large'); return; }
+  f.text().then(t => {
+    let sv = null; try { sv = migrate(JSON.parse(t)); } catch (err) { /* not JSON */ }
+    if (!sv) toast('Not a valid Pentris Blast backup');
+    else if (sv.future) toast('That backup is from a newer game version');
+    else confirmBox('Restore this backup?', 'It replaces your current progress: level ' + levelInfo(sv.xp).lv + ', best score ' + sv.best + ', ' + Object.keys(sv.chal).length + ' challenges done. Export first if you want to keep what you have now.', 'Restore',
+      () => { Store.epoch++; Store.bkAt = 0; applySave(sv); Store.touch(true); toast('Backup restored'); });
+  }).catch(() => toast('Could not read that file'));
+};
+/** Modal confirmation for destructive actions. */
+function confirmBox(title, text, okLabel, onOk) {
+  $('cfT').textContent = title; $('cfD').textContent = text; $('cfYes').textContent = okLabel;
+  $('cfYes').onclick = () => { closeModal('confirm'); onOk(); }; $('cfNo').onclick = () => closeModal('confirm'); openModal('confirm');
+}
+$('resetBtn').onclick = () => confirmBox('Reset all progress?', 'This deletes your level, statistics, skins, challenge progress and settings on this device. Export a backup first if you might want them back.', 'Reset everything', () => {
+  Store.epoch++; Store.bkAt = 0;
+  Object.assign(settings, DEFAULT_SETTINGS); Object.assign(prog, defaultProgress()); best = 0; skin = 'classic';
+  applySave({ settings: Object.assign({}, DEFAULT_SETTINGS), stats: prog.stats, hist: prog.hist, xp: 0, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: 'classic', best: 0 });
+  Store.touch(true); toast('All progress reset');
+});
+
+/* ---------- about dialog ---------- */
+function renderAbout() {
+  $('aVersion').textContent = 'Version ' + APP.version + '  /  build ' + APP.build;
+  $('aDisplay').textContent = innerWidth + ' x ' + innerHeight + ' @' + (window.devicePixelRatio || 1).toFixed(1) + 'x';
+  $('aHaptics').textContent = canVibrate ? 'Supported' : 'Not supported';
+}
+
+/* ==========================================================================
+   Boot
+   ========================================================================== */
+(() => {
+  const box = $('bgfx'), cols = ['#e8604c', '#f2b441', '#3fb59a', '#5b8def'];
+  for (let i = 0; i < 14; i++) {
+    const e = document.createElement('span'), z = 14 + (Math.random() * 26 | 0);
+    e.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + z + 'px;height:' + z + 'px;background:' + cols[i % 4] + ';animation-duration:' + (14 + Math.random() * 16) + 's;animation-delay:-' + (Math.random() * 20) + 's';
+    box.appendChild(e);
+  }
+})();
+newBoard();
+tray = dealSet(false, 0); nextSet = dealSet(true, 1); renderPw();
+$('mFoot').textContent = 'v' + APP.version + '  /  ' + APP.build;
+applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
+requestAnimationFrame(frame);
+warmTurnCredentials();
+/* Load: Play stays disabled until the save is read, so a fresh default can never be written over real progress. */
+$('playBtn').disabled = true;
+(async () => {
+  const initP = Store.init().catch(() => null);
+  const loaded = await Promise.race([initP, new Promise(r => setTimeout(() => r(undefined), 2500))]);
+  Store.ready = true;
+  if (loaded) {                                     // normal path: newest valid save wins
+    if (loaded.save) { applySave(loaded.save); Store.adopt(loaded.save, true); if (loaded.save.session) restoreSession(loaded.save.session); }
+    if (Store.needsWrite) { Store.dirty = true; Store.flush(); }
+  } else if (loaded === undefined) {                // slow storage: play from the mirror; commit() merges with whatever IndexedDB holds
+    Store.adopt(boot0.rev ? boot0 : null, false);
+    initP.then(r => { if (r) { Store.known = r.main ? Math.max(0, r.main.rev - 1) : 0; if (Store.canWrite) { Store.dirty = true; Store.flush(); } } });
+  } else { Store.status = 'error'; }                 // init failed outright: keep playing, mirror only, never write defaults
+  $('playBtn').disabled = false; Store.onChange();
+})();
+addEventListener('pagehide', e => { Store.flush(); if (!e.persisted && mp.match && chOpen()) sendRaw({ t: 'bye' }); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Store.flush(); });
+
+})();
+</script>
+</body>
+</html>
