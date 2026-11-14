@@ -106,33 +106,9 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
 #over { z-index: 75; background: rgba(14,16,19,.9); }
 .menu-body { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(360px, 100%); }
 
-.mark { display: grid; grid-template-columns: repeat(3, 16px); gap: 4px; margin-bottom: 20px; }
-.mark i { width: 16px; height: 16px; border-radius: 3px; }
-.mark .a { background: var(--coral); } .mark .b { background: var(--amber); } .mark .c { background: var(--teal); }
-.wordmark { font-size: clamp(30px, 9vw, 44px); font-weight: 800; letter-spacing: .16em; line-height: 1; margin-right: -.16em; }
-.wordmark b { display: block; margin-top: 8px; font-size: .46em; font-weight: 400; letter-spacing: .72em; margin-right: -.72em; color: var(--accent); }
 
-.menu-stats { display: flex; margin-top: 26px; border: 1px solid var(--line); border-radius: 10px; background: var(--s1); }
-.menu-stats > div { min-width: 88px; padding: 10px 14px; }
-.menu-stats > div + div { border-left: 1px solid var(--line); }
-.menu-stats dt { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.menu-stats dd { font: 600 17px/1.3 var(--mono); }
 
-.play { width: 92px; height: 92px; margin-top: 30px; border-radius: 50%; display: grid; place-items: center;
-        background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 28px rgba(242,180,65,.22); transition: transform .12s; }
-.play .ico { width: 38px; height: 38px; margin-left: 4px; }
-.play:active { transform: scale(.95); }
-.play-label { margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
-.link { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
-.link .ico { width: 16px; height: 16px; }
 
-.tiles { display: flex; gap: 10px; margin-top: 26px; }
-.tile { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 0 11px;
-        background: var(--s1); border: 1px solid var(--line); border-radius: 12px; }
-.tile .ico { width: 24px; height: 24px; }
-.tile span { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.tile:active { background: var(--s2); }
-.menu-foot { position: relative; margin-top: 28px; font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
 
 .over-card { width: min(340px, 100%); padding: 24px; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; text-align: center; }
 .over-score { font: 700 54px/1.1 var(--mono); margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
@@ -161,8 +137,6 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
 @media (min-width: 700px), (max-height: 520px) { .modal { align-items: center; } .panel { border-radius: 16px; border-bottom: 1px solid var(--line); max-height: 92%; } }
 .panel-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; background: var(--s1); }
 .panel-head h2 { font-size: 17px; font-weight: 700; letter-spacing: .02em; }
-.group { padding: 6px 0 4px; }
-.group h3 { margin: 14px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .row .lbl { font-size: 15px; } .row small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); line-height: 1.35; }
 input[type=range] { width: 150px; accent-color: var(--accent); touch-action: pan-x; }
@@ -172,21 +146,7 @@ input[type=range] { width: 150px; accent-color: var(--accent); touch-action: pan
 .switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--accent-ink); }
 .switch:disabled { opacity: .4; pointer-events: none; }
 
-.skin { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.skin canvas { width: 64px; height: 64px; flex: none; background: var(--bg); border-radius: 10px; }
-.skin .info { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
-.skin .info small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
-.skin .bar { height: 4px; margin-top: 8px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.skin .bar i { display: block; height: 100%; background: var(--accent); }
-.skin .btn { flex: none; min-width: 96px; }
-.skin .btn[disabled] { opacity: .55; pointer-events: none; }
 
-.about h3 { margin: 18px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.about ol { padding-left: 20px; color: var(--text); } .about li { margin: 5px 0; }
-.about table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.about td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.about td:first-child { color: var(--muted); width: 42%; padding-right: 12px; }
-.about td:last-child { font-family: var(--mono); font-size: 12.5px; }
 .about .ident { padding: 4px 0 6px; }
 .about .ident strong { display: block; font-size: 20px; letter-spacing: .06em; }
 .about .ident span { font: 400 12px var(--mono); color: var(--muted); }
@@ -208,9 +168,6 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 #opp .o-score b { display: block; font: 600 calc(var(--u) * .46)/1.1 var(--mono); }
 .count { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(14,16,19,.74); pointer-events: none; }
 .count span { font: 700 96px/1 var(--mono); color: var(--accent); }
-.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
-.tile { width: auto; min-width: 0; }
-.tile span { font-size: 9px; letter-spacing: .05em; }
 .ch-tier { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--tc, var(--muted)); }
 .ch-tier em { font: 500 11px var(--mono); letter-spacing: 0; color: var(--muted); }
 .ch { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--line); }
@@ -280,43 +237,13 @@ details.alt .vs-actions { margin-top: 10px; }
 @keyframes drift { 0% { transform: translate3d(0,0,0) rotate(0); opacity: 0; } 12% { opacity: .16; } 85% { opacity: .1; } 100% { transform: translate3d(0,-115vh,0) rotate(160deg); opacity: 0; } }
 @keyframes pulse { 40% { transform: scale(1.18); color: var(--accent); } }
 @keyframes flash { 40% { box-shadow: 0 0 0 2px var(--accent), 0 0 42px rgba(242,180,65,.55); } }
-@keyframes glow { 50% { box-shadow: 0 10px 40px rgba(242,180,65,.42); } }
 #board.flash { animation: flash .55s; }
 .stat.pulse .v { display: inline-block; animation: pulse .32s; }
 #menu { justify-content: center; }
 .bgfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .bgfx span { position: absolute; bottom: -50px; border-radius: 5px; opacity: 0; animation: drift linear infinite; will-change: transform; }
 #menu .menu-body { width: min(400px, 100%); }
-#menu .menu-body > * { animation: rise .5s cubic-bezier(.2,.9,.3,1) both; }
-#menu .menu-body > :nth-child(2) { animation-delay: .05s; } #menu .menu-body > :nth-child(3) { animation-delay: .1s; }
-#menu .menu-body > :nth-child(4) { animation-delay: .15s; } #menu .menu-body > :nth-child(5) { animation-delay: .2s; }
-#menu .menu-body > :nth-child(6) { animation-delay: .25s; } #menu .menu-body > :nth-child(7) { animation-delay: .3s; }
-.mark { margin-bottom: 14px; }
-.ver { margin-top: 10px; font: 500 11px var(--mono); letter-spacing: .08em; color: var(--muted); }
 .about-btn { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 2; }
-.profile { position: relative; width: 100%; margin-top: 22px; display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left;
-           background: linear-gradient(180deg, var(--s2), var(--s1)); border: 1px solid var(--line); border-radius: 14px; }
-.profile canvas { width: 54px; height: 54px; flex: none; background: var(--bg); border-radius: 10px; }
-.pf-main { flex: 1; min-width: 0; }
-.pf-top { display: flex; align-items: baseline; gap: 8px; }
-.pf-top strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pf-top span { font: 600 11px var(--mono); color: var(--accent); }
-.xp { height: 6px; margin: 7px 0 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--coral)); border-radius: 3px; transition: width .6s cubic-bezier(.2,.9,.3,1); }
-.pf-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
-.pf-best { text-align: right; padding-left: 12px; border-left: 1px solid var(--line); }
-.pf-best b { display: block; font: 600 20px/1.2 var(--mono); }
-.play { width: 100%; height: 64px; margin-top: 14px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 12px;
-        font-size: 17px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; animation: rise .5s both, glow 3.2s ease-in-out 1s infinite;
-        transition: transform .15s, filter .15s; }
-.play .ico { width: 24px; height: 24px; margin: 0; }
-.play span { margin-right: -.24em; }
-#menu .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; width: 100%; }
-#menu .tile { grid-column: span 2; flex-direction: column; padding: 14px 0 11px; transition: transform .15s, background .15s, border-color .15s; }
-#menu .tile:nth-child(-n+2) { grid-column: span 3; flex-direction: row; justify-content: center; gap: 10px; padding: 16px 0; }
-#menu .tile span { font-size: 10.5px; letter-spacing: .1em; }
-#menu .tile:active, .play:active { transform: scale(.95); }
-@media (hover: hover) { #menu .tile:hover { transform: translateY(-3px); border-color: #3a424e; background: var(--s2); } .play:hover { transform: translateY(-2px); filter: brightness(1.06); } }
 @media (min-width: 700px) { #menu .menu-body { width: 460px; } .wordmark { font-size: 52px; } }
 #pw { grid-area: pw; height: var(--u); display: flex; gap: 8px; }
 .pwb { flex-direction: row; gap: 6px; position: relative; transition: transform .12s, border-color .15s, opacity .15s; }
@@ -369,12 +296,112 @@ details.alt .vs-actions { margin-top: 10px; }
 [data-q="reconnect"] i { animation: pulse 1s infinite; }
 .linknet { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -6px 0 12px; font: 500 12px var(--mono); color: var(--muted); }
 .calm [data-q="reconnect"] i { animation: none; }
-.pf-diff { margin-top: 2px; }
 select.name-in { appearance: auto; color-scheme: dark; }
 [data-q="connecting"] i { background: var(--amber); animation: pulse 1s infinite; }
 .calm [data-q="connecting"] i { animation: none; }
 #turnDot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
 #turnDot[data-s="ready"] { background: var(--teal); } #turnDot[data-s="loading"] { background: var(--amber); } #turnDot[data-s="error"] { background: var(--coral); }
+
+/* ==========================================================================
+   Menu, settings, about and skins
+   ========================================================================== */
+@keyframes dropIn { 0% { transform: translateY(-30px) scale(.7); opacity: 0; } 60% { transform: translateY(2px) scale(1.04); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes shine { 0%, 62%, 100% { filter: none; } 76% { filter: brightness(1.7); } }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@keyframes letterIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes sheen { 0%, 50% { background-position: 0 0; } 100% { background-position: 100% 0; } }
+
+.logo { display: flex; flex-direction: column; align-items: center; }
+.mark { display: grid; grid-template-columns: repeat(3, 20px); gap: 5px; margin-bottom: 18px; animation: bob 5s ease-in-out 2.4s infinite; }
+.mark i { width: 20px; height: 20px; border-radius: 4px; }
+.mark i.on { animation: dropIn .6s cubic-bezier(.3, 1.5, .5, 1) both, shine 4.5s ease-in-out infinite;
+             animation-delay: calc(var(--n) * 80ms), calc(1.8s + var(--n) * 110ms); }
+.mark .a { background: var(--coral); } .mark .b { background: var(--amber); } .mark .c { background: var(--teal); }
+.mark.mini { grid-template-columns: repeat(3, 10px); gap: 3px; margin: 0; animation: none; }
+.mark.mini i { width: 10px; height: 10px; border-radius: 2px; animation: none; }
+.wordmark { font-size: clamp(30px, 9vw, 42px); font-weight: 800; letter-spacing: .16em; line-height: 1; margin-right: -.16em; }
+.wordmark .ltr { display: inline-block; animation: letterIn .5s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(.45s + var(--n) * 55ms); }
+.wordmark b { display: block; margin-top: 10px; font-size: .44em; font-weight: 600; letter-spacing: .72em; margin-right: -.72em;
+              color: var(--accent); background: linear-gradient(100deg, var(--accent) 42%, #fff4d6 50%, var(--accent) 58%) 0 0 / 250% 100%;
+              -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+              animation: letterIn .6s .95s both, sheen 5s linear 2.2s infinite; }
+
+.profile { width: 100%; margin-top: 24px; display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; text-align: left;
+           background: var(--s1); border: 1px solid var(--line); border-radius: 14px; }
+.profile canvas { width: 52px; height: 52px; background: var(--bg); border-radius: 10px; }
+.pf-main { min-width: 0; }
+.pf-top { display: flex; align-items: baseline; gap: 8px; }
+.pf-top strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-top span { font: 600 11px var(--mono); color: var(--accent); }
+.xp { height: 5px; margin: 8px 0 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.xp i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .6s cubic-bezier(.2, .9, .3, 1); }
+.pf-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+#pfSkinName { display: none; }
+.pf-diff { margin-top: 2px; }
+.pf-best { text-align: right; padding-left: 14px; border-left: 1px solid var(--line); }
+.pf-best b { display: block; font: 600 22px/1.2 var(--mono); }
+
+.play { width: 100%; height: 60px; margin-top: 14px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 12px;
+        font-size: 16px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; box-shadow: 0 8px 24px rgba(242, 180, 65, .18);
+        transition: transform .15s, filter .15s; }
+.play .ico { width: 22px; height: 22px; margin: 0; }
+.play span { margin-right: -.22em; }
+.play:active { transform: scale(.97); }
+.link { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
+.link .ico { width: 16px; height: 16px; }
+
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; margin-top: 12px; }
+.tile { grid-column: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 76px; padding: 12px 0;
+        background: var(--s1); border: 1px solid var(--line); border-radius: 14px; transition: transform .15s, background .15s, border-color .15s; }
+.tile:nth-child(-n+2) { grid-column: span 3; flex-direction: row; gap: 10px; min-height: 56px; }
+.tile .ico { width: 22px; height: 22px; }
+.tile span { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.tile:active { background: var(--s2); transform: scale(.97); }
+@media (hover: hover) { .tile:hover { background: var(--s2); border-color: #3a424e; } .play:hover { filter: brightness(1.06); } }
+.menu-foot { position: relative; margin-top: 22px; font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
+
+@media (prefers-reduced-motion: reduce) { .mark, .mark i, .wordmark .ltr, .wordmark b { animation: none !important; } }
+.calm .mark, .calm .mark i, .calm .wordmark .ltr, .calm .wordmark b { animation: none !important; }
+
+/* settings */
+.sec-title { margin: 22px 0 8px 2px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.set-card { padding: 0 14px; background: var(--s2); border: 1px solid var(--line); border-radius: 14px; }
+.set-card .row { min-height: 54px; }
+.set-card .pair { align-items: center; }
+.set-card .row:last-child { border-bottom: 0; }
+.set-foot { margin: 8px 4px 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.set-ver { margin: 26px 0 6px; text-align: center; font: 400 11px var(--mono); color: var(--muted); }
+
+/* skins */
+.lead { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+#skinList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 6px; }
+.skin { display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--s2); border: 1px solid var(--line); border-radius: 14px; }
+.skin.on { border-color: var(--accent); }
+.skin canvas { width: 100%; height: auto; aspect-ratio: 1; background: var(--bg); border-radius: 10px; }
+.skin.locked canvas { opacity: .5; }
+.skin .info { flex: 1; min-width: 0; }
+.skin .info b { display: block; font-size: 14px; font-weight: 700; }
+.skin .info small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.skin .bar { height: 4px; margin-top: 8px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.skin .bar i { display: block; height: 100%; background: var(--accent); }
+.skin .btn { width: 100%; }
+.skin .btn[disabled] { opacity: .6; pointer-events: none; }
+
+/* about */
+.about-head { display: flex; align-items: center; gap: 14px; padding: 2px 0 6px; }
+.about-head strong { display: block; font-size: 18px; letter-spacing: .08em; }
+.about-head span { font: 400 12px var(--mono); color: var(--muted); }
+.steps { list-style: none; counter-reset: step; display: grid; gap: 8px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: center; padding: 10px 14px;
+            background: var(--s2); border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; line-height: 1.4; }
+.steps li::before { content: counter(step); width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+                    background: var(--accent); color: var(--accent-ink); font: 700 13px var(--mono); }
+.kv { padding: 0 14px; background: var(--s2); border: 1px solid var(--line); border-radius: 12px; }
+.kv div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.kv div:last-child { border-bottom: 0; }
+.kv div span:first-child { color: var(--muted); }
+.kv div span:last-child { font: 400 13px var(--mono); text-align: right; }
+.tipline { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -452,9 +479,10 @@ select.name-in { appearance: auto; color-scheme: dark; }
   <div class="bgfx" id="bgfx" aria-hidden="true"></div>
   <button class="icon-btn plain about-btn" id="mAboutBtn" aria-label="About" title="About"><svg class="ico"><use href="#i-info"/></svg></button>
   <div class="menu-body">
-    <div class="mark" aria-hidden="true"><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i class="c"></i></div>
-    <h1 class="wordmark">PENTRIS<b>BLAST</b></h1>
-    <div class="ver" id="mVer"></div>
+    <div class="logo">
+      <div class="mark" aria-hidden="true"><i class="a on" style="--n:0"></i><i class="a on" style="--n:1"></i><i class="a on" style="--n:2"></i><i></i><i class="b on" style="--n:3"></i><i></i><i></i><i class="b on" style="--n:4"></i><i class="c on" style="--n:5"></i></div>
+      <h1 class="wordmark" aria-label="Pentris Blast"><span aria-hidden="true"><span class="ltr" style="--n:0">P</span><span class="ltr" style="--n:1">E</span><span class="ltr" style="--n:2">N</span><span class="ltr" style="--n:3">T</span><span class="ltr" style="--n:4">R</span><span class="ltr" style="--n:5">I</span><span class="ltr" style="--n:6">S</span></span><b aria-hidden="true">BLAST</b></h1>
+    </div>
     <div class="profile">
       <canvas id="pfSkin" width="108" height="108" aria-hidden="true"></canvas>
       <div class="pf-main">
@@ -603,7 +631,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
 <section id="skins" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-skins">
   <div class="panel">
     <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-skins">Skins</h2></header>
-    <p class="eyebrow" style="text-transform:none;letter-spacing:.02em;font-weight:400;font-size:13px">Complete the task to unlock a skin, then equip it.</p>
+    <p class="lead">Finish a challenge to unlock a skin, then equip it.</p>
     <div id="skinList"></div>
   </div>
 </section>
@@ -612,41 +640,42 @@ select.name-in { appearance: auto; color-scheme: dark; }
 <section id="settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-set">
   <div class="panel">
     <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-set">Settings</h2></header>
-    <div class="group">
-      <h3>Audio</h3>
+    <h3 class="sec-title">Sound and feel</h3>
+    <div class="set-card">
       <div class="row"><div class="lbl">Music</div><button class="switch" role="switch" aria-checked="false" data-k="music" aria-label="Music"></button></div>
       <div class="row"><div class="lbl">Music volume</div><input type="range" id="vol" min="0" max="100" aria-label="Music volume"></div>
       <div class="row"><div class="lbl">Sound effects</div><button class="switch" role="switch" aria-checked="false" data-k="sfx" aria-label="Sound effects"></button></div>
-    </div>
-    <div class="group">
-      <h3>Feedback</h3>
-      <div class="row"><div class="lbl">Vibration<small id="vibNote">Haptic feedback when placing blocks and clearing lines</small></div><button class="switch" role="switch" aria-checked="false" data-k="vibration" aria-label="Vibration"></button></div>
-    </div>
-    <div class="group">
-      <h3>Profile</h3>
-      <div class="row"><div class="lbl">Player name</div><input class="name-in" id="setName" maxlength="14" autocomplete="off" placeholder="Player" aria-label="Player name"></div>
-      <div class="row"><div class="lbl">Theme</div><div class="swatches" id="themes" role="group" aria-label="Theme colour"></div></div>
+      <div class="row"><div class="lbl">Vibration<small id="vibNote">Buzz when you place blocks and clear lines</small></div><button class="switch" role="switch" aria-checked="false" data-k="vibration" aria-label="Vibration"></button></div>
       <div class="row"><div class="lbl">Reduce motion<small>Fewer animations and effects</small></div><button class="switch" role="switch" aria-checked="false" data-k="calm" aria-label="Reduce motion"></button></div>
     </div>
-    <div class="group">
-      <h3>Gameplay</h3>
-      <div class="row"><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
+
+    <h3 class="sec-title">Game</h3>
+    <div class="set-card">
+      <div class="row col"><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in wide" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
     </div>
-    <div class="group">
-      <h3>Multiplayer network</h3>
-      <p class="fine" style="margin:4px 0 8px">Direct peer-to-peer is preferred. If direct connectivity fails, Pentris Blast requests temporary Metered TURN credentials securely from its Vercel backend. Your Metered Secret Key is never sent to this browser.</p>
-      <div class="row"><div class="lbl">TURN relay<small id="turnStatus">Checking secure relay service...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
-      <div class="row"><div class="lbl">Always use relay<small>Routes all multiplayer traffic through the TURN relay instead of trying direct P2P first. Needs working relay credentials.</small></div><button class="switch" role="switch" aria-checked="false" data-k="relay" aria-label="Always use relay"></button></div>
+
+    <h3 class="sec-title">Profile</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Player name</div><input class="name-in" id="setName" maxlength="14" autocomplete="off" placeholder="Player" aria-label="Player name"></div>
+      <div class="row"><div class="lbl">Theme colour</div><div class="swatches" id="themes" role="group" aria-label="Theme colour"></div></div>
     </div>
-    <div class="group">
-      <h3>Save data</h3>
-      <div class="row"><div class="lbl">Status<small id="svStatus"></small></div><span id="svDot" data-s="loading"></span></div>
-      <div class="row"><div class="lbl">Last saved<small id="svLast">-</small></div><button class="btn sm" id="svNow">Save now</button></div>
-      <div class="row"><div class="lbl">Storage<small id="svStore"></small></div></div>
-      <div class="row"><div class="lbl">Backup<small>Export your progress to a file, or restore from one</small></div><div class="pair"><button class="btn sm" id="svExport">Export</button><button class="btn sm" id="svImport">Import</button></div></div>
+
+    <h3 class="sec-title">Multiplayer</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Relay service<small id="turnStatus">Checking...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
+      <div class="row"><div class="lbl">Always use relay<small>Skips the direct connection. Slower, but works on strict networks.</small></div><button class="switch" role="switch" aria-checked="false" data-k="relay" aria-label="Always use relay"></button></div>
+    </div>
+    <p class="set-foot">The relay is only used when a direct connection between phones fails.</p>
+
+    <h3 class="sec-title">Your data</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Saved on this device<small id="svStatus"></small><small id="svLast">-</small></div><div class="pair"><span id="svDot" data-s="loading"></span><button class="btn sm" id="svNow">Save now</button></div></div>
+      <div class="row"><div class="lbl">Backup<small>Export to a file, or restore from one</small></div><div class="pair"><button class="btn sm" id="svExport">Export</button><button class="btn sm" id="svImport">Import</button></div></div>
       <input type="file" id="svFile" accept="application/json,.json" hidden>
-      <div class="row"><div class="lbl">Reset progress<small>Deletes level, statistics, skins, challenges and settings on this device</small></div><button class="btn sm danger" id="resetBtn"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
+      <div class="row"><div class="lbl">Reset progress<small>Deletes level, statistics, skins, challenges and settings</small></div><button class="btn sm danger" id="resetBtn"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
     </div>
+    <p class="set-foot" id="svStore"></p>
+    <p class="set-ver" id="setVer"></p>
   </div>
 </section>
 
@@ -654,47 +683,41 @@ select.name-in { appearance: auto; color-scheme: dark; }
 <section id="about" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-about">
   <div class="panel about">
     <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-about">About</h2></header>
-    <div class="ident"><strong>PENTRIS BLAST</strong><span id="aVersion"></span></div>
+    <div class="about-head">
+      <div class="mark mini" aria-hidden="true"><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i class="c"></i></div>
+      <div><strong>PENTRIS BLAST</strong><span id="aVersion"></span></div>
+    </div>
 
-    <h3>How to play</h3>
-    <ol>
-      <li>Drag blocks from the tray onto the 8 x 8 grid.</li>
-      <li>A completed row or column is cleared.</li>
-      <li>Tap the SCORE box any time to see how your last move was scored.</li>
-      <li>Clearing on consecutive moves builds a combo multiplier; a move that clears nothing resets it.</li>
-      <li>The block dealer watches how you play. It starts gentle, deals more helpful blocks when the board gets tight and gradually raises the challenge when you do well. Pick a fixed level in Settings if you prefer.</li>
-      <li>Numbered cells pay a bonus when cleared. Every block you place lowers each number by one; at zero the bonus is lost.</li>
-      <li>A bomb clears a 3 x 3 area and can be placed on occupied cells.</li>
-      <li>The game ends when none of the remaining blocks fit.</li>
-      <li>Power-ups: Bomb clear (aim, then tap the preview), Undo, Shuffle and Board rescue. Each has limited uses per game; in versus they only touch your own board and Shuffle is off.</li>
-      <li>Challenges: five difficulty tiers. Finish one to earn its reward once; some unlock exclusive skins.</li>
-      <li>Versus: both phones get the same blocks. Each player keeps going until they have no moves left, then the higher final score wins. If your friend disconnects, you can finish your game.</li>
+    <h3 class="sec-title">How to play</h3>
+    <ol class="steps">
+      <li>Drag a block from the tray onto the 8 x 8 board.</li>
+      <li>Fill a whole row or column to clear it and score.</li>
+      <li>Clear on back-to-back moves to build a combo, up to x4. A move that clears nothing resets it.</li>
+      <li>Numbered cells pay a bonus when cleared. Every block you place counts each number down by one.</li>
+      <li>A bomb clears a 3 x 3 area. Power-ups (Bomb, Undo, Shuffle, Rescue) have limited uses per game.</li>
+      <li>The game ends when none of your blocks fit. Blocks adapt gently to how you play; pick a fixed level in Settings if you prefer.</li>
+      <li>Versus: both phones get the same blocks and the higher final score wins.</li>
     </ol>
+    <p class="tipline">Tip: tap the SCORE box to see how your last move was scored.</p>
 
-    <h3>Scoring</h3>
-    <table>
-      <tr><td>Block placed</td><td>1 per cell</td></tr>
-      <tr><td>Row or column cleared</td><td>+10 each</td></tr>
-      <tr><td>Several lines at once</td><td>+10 x n x (n-1)</td></tr>
-      <tr><td>Row and column together</td><td>+15</td></tr>
-      <tr><td>Combo (chained clears)</td><td>+50% of the clear points per step, max x4</td></tr>
-      <tr><td>Number bonus</td><td>value x 10</td></tr>
-      <tr><td>Bomb block</td><td>8 per cell destroyed</td></tr>
-      <tr><td>Board cleared</td><td>+200</td></tr>
-    </table>
+    <h3 class="sec-title">Scoring</h3>
+    <div class="kv">
+      <div><span>Block placed</span><span>1 per cell</span></div>
+      <div><span>Row or column</span><span>+10 each</span></div>
+      <div><span>Several lines at once</span><span>+10 x n x (n-1)</span></div>
+      <div><span>Row and column together</span><span>+15</span></div>
+      <div><span>Combo</span><span>+50% per step, max x4</span></div>
+      <div><span>Number bonus</span><span>value x 10</span></div>
+      <div><span>Bomb</span><span>8 per cell</span></div>
+      <div><span>Board cleared</span><span>+200</span></div>
+    </div>
 
-    <h3>Technical</h3>
-    <table>
-      <tr><td>Rendering</td><td>Canvas 2D, cached sprites</td></tr>
-      <tr><td>Audio</td><td>Web Audio, synthesized</td></tr>
-      <tr><td>Storage</td><td>IndexedDB, versioned</td></tr>
-      <tr><td>Block dealer</td><td>Adaptive beam search</td></tr>
-      <tr><td>Multiplayer</td><td>WebRTC events, STUN/TURN</td></tr>
-      <tr><td>Dependencies</td><td>None</td></tr>
-      <tr><td>Offline</td><td>Yes</td></tr>
-      <tr><td>Display</td><td id="aDisplay"></td></tr>
-      <tr><td>Haptics</td><td id="aHaptics"></td></tr>
-    </table>
+    <h3 class="sec-title">This device</h3>
+    <div class="kv">
+      <div><span>Display</span><span id="aDisplay"></span></div>
+      <div><span>Vibration</span><span id="aHaptics"></span></div>
+      <div><span>Works offline</span><span>Yes</span></div>
+    </div>
   </div>
 </section>
 
@@ -705,7 +728,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.5.0', build: '2026-11-14' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.6.0', build: '2026-11-15' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -1055,7 +1078,7 @@ function addShape(cells, color, weight) {
   let c = normalize(cells); const seen = new Set(), fam = famCount++;
   for (let i = 0; i < 4; i++) {
     const k = shapeKey(c);
-    if (!seen.has(k)) { seen.add(k); SHAPES.push({ cells: c, color, weight, id: SHAPES.length, fam, n: c.length, tough: shapeTough(c) }); }
+    if (!seen.has(k)) { seen.add(k); SHAPES.push({ cells: c, color, weight, id: SHAPES.length, fam, n: c.length, tough: shapeTough(c), solid: c.length >= 4 && c.length === (Math.max(...c.map(q => q[0])) + 1) * (Math.max(...c.map(q => q[1])) + 1) }); }
     c = rotate90(c);
   }
 }
@@ -1406,6 +1429,8 @@ function shapeWeight(sh, D, fill, set) {
   w *= 1 - clamp01((fill - 0.45) / 0.3) * t * (0.6 - 0.3 * D);             // fewer big blocks on crowded boards
   for (const f2 of recentFam) if (f2 === sh.fam) w *= 0.45;                // do not repeat what was just dealt
   if (set.some(q => !q.bomb && SHAPES[q.sid].fam === sh.fam)) w *= 0.3;    // or repeat inside one set
+  // the solid boxes (2x2, 3x2, 3x3) are the signature blocks: every level keeps seeing them unless the board is nearly full
+  if (sh.solid && fill < 0.6) w = Math.max(w, sh.weight * (sh.n >= 9 ? 10 : 3));
   return Math.max(w, 0.01);
 }
 function pickShape(fill, set, D) {
@@ -1479,7 +1504,7 @@ function dealSet(preview, round) {
   rnd = mp.match && round !== undefined ? seedFor(mp.seed, round * 2 + (preview ? 1 : 0)) : Math.random;
   const t0 = performance.now(), fill = fillRatio();
   let set;
-  if (preview) {
+  if (preview && mp.match) {          // versus: both players must see identical, board-independent pieces
     set = [];
     for (let i = 0; i < 3; i++) set.push(makePiece(pickShape(fill, set, pace.D)));
   } else {
@@ -1490,7 +1515,7 @@ function dealSet(preview, round) {
   }
   if (rnd() < lerp(0.07, 0.04, pace.D)) set[rnd() * 3 | 0] = makeBomb();
   rnd = Math.random;
-  if (!preview) dealAvg = dealAvg ? dealAvg * 0.7 + (performance.now() - t0) * 0.3 : performance.now() - t0;
+  if (!preview || !mp.match) dealAvg = dealAvg ? dealAvg * 0.7 + (performance.now() - t0) * 0.3 : performance.now() - t0;
   return set;
 }
 
@@ -1988,8 +2013,7 @@ function afterMove() {
   if (tray.every(p => !p)) {
     trayRound++;
     tray = nextSet;
-    const crowded = fillRatio() > (mp.match ? 0.6 : 0.45);    // crowded board: always deal a freshly analysed set
-    if (crowded || !quickVet(tray)) tray = dealSet(false, trayRound);
+    // the tray is exactly the set shown in NEXT: it was dealt by the full fair dealer, so it is never swapped
     nextSet = dealSet(true, trayRound + 1); refilled = true;
     if (!tray.some(canFitAnywhere)) { tray[1] = makeBomb(); pace.near++; toast('Rescue bomb dealt'); }
   }
@@ -2987,7 +3011,7 @@ function showMenu() {
   const paused = state === 'paused';
   $('playLabel').textContent = paused ? 'Continue' : 'Play';
   $('newBtn').hidden = !paused;
-  $('mBest').textContent = best; $('mVer').textContent = 'v' + APP.version;
+  $('mBest').textContent = best; 
   const li = levelInfo(prog.xp);
   $('pfLv').textContent = 'Lv ' + li.lv; $('pfName').textContent = playerName();
   $('pfXpTxt').textContent = li.cur + ' / ' + li.need + ' XP'; $('pfSkinName').textContent = SKINS.find(k => k.id === skin).name + ' skin';
@@ -3035,10 +3059,10 @@ function renderSkins() {
   const list = $('skinList'); list.innerHTML = '';
   SKINS.forEach(sk => {
     const open = !!prog.unlocked[sk.id], rq = skinReq(sk), cur = rq.cur, pct = Math.min(1, cur / rq.need);
-    const row = document.createElement('div'); row.className = 'skin';
+    const row = document.createElement('div'); row.className = 'skin' + (open ? '' : ' locked') + (skin === sk.id ? ' on' : '');
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; row.appendChild(cv);
     const info = document.createElement('div'); info.className = 'info';
-    info.appendChild(document.createTextNode(sk.name));
+    const nm = document.createElement('b'); nm.textContent = sk.name; info.appendChild(nm);
     const sub = document.createElement('small'); sub.textContent = open ? 'Unlocked' : rq.task; info.appendChild(sub);
     if (!open) {
       const bar = document.createElement('div'); bar.className = 'bar';
@@ -3226,7 +3250,7 @@ function renderAbout() {
 })();
 newBoard();
 tray = dealSet(false, 0); nextSet = dealSet(true, 1); renderPw();
-$('mFoot').textContent = 'v' + APP.version + '  /  ' + APP.build;
+$('mFoot').textContent = 'v' + APP.version + '  /  ' + APP.build; $('setVer').textContent = 'Pentris Blast v' + APP.version;
 applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
 requestAnimationFrame(frame);
 warmTurnCredentials();
