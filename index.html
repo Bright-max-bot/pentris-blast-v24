@@ -236,7 +236,6 @@ details.alt .vs-actions { margin-top: 10px; }
 .stat.pulse .v { display: inline-block; animation: pulse .32s; }
 #menu { justify-content: center; }
 #menu .menu-body { width: min(400px, 100%); }
-.about-btn { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 2; }
 @media (min-width: 700px) { #menu .menu-body { width: 460px; } .wordmark { font-size: 52px; } }
 #pw { grid-area: pw; height: var(--u); display: flex; gap: 8px; }
 .pwb { flex-direction: row; gap: 6px; position: relative; transition: transform .12s, border-color .15s, opacity .15s; }
@@ -299,51 +298,81 @@ select.name-in { appearance: auto; color-scheme: dark; }
 .mark { display: grid; grid-template-columns: repeat(3, 12px); gap: 0; }
 .mark i { width: 12px; height: 12px; }
 
-/* main menu: flat, one accent, hairlines instead of cards */
-.menu-body { align-items: stretch; text-align: left; }
-.lockup { display: flex; align-items: center; gap: 18px; padding-bottom: 26px; }
-.puzzle { position: relative; flex: none; width: 110px; height: 88px; overflow: hidden; }
-.pz-piece { position: absolute; inset: 0; }
+/* main menu: bright candy style */
+@keyframes hop { 0%, 72%, 100% { transform: translateY(0); } 80% { transform: translateY(-9px) rotate(-3deg); } 90% { transform: translateY(0); } }
+@keyframes bobY { 50% { transform: translateY(-5px); } }
+@keyframes rise { from { transform: translateY(0) rotate(0); } to { transform: translateY(-115vh) rotate(160deg); } }
+#menu { background: radial-gradient(120% 55% at 50% 0%, #4b3bb5 0%, transparent 70%), linear-gradient(180deg, #2a2077 0%, #1f4fb4 52%, #12a2c0 100%); overflow: hidden; }
+#menu .menu-body { width: min(380px, 100%); align-items: stretch; text-align: center; padding: 0 20px; }
 [data-block] { background-size: 100% 100%; background-repeat: no-repeat; }
-.pz-cell { position: absolute; width: 22px; height: 22px; }
-.wordmark { font-size: 34px; font-weight: 800; letter-spacing: .01em; line-height: .98; }
-.wordmark b { display: block; font-weight: 800; color: var(--accent); }
+.drift { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.drift i { position: absolute; bottom: -60px; opacity: .2; animation: rise linear infinite; will-change: transform; }
 
-.play.btn.primary { width: 100%; height: 58px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
-        display: flex; align-items: center; justify-content: center; gap: 12px;
-        background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .08s, box-shadow .08s; }
-.play .ico { width: 20px; height: 20px; margin: 0; fill: currentColor; stroke: none; }
-.play span { margin-right: -.2em; }
-.play:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
-.link { align-self: center; margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
-.link .ico { width: 16px; height: 16px; }
+.hero { display: flex; flex-direction: column; align-items: center; padding-bottom: 14px; }
+.puzzle { position: relative; width: 120px; height: 96px; overflow: hidden; margin-bottom: 14px; animation: bobY 5s ease-in-out 2.4s infinite; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .3)); }
+.pz-piece { position: absolute; inset: 0; }
+.pz-cell { position: absolute; width: 24px; height: 24px; }
+.wm { font-family: "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif; font-weight: 900; line-height: 1; transform: skewX(-4deg); }
+.wm-a { display: block; font-size: clamp(40px, 12.4vw, 52px); letter-spacing: .01em; white-space: nowrap; }
+.wm-a i { --ld: #1b1550; --ld: color-mix(in srgb, var(--l) 42%, #1a1040); display: inline-block; font-style: normal; color: var(--l);
+          animation: hop 5.5s ease-in-out infinite; animation-delay: calc(1.6s + var(--n) * 90ms);
+          text-shadow: -2px -2px 0 var(--ld), 2px -2px 0 var(--ld), -2px 2px 0 var(--ld), 2px 2px 0 var(--ld), 0 -3px 0 var(--ld), -3px 0 0 var(--ld), 3px 0 0 var(--ld),
+                       0 3px 0 var(--ld), 0 4px 0 var(--ld), 0 5px 0 var(--ld), 0 6px 0 var(--ld), 0 7px 0 var(--ld), 0 8px 0 var(--ld), 0 14px 12px rgba(0, 0, 0, .35); }
+.wm-b { display: block; margin-top: 6px; font-size: clamp(26px, 8vw, 34px); letter-spacing: .1em; color: #bff4ff; font-style: italic;
+        text-shadow: -2px -2px 0 #0b3f7a, 2px -2px 0 #0b3f7a, -2px 2px 0 #0b3f7a, 2px 2px 0 #0b3f7a, 0 3px 0 #0b3f7a, 0 4px 0 #0b3f7a, 0 5px 0 #0b3f7a, 0 6px 0 #0b3f7a, 0 11px 10px rgba(0, 0, 0, .3); }
 
-.profile { margin-top: 22px; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.profile canvas { width: 44px; height: 44px; background: var(--s1); border-radius: 10px; }
+.pcard { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; margin: 6px 0 20px; padding: 10px 14px 10px 10px; text-align: left;
+         background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .2); border-radius: 18px; }
+.pcard canvas { width: 52px; height: 52px; background: rgba(8, 10, 40, .35); border-radius: 12px; }
 .pf-main { min-width: 0; }
 .pf-top { display: flex; align-items: baseline; gap: 8px; }
-.pf-top strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pf-top span { font: 700 11px var(--mono); color: var(--accent); }
-.xp { height: 4px; margin: 7px 0 6px; background: var(--s2); border-radius: 2px; overflow: hidden; }
-.xp i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .6s cubic-bezier(.2, .9, .3, 1); }
-.pf-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
-#pfSkinName { display: none; }
-.pf-diff { margin-top: 1px; }
-.pf-best { text-align: right; }
-.pf-best .eyebrow { font-size: 10px; }
-.pf-best b { display: block; font: 700 20px/1.2 var(--mono); }
+.pf-top strong { font-size: 15px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-top span { font: 800 11px var(--mono); color: #ffd36b; }
+.xp { height: 6px; margin: 7px 0 5px; background: rgba(8, 10, 40, .4); border-radius: 3px; overflow: hidden; }
+.xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd36b, #ff9f3a); border-radius: 3px; transition: width .6s cubic-bezier(.2, .9, .3, 1); }
+.pf-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: rgba(255, 255, 255, .75); }
+#pfSkinName, #pfDiff { display: none; }
+.pf-best { text-align: center; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .22); }
+.pf-best .eyebrow { font-size: 10px; color: rgba(255, 255, 255, .7); }
+.pf-best b { display: block; font: 800 20px/1.15 var(--mono); color: #fff; }
 
-.menu-list { display: flex; flex-direction: column; margin-top: 4px; }
-.mi { display: grid; grid-template-columns: 38px 1fr auto 16px; align-items: center; gap: 14px; min-height: 60px; padding: 0 2px; text-align: left; border-bottom: 1px solid var(--line); transition: background .12s; }
-.mi-ic { width: 38px; height: 38px; display: grid; place-items: center; }
-.mi-ic .ico { width: 20px; height: 20px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
-.mi .ico.chev { width: 16px; height: 16px; }
-.mi .mi-t { font-size: 15px; font-weight: 600; }
-.mi .mi-d { font-size: 12.5px; color: var(--muted); }
-.mi .chev { color: var(--line); stroke-width: 2.4; }
-.mi:active { background: var(--s1); }
-@media (hover: hover) { .mi:hover { background: var(--s1); } .mi:hover .chev { color: var(--muted); } }
-.menu-foot { margin-top: 20px; text-align: center; font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
+.cbtn { --c1: #ffc247; --c2: #f29a1a; --c3: #b3680a; position: relative; display: flex; align-items: center; gap: 14px; width: 100%; height: 62px; padding: 0 22px; margin-bottom: 14px;
+        border: 0; border-radius: 18px; color: #fff; font: italic 900 22px/1 "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif; letter-spacing: .02em;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, .28); background: linear-gradient(180deg, var(--c1), var(--c2));
+        box-shadow: 0 5px 0 var(--c3), 0 11px 16px rgba(0, 0, 0, .28), inset 0 2px 0 rgba(255, 255, 255, .4); transition: transform .08s, box-shadow .08s; }
+.cbtn::before { content: ""; position: absolute; left: 12px; right: 12px; top: 5px; height: 38%; border-radius: 12px 12px 30px 30px; background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0)); pointer-events: none; }
+.cbtn .ico { width: 28px; height: 28px; flex: none; color: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .25)); }
+.cbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--c3), 0 4px 8px rgba(0, 0, 0, .25), inset 0 2px 0 rgba(255, 255, 255, .4); }
+.cbtn:disabled { filter: grayscale(.6); opacity: .7; }
+.cbtn.play { height: 76px; font-size: 30px; justify-content: center; letter-spacing: .06em; text-transform: uppercase; }
+.cbtn.play .ico { width: 30px; height: 30px; fill: currentColor; stroke: none; }
+.cbtn.vs { --c1: #3ee6bd; --c2: #12b690; --c3: #0a7a62; }
+.cbtn.ch { --c1: #ff7aa8; --c2: #e23f7b; --c3: #9c2252; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.duo .cbtn { height: 54px; font-size: 17px; padding: 0 16px; gap: 10px; margin-bottom: 0; }
+.duo .cbtn .ico { width: 24px; height: 24px; }
+.cbtn.sk { --c1: #9d8bff; --c2: #6f58ea; --c3: #4331ac; }
+.cbtn.st { --c1: #55d0f7; --c2: #2a9fd3; --c3: #1a6a93; }
+.link { align-self: center; margin: -2px 0 10px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 13px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, .14); border-radius: 20px; }
+.link .ico { width: 16px; height: 16px; }
+.round { position: absolute; top: max(12px, env(safe-area-inset-top)); z-index: 2; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; color: #fff;
+         background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .24); box-shadow: 0 3px 0 rgba(8, 10, 40, .25); }
+.round .ico { width: 24px; height: 24px; }
+.round:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(8, 10, 40, .25); }
+.round.l { left: 14px; } .round.r { right: 14px; }
+.menu-foot { position: relative; margin-top: 18px; text-align: center; font: 600 11px/1 var(--mono); color: rgba(255, 255, 255, .6); letter-spacing: .06em; }
+
+#menu { overflow-y: auto; justify-content: safe center; padding: 64px 0 18px; }
+@media (max-height: 740px) {
+  #menu { padding-top: 58px; }
+  .puzzle { transform: scale(.8); margin: -10px 0 4px; animation: none; }
+  .hero { padding-bottom: 8px; } .wm-a { font-size: clamp(36px, 11vw, 46px); } .wm-b { font-size: 26px; }
+  .pcard { margin-bottom: 14px; padding: 8px 12px 8px 8px; } .pcard canvas { width: 44px; height: 44px; }
+  .cbtn { height: 52px; margin-bottom: 11px; font-size: 20px; } .cbtn.play { height: 62px; font-size: 26px; } .duo .cbtn { height: 48px; }
+}
+@media (max-height: 640px) { .pcard { display: none; } .cbtn { height: 48px; margin-bottom: 9px; } .cbtn.play { height: 56px; } }
+@media (prefers-reduced-motion: reduce) { .puzzle, .wm-a i, .drift i { animation: none !important; } }
+.calm .puzzle, .calm .wm-a i, .calm .drift i { animation: none !important; }
 
 
 /* settings */
@@ -424,6 +453,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
   <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5.6 15a8 8 0 1 0 1.9-8.3L4 10"/></symbol>
   <symbol id="i-skins" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
@@ -488,31 +518,34 @@ select.name-in { appearance: auto; color-scheme: dark; }
 
 <!-- Main menu -->
 <section id="menu" class="screen" aria-label="Main menu">
-  <button class="icon-btn plain about-btn" id="mAboutBtn" aria-label="About" title="About"><svg class="ico"><use href="#i-info"/></svg></button>
+  <div class="drift" id="drift" aria-hidden="true"></div>
+  <button class="round l" id="mAboutBtn" aria-label="About" title="About"><svg class="ico"><use href="#i-info"/></svg></button>
+  <button class="round r" id="mSetBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-gear"/></svg></button>
   <div class="menu-body">
-    <div class="lockup">
+    <div class="hero">
       <div class="puzzle" id="puzzle" role="img" aria-label="Pentris Blast logo"></div>
-      <h1 class="wordmark">PENTRIS<b>BLAST</b></h1>
+      <h1 class="wm" aria-label="Pentris Blast">
+        <span class="wm-a" aria-hidden="true"><i style="--l:#ff5a47;--n:0">P</i><i style="--l:#ffb62e;--n:1">E</i><i style="--l:#3fd6a6;--n:2">N</i><i style="--l:#45b7ff;--n:3">T</i><i style="--l:#8a7cff;--n:4">R</i><i style="--l:#ff6fb0;--n:5">I</i><i style="--l:#ff9a3d;--n:6">S</i></span>
+        <span class="wm-b" aria-hidden="true">BLAST</span>
+      </h1>
     </div>
-    <button class="play btn primary" id="playBtn" aria-label="Play"><svg class="ico"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
-    <button class="link" id="newBtn" hidden><svg class="ico"><use href="#i-restart"/></svg>New game</button>
-    <div class="profile">
+    <div class="pcard">
       <canvas id="pfSkin" width="108" height="108" aria-hidden="true"></canvas>
       <div class="pf-main">
         <div class="pf-top"><strong id="pfName">Player</strong><span id="pfLv">Lv 1</span></div>
         <div class="xp" role="progressbar" aria-label="XP progress"><i id="pfXp"></i></div>
-        <div class="pf-sub"><span id="pfXpTxt"></span><span id="pfSkinName"></span></div>
-        <div class="pf-sub pf-diff"><span id="pfDiff"></span></div>
+        <div class="pf-sub"><span id="pfXpTxt"></span><span id="pfSkinName"></span><span id="pfDiff"></span></div>
       </div>
       <div class="pf-best"><span class="eyebrow">Best</span><b id="mBest">0</b></div>
     </div>
-    <nav class="menu-list">
-      <button class="mi" id="mVsBtn"><span class="mi-ic" data-block="#3fb59a" data-size="38"><svg class="ico"><use href="#i-users"/></svg></span><span class="mi-t">Multiplayer</span><span class="mi-d">Play a friend</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
-      <button class="mi" id="mChalBtn"><span class="mi-ic" data-block="#e8604c" data-size="38"><svg class="ico"><use href="#i-trophy"/></svg></span><span class="mi-t">Challenges</span><span class="mi-d">Earn rewards</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
-      <button class="mi" id="mSkinBtn"><span class="mi-ic" data-block="#f2b441" data-size="38"><svg class="ico"><use href="#i-skins"/></svg></span><span class="mi-t">Skins</span><span class="mi-d">Block styles</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
-      <button class="mi" id="mStatBtn"><span class="mi-ic" data-block="#5b8def" data-size="38"><svg class="ico"><use href="#i-chart"/></svg></span><span class="mi-t">Statistics</span><span class="mi-d">Records and news</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
-      <button class="mi" id="mSetBtn"><span class="mi-ic" data-block="#e87fa8" data-size="38"><svg class="ico"><use href="#i-sliders"/></svg></span><span class="mi-t">Settings</span><span class="mi-d">Sound, difficulty</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
-    </nav>
+    <button class="cbtn play" id="playBtn" aria-label="Play"><svg class="ico"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
+    <button class="link" id="newBtn" hidden><svg class="ico"><use href="#i-restart"/></svg>New game</button>
+    <button class="cbtn vs" id="mVsBtn"><svg class="ico"><use href="#i-users"/></svg>Multiplayer</button>
+    <button class="cbtn ch" id="mChalBtn"><svg class="ico"><use href="#i-trophy"/></svg>Challenges</button>
+    <div class="duo">
+      <button class="cbtn sk" id="mSkinBtn"><svg class="ico"><use href="#i-skins"/></svg>Skins</button>
+      <button class="cbtn st" id="mStatBtn"><svg class="ico"><use href="#i-chart"/></svg>Stats</button>
+    </div>
   </div>
   <div class="menu-foot" id="mFoot"></div>
 </section>
@@ -3031,7 +3064,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
-  { v: '2.6.0', t: 'Fresh look', items: ['New main menu and a puzzle logo made of real game blocks', 'Redesigned Multiplayer screen', 'Box blocks (2x2, 3x2, 3x3) show up more often', 'NEXT now always matches the blocks you get', 'Relay always on for multiplayer'] },
+  { v: '2.6.0', t: 'Fresh look', items: ['Bright new main menu with glossy buttons and a puzzle logo made of real game blocks', 'Redesigned Multiplayer screen', 'Box blocks (2x2, 3x2, 3x3) show up more often', 'NEXT now always matches the blocks you get', 'Relay always on for multiplayer'] },
   { v: '2.5.0', t: 'Fairer game', items: ['Blocks adapt gently to how you play', 'Block Blast style score pop-ups and combos', 'Pick Beginner to Expert in Settings', 'Better relay setup and connection quality display'] },
   { v: 'Earlier', t: '', items: ['Bombs, numbered cells, skins, challenges, statistics, versus mode and saved progress'] }
 ];
@@ -3222,15 +3255,24 @@ const PUZZLE = [   // [colour, entry direction, cells as [col, row] on a 5 x 4 b
   ['#3fb59a',  'T', [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2]]]
 ];
 function buildLogo() {
-  const host = $('puzzle'), step = 22;
+  const host = $('puzzle'), step = 24;
   PUZZLE.forEach(([col, , cells]) => {
     const piece = document.createElement('div'); piece.className = 'pz-piece';
     cells.forEach(([x, y]) => {
       const c = document.createElement('i'); c.className = 'pz-cell'; c.dataset.row = y;
-      c.dataset.block = col; c.dataset.size = 22; c.style.cssText = 'left:' + x * step + 'px;top:' + y * step + 'px'; piece.appendChild(c);
+      c.dataset.block = col; c.dataset.size = 24; c.style.cssText = 'left:' + x * step + 'px;top:' + y * step + 'px'; piece.appendChild(c);
     });
     host.appendChild(piece);
   });
+}
+function buildDrift() {
+  const box = $('drift'), cols = ['#e8604c', '#f2b441', '#3fb59a', '#5b8def', '#e87fa8'];
+  for (let i = 0; i < 8; i++) {
+    const e = document.createElement('i'), z = 24 + (i * 7) % 26;
+    e.dataset.block = cols[i % cols.length]; e.dataset.size = z;
+    e.style.cssText = 'left:' + ((i * 37 + 8) % 92) + '%;width:' + z + 'px;height:' + z + 'px;animation-duration:' + (20 + (i * 5) % 14) + 's;animation-delay:-' + (i * 3.1).toFixed(1) + 's';
+    box.appendChild(e);
+  }
 }
 function startLogo() {
   const host = $('puzzle'); if (!host || !host.firstChild || !host.firstChild.animate) return;
@@ -3336,7 +3378,7 @@ function renderAbout() {
 newBoard();
 tray = dealSet(false, 0); nextSet = dealSet(true, 1); renderPw();
 $('mFoot').textContent = 'v' + APP.version; $('setVer').textContent = 'Pentris Blast v' + APP.version; $('changeBox').innerHTML = changelogHtml(3);
-buildLogo(); applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
+buildLogo(); buildDrift(); applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
 requestAnimationFrame(frame);
 warmTurnCredentials();
 /* Load: Play stays disabled until the save is read, so a fresh default can never be written over real progress. */
