@@ -99,10 +99,6 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
    ========================================================================== */
 .screen { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center;
           padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); background: var(--bg); overflow: auto; touch-action: pan-y; }
-#menu::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 44px 44px; background-position: center;
-  -webkit-mask-image: radial-gradient(circle at 50% 38%, #000 0, transparent 68%); mask-image: radial-gradient(circle at 50% 38%, #000 0, transparent 68%); }
 #over { z-index: 75; background: rgba(14,16,19,.9); }
 .menu-body { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(360px, 100%); }
 
@@ -234,14 +230,11 @@ details.alt .vs-actions { margin-top: 10px; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes sheet { from { transform: translateY(24px); opacity: 0; } }
 @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
-@keyframes drift { 0% { transform: translate3d(0,0,0) rotate(0); opacity: 0; } 12% { opacity: .16; } 85% { opacity: .1; } 100% { transform: translate3d(0,-115vh,0) rotate(160deg); opacity: 0; } }
 @keyframes pulse { 40% { transform: scale(1.18); color: var(--accent); } }
 @keyframes flash { 40% { box-shadow: 0 0 0 2px var(--accent), 0 0 42px rgba(242,180,65,.55); } }
 #board.flash { animation: flash .55s; }
 .stat.pulse .v { display: inline-block; animation: pulse .32s; }
 #menu { justify-content: center; }
-.bgfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.bgfx span { position: absolute; bottom: -50px; border-radius: 5px; opacity: 0; animation: drift linear infinite; will-change: transform; }
 #menu .menu-body { width: min(400px, 100%); }
 .about-btn { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 2; }
 @media (min-width: 700px) { #menu .menu-body { width: 460px; } .wordmark { font-size: 52px; } }
@@ -262,14 +255,12 @@ details.alt .vs-actions { margin-top: 10px; }
 .split i:nth-child(1) { background: var(--teal); } .split i:nth-child(2) { background: var(--muted); } .split i:nth-child(3) { background: var(--coral); }
 .note { margin-top: 6px; font-size: 12px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
-  .bgfx { display: none; }
-  .play, .stat.pulse .v, #board.flash { animation: none !important; }
+    .play, .stat.pulse .v, #board.flash { animation: none !important; }
   .modal.open, .modal.open .panel, #menu .menu-body > * { animation: none !important; }
 }
 
 /* ---- v2.2: save data ---- */
-.calm .bgfx { display: none; }
-.calm .play, .calm .stat.pulse .v, .calm #board.flash, .calm #board.shake, .calm .slot.enter canvas { animation: none !important; }
+.calm .calm .play, .calm .stat.pulse .v, .calm #board.flash, .calm #board.shake, .calm .slot.enter canvas { animation: none !important; }
 .calm .modal.open, .calm .modal.open .panel, .calm #menu .menu-body > * { animation: none !important; }
 .calm #reward { transition: opacity .2s; transform: translate(-50%, 0); }
 .play:disabled { opacity: .55; pointer-events: none; animation: none; }
@@ -305,63 +296,55 @@ select.name-in { appearance: auto; color-scheme: dark; }
 /* ==========================================================================
    Menu, settings, about and skins
    ========================================================================== */
-@keyframes dropIn { 0% { transform: translateY(-30px) scale(.7); opacity: 0; } 60% { transform: translateY(2px) scale(1.04); opacity: 1; } 100% { transform: none; opacity: 1; } }
-@keyframes shine { 0%, 62%, 100% { filter: none; } 76% { filter: brightness(1.7); } }
-@keyframes bob { 50% { transform: translateY(-4px); } }
-@keyframes letterIn { from { opacity: 0; transform: translateY(10px); } }
-@keyframes sheen { 0%, 50% { background-position: 0 0; } 100% { background-position: 100% 0; } }
+.mark { display: grid; grid-template-columns: repeat(3, 12px); gap: 0; }
+.mark i { width: 12px; height: 12px; }
 
-.logo { display: flex; flex-direction: column; align-items: center; }
-.mark { display: grid; grid-template-columns: repeat(3, 20px); gap: 5px; margin-bottom: 18px; animation: bob 5s ease-in-out 2.4s infinite; }
-.mark i { width: 20px; height: 20px; border-radius: 4px; }
-.mark i.on { animation: dropIn .6s cubic-bezier(.3, 1.5, .5, 1) both, shine 4.5s ease-in-out infinite;
-             animation-delay: calc(var(--n) * 80ms), calc(1.8s + var(--n) * 110ms); }
-.mark .a { background: var(--coral); } .mark .b { background: var(--amber); } .mark .c { background: var(--teal); }
-.mark.mini { grid-template-columns: repeat(3, 10px); gap: 3px; margin: 0; animation: none; }
-.mark.mini i { width: 10px; height: 10px; border-radius: 2px; animation: none; }
-.wordmark { font-size: clamp(30px, 9vw, 42px); font-weight: 800; letter-spacing: .16em; line-height: 1; margin-right: -.16em; }
-.wordmark .ltr { display: inline-block; animation: letterIn .5s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(.45s + var(--n) * 55ms); }
-.wordmark b { display: block; margin-top: 10px; font-size: .44em; font-weight: 600; letter-spacing: .72em; margin-right: -.72em;
-              color: var(--accent); background: linear-gradient(100deg, var(--accent) 42%, #fff4d6 50%, var(--accent) 58%) 0 0 / 250% 100%;
-              -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-              animation: letterIn .6s .95s both, sheen 5s linear 2.2s infinite; }
+/* main menu: flat, one accent, hairlines instead of cards */
+.menu-body { align-items: stretch; text-align: left; }
+.lockup { display: flex; align-items: center; gap: 18px; padding-bottom: 26px; }
+.puzzle { position: relative; flex: none; width: 110px; height: 88px; overflow: hidden; }
+.pz-piece { position: absolute; inset: 0; }
+[data-block] { background-size: 100% 100%; background-repeat: no-repeat; }
+.pz-cell { position: absolute; width: 22px; height: 22px; }
+.wordmark { font-size: 34px; font-weight: 800; letter-spacing: .01em; line-height: .98; }
+.wordmark b { display: block; font-weight: 800; color: var(--accent); }
 
-.profile { width: 100%; margin-top: 24px; display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; text-align: left;
-           background: var(--s1); border: 1px solid var(--line); border-radius: 14px; }
-.profile canvas { width: 52px; height: 52px; background: var(--bg); border-radius: 10px; }
+.play.btn.primary { width: 100%; height: 58px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+        background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .08s, box-shadow .08s; }
+.play .ico { width: 20px; height: 20px; margin: 0; fill: currentColor; stroke: none; }
+.play span { margin-right: -.2em; }
+.play:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.link { align-self: center; margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
+.link .ico { width: 16px; height: 16px; }
+
+.profile { margin-top: 22px; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.profile canvas { width: 44px; height: 44px; background: var(--s1); border-radius: 10px; }
 .pf-main { min-width: 0; }
 .pf-top { display: flex; align-items: baseline; gap: 8px; }
 .pf-top strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pf-top span { font: 600 11px var(--mono); color: var(--accent); }
-.xp { height: 5px; margin: 8px 0 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.xp i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .6s cubic-bezier(.2, .9, .3, 1); }
+.pf-top span { font: 700 11px var(--mono); color: var(--accent); }
+.xp { height: 4px; margin: 7px 0 6px; background: var(--s2); border-radius: 2px; overflow: hidden; }
+.xp i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .6s cubic-bezier(.2, .9, .3, 1); }
 .pf-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
 #pfSkinName { display: none; }
-.pf-diff { margin-top: 2px; }
-.pf-best { text-align: right; padding-left: 14px; border-left: 1px solid var(--line); }
-.pf-best b { display: block; font: 600 22px/1.2 var(--mono); }
+.pf-diff { margin-top: 1px; }
+.pf-best { text-align: right; }
+.pf-best .eyebrow { font-size: 10px; }
+.pf-best b { display: block; font: 700 20px/1.2 var(--mono); }
 
-.play { width: 100%; height: 60px; margin-top: 14px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 12px;
-        font-size: 16px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; box-shadow: 0 8px 24px rgba(242, 180, 65, .18);
-        transition: transform .15s, filter .15s; }
-.play .ico { width: 22px; height: 22px; margin: 0; }
-.play span { margin-right: -.22em; }
-.play:active { transform: scale(.97); }
-.link { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
-.link .ico { width: 16px; height: 16px; }
+.menu-list { display: flex; flex-direction: column; margin-top: 4px; }
+.mi { display: grid; grid-template-columns: 38px 1fr auto 16px; align-items: center; gap: 14px; min-height: 60px; padding: 0 2px; text-align: left; border-bottom: 1px solid var(--line); transition: background .12s; }
+.mi-ic { width: 38px; height: 38px; display: grid; place-items: center; }
+.mi-ic .ico { width: 20px; height: 20px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
+.mi .ico.chev { width: 16px; height: 16px; }
+.mi .mi-t { font-size: 15px; font-weight: 600; }
+.mi .mi-d { font-size: 12.5px; color: var(--muted); }
+.mi .chev { color: var(--line); stroke-width: 2.4; }
+.mi:active { background: var(--s1); }
+@media (hover: hover) { .mi:hover { background: var(--s1); } .mi:hover .chev { color: var(--muted); } }
+.menu-foot { margin-top: 20px; text-align: center; font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
 
-.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; margin-top: 12px; }
-.tile { grid-column: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 76px; padding: 12px 0;
-        background: var(--s1); border: 1px solid var(--line); border-radius: 14px; transition: transform .15s, background .15s, border-color .15s; }
-.tile:nth-child(-n+2) { grid-column: span 3; flex-direction: row; gap: 10px; min-height: 56px; }
-.tile .ico { width: 22px; height: 22px; }
-.tile span { font-size: 12.5px; font-weight: 600; color: var(--text); }
-.tile:active { background: var(--s2); transform: scale(.97); }
-@media (hover: hover) { .tile:hover { background: var(--s2); border-color: #3a424e; } .play:hover { filter: brightness(1.06); } }
-.menu-foot { position: relative; margin-top: 22px; font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
-
-@media (prefers-reduced-motion: reduce) { .mark, .mark i, .wordmark .ltr, .wordmark b { animation: none !important; } }
-.calm .mark, .calm .mark i, .calm .wordmark .ltr, .calm .wordmark b { animation: none !important; }
 
 /* settings */
 .sec-title { margin: 22px 0 8px 2px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -370,6 +353,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
 .set-card .pair { align-items: center; }
 .set-card .row:last-child { border-bottom: 0; }
 .set-foot { margin: 8px 4px 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.chip-on { padding: 4px 10px; border-radius: 20px; background: rgba(63, 181, 154, .16); color: var(--teal); font: 700 11px var(--mono); letter-spacing: .08em; }
 .set-ver { margin: 26px 0 6px; text-align: center; font: 400 11px var(--mono); color: var(--muted); }
 
 /* skins */
@@ -402,6 +386,33 @@ select.name-in { appearance: auto; color-scheme: dark; }
 .kv div span:first-child { color: var(--muted); }
 .kv div span:last-child { font: 400 13px var(--mono); text-align: right; }
 .tipline { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+/* multiplayer */
+.vs-hero { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 14px 0 6px; }
+.cluster { display: grid; grid-template-columns: 26px 26px; width: 52px; height: 52px; }
+.cluster i { width: 26px; height: 26px; }
+.vs-vs { font: 800 16px var(--mono); letter-spacing: .12em; color: var(--muted); }
+.vs-sub { margin: 4px 0 20px; text-align: center; font-size: 13.5px; color: var(--muted); }
+.vs-card { display: grid; grid-template-columns: 46px 1fr 16px; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left;
+           background: var(--s2); border: 1px solid var(--line); border-radius: 14px; transition: transform .1s, background .12s; }
+.vs-card:active { transform: scale(.98); }
+.vs-ic { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: var(--bg); color: var(--text); }
+.vs-card.host { border-color: var(--accent); }
+.vs-card.host .vs-ic { background: var(--accent); color: var(--accent-ink); }
+.vs-tx b { display: block; font-size: 15px; font-weight: 700; }
+.vs-tx small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.vs-card .chev { width: 16px; height: 16px; color: var(--muted); stroke-width: 2.4; }
+.pin { margin: 8px 0 6px; padding: 24px 0; background: var(--s2); border: 1px solid var(--line); border-radius: 16px; }
+.linked { padding-top: 8px; }
+.linked .badge { display: none; }
+
+/* what's new */
+.news { padding: 14px; background: var(--s2); border: 1px solid var(--line); border-radius: 14px; }
+.news + .news { margin-top: 8px; }
+.news h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 14px; }
+.news h4 span { font: 600 11px var(--mono); color: var(--accent); }
+.news ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.news li::marker { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -428,6 +439,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5"/><path d="M4 10h9a5.5 5.5 0 0 1 0 11h-3"/></symbol>
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1 4-2.4M13.5 9.4C14.5 8 15.7 7 17.5 7H21"/><path d="M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></symbol>
   <symbol id="i-rescue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M6 6l3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></symbol>
 </svg>
@@ -476,13 +488,14 @@ select.name-in { appearance: auto; color-scheme: dark; }
 
 <!-- Main menu -->
 <section id="menu" class="screen" aria-label="Main menu">
-  <div class="bgfx" id="bgfx" aria-hidden="true"></div>
   <button class="icon-btn plain about-btn" id="mAboutBtn" aria-label="About" title="About"><svg class="ico"><use href="#i-info"/></svg></button>
   <div class="menu-body">
-    <div class="logo">
-      <div class="mark" aria-hidden="true"><i class="a on" style="--n:0"></i><i class="a on" style="--n:1"></i><i class="a on" style="--n:2"></i><i></i><i class="b on" style="--n:3"></i><i></i><i></i><i class="b on" style="--n:4"></i><i class="c on" style="--n:5"></i></div>
-      <h1 class="wordmark" aria-label="Pentris Blast"><span aria-hidden="true"><span class="ltr" style="--n:0">P</span><span class="ltr" style="--n:1">E</span><span class="ltr" style="--n:2">N</span><span class="ltr" style="--n:3">T</span><span class="ltr" style="--n:4">R</span><span class="ltr" style="--n:5">I</span><span class="ltr" style="--n:6">S</span></span><b aria-hidden="true">BLAST</b></h1>
+    <div class="lockup">
+      <div class="puzzle" id="puzzle" role="img" aria-label="Pentris Blast logo"></div>
+      <h1 class="wordmark">PENTRIS<b>BLAST</b></h1>
     </div>
+    <button class="play btn primary" id="playBtn" aria-label="Play"><svg class="ico"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
+    <button class="link" id="newBtn" hidden><svg class="ico"><use href="#i-restart"/></svg>New game</button>
     <div class="profile">
       <canvas id="pfSkin" width="108" height="108" aria-hidden="true"></canvas>
       <div class="pf-main">
@@ -493,14 +506,12 @@ select.name-in { appearance: auto; color-scheme: dark; }
       </div>
       <div class="pf-best"><span class="eyebrow">Best</span><b id="mBest">0</b></div>
     </div>
-    <button class="play btn primary" id="playBtn" aria-label="Play"><svg class="ico"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
-    <button class="link" id="newBtn" hidden><svg class="ico"><use href="#i-restart"/></svg>New game</button>
-    <nav class="tiles">
-      <button class="tile" id="mVsBtn" aria-label="Multiplayer"><svg class="ico"><use href="#i-users"/></svg><span>Multiplayer</span></button>
-      <button class="tile" id="mChalBtn" aria-label="Challenges"><svg class="ico"><use href="#i-trophy"/></svg><span>Challenges</span></button>
-      <button class="tile" id="mSkinBtn" aria-label="Skins"><svg class="ico"><use href="#i-skins"/></svg><span>Skins</span></button>
-      <button class="tile" id="mStatBtn" aria-label="Statistics"><svg class="ico"><use href="#i-chart"/></svg><span>Statistics</span></button>
-      <button class="tile" id="mSetBtn" aria-label="Settings"><svg class="ico"><use href="#i-sliders"/></svg><span>Settings</span></button>
+    <nav class="menu-list">
+      <button class="mi" id="mVsBtn"><span class="mi-ic" data-block="#3fb59a" data-size="38"><svg class="ico"><use href="#i-users"/></svg></span><span class="mi-t">Multiplayer</span><span class="mi-d">Play a friend</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+      <button class="mi" id="mChalBtn"><span class="mi-ic" data-block="#e8604c" data-size="38"><svg class="ico"><use href="#i-trophy"/></svg></span><span class="mi-t">Challenges</span><span class="mi-d">Earn rewards</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+      <button class="mi" id="mSkinBtn"><span class="mi-ic" data-block="#f2b441" data-size="38"><svg class="ico"><use href="#i-skins"/></svg></span><span class="mi-t">Skins</span><span class="mi-d">Block styles</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+      <button class="mi" id="mStatBtn"><span class="mi-ic" data-block="#5b8def" data-size="38"><svg class="ico"><use href="#i-chart"/></svg></span><span class="mi-t">Statistics</span><span class="mi-d">Records and news</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+      <button class="mi" id="mSetBtn"><span class="mi-ic" data-block="#e87fa8" data-size="38"><svg class="ico"><use href="#i-sliders"/></svg></span><span class="mi-t">Settings</span><span class="mi-d">Sound, difficulty</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
     </nav>
   </div>
   <div class="menu-foot" id="mFoot"></div>
@@ -537,16 +548,21 @@ select.name-in { appearance: auto; color-scheme: dark; }
     <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-vs">Multiplayer</h2></header>
 
     <div class="vs-view" data-view="choose">
-      <p class="lead">Play head to head with a friend on the same Wi-Fi. Both phones receive the same blocks, and the higher score wins.</p>
+      <div class="vs-hero" aria-hidden="true">
+        <div class="cluster"><i data-block="#e8604c" data-size="26"></i><i></i><i data-block="#e8604c" data-size="26"></i><i data-block="#e8604c" data-size="26"></i></div>
+        <span class="vs-vs">VS</span>
+        <div class="cluster"><i></i><i data-block="#3fb59a" data-size="26"></i><i data-block="#3fb59a" data-size="26"></i><i data-block="#3fb59a" data-size="26"></i></div>
+      </div>
+      <p class="vs-sub">Same blocks for both players. Highest score wins.</p>
       <label class="field"><span class="eyebrow">Your name</span><input id="vsName" maxlength="14" autocomplete="off" placeholder="Player"></label>
       <div class="vs-actions">
-        <button class="btn primary" id="vsHost"><svg class="ico"><use href="#i-wifi"/></svg>Host a match</button>
-        <button class="btn" id="vsJoin"><svg class="ico"><use href="#i-users"/></svg>Join a match</button>
+        <button class="vs-card host" id="vsHost"><span class="vs-ic"><svg class="ico"><use href="#i-wifi"/></svg></span><span class="vs-tx"><b>Host a match</b><small>Get a 6-digit code to share</small></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+        <button class="vs-card" id="vsJoin"><span class="vs-ic"><svg class="ico"><use href="#i-users"/></svg></span><span class="vs-tx"><b>Join a match</b><small>Type your friend's code</small></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
       </div>
-      <p class="fine"><strong>Online pairing:</strong> the host gets a 6-digit code and the friend types it in. Both phones need internet for this one step; the game itself then runs directly between the phones.</p>
+      <p class="fine">Both phones need internet once to pair. After that the game is relayed between the phones for a steady connection.</p>
       <details class="alt">
-        <summary>Local pairing (no internet)</summary>
-        <p class="fine">Works on the same Wi-Fi or hotspot with no internet and no outside server. The two phones swap two long codes by Nearby Share, Bluetooth, SMS or copy and paste.</p>
+        <summary>Pair without internet</summary>
+        <p class="fine">Works on the same Wi-Fi or hotspot. The two phones swap two long codes by Nearby Share, Bluetooth, SMS or copy and paste.</p>
         <div class="vs-actions">
           <button class="btn sm" id="vsHostLong">Host with a long code</button>
           <button class="btn sm" id="vsJoinLong">Join with a long code</button>
@@ -593,7 +609,11 @@ select.name-in { appearance: auto; color-scheme: dark; }
 
     <div class="vs-view" data-view="ready" hidden>
       <div class="linked">
-        <div class="badge"><svg class="ico"><use href="#i-wifi"/></svg></div>
+        <div class="vs-hero" aria-hidden="true">
+          <div class="cluster"><i data-block="#e8604c" data-size="26"></i><i></i><i data-block="#e8604c" data-size="26"></i><i data-block="#e8604c" data-size="26"></i></div>
+          <span class="vs-vs">VS</span>
+          <div class="cluster"><i></i><i data-block="#3fb59a" data-size="26"></i><i data-block="#3fb59a" data-size="26"></i><i data-block="#3fb59a" data-size="26"></i></div>
+        </div>
         <h3>Connected</h3>
         <p>Playing against <strong id="readyName">Friend</strong></p>
         <div class="linknet" id="readyNet" data-q="off"><i></i><span id="readyNetTxt"></span></div>
@@ -663,9 +683,9 @@ select.name-in { appearance: auto; color-scheme: dark; }
     <h3 class="sec-title">Multiplayer</h3>
     <div class="set-card">
       <div class="row"><div class="lbl">Relay service<small id="turnStatus">Checking...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
-      <div class="row"><div class="lbl">Always use relay<small>Skips the direct connection. Slower, but works on strict networks.</small></div><button class="switch" role="switch" aria-checked="false" data-k="relay" aria-label="Always use relay"></button></div>
+      <div class="row"><div class="lbl">Relay-first connection<small>Always on. Multiplayer traffic goes through the relay so it works on any network.</small></div><span class="chip-on">ON</span></div>
     </div>
-    <p class="set-foot">The relay is only used when a direct connection between phones fails.</p>
+    <p class="set-foot">If the relay service is ever unreachable, the game falls back to a direct connection so you can still play.</p>
 
     <h3 class="sec-title">Your data</h3>
     <div class="set-card">
@@ -675,6 +695,8 @@ select.name-in { appearance: auto; color-scheme: dark; }
       <div class="row"><div class="lbl">Reset progress<small>Deletes level, statistics, skins, challenges and settings</small></div><button class="btn sm danger" id="resetBtn"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
     </div>
     <p class="set-foot" id="svStore"></p>
+    <h3 class="sec-title">What's new</h3>
+    <div id="changeBox"></div>
     <p class="set-ver" id="setVer"></p>
   </div>
 </section>
@@ -684,7 +706,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
   <div class="panel about">
     <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-about">About</h2></header>
     <div class="about-head">
-      <div class="mark mini" aria-hidden="true"><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i class="c"></i></div>
+      <div class="mark mini" aria-hidden="true"><i data-block="#e8604c" data-size="12"></i><i data-block="#e8604c" data-size="12"></i><i data-block="#e8604c" data-size="12"></i><i></i><i data-block="#f2b441" data-size="12"></i><i></i><i></i><i data-block="#f2b441" data-size="12"></i><i data-block="#3fb59a" data-size="12"></i></div>
       <div><strong>PENTRIS BLAST</strong><span id="aVersion"></span></div>
     </div>
 
@@ -770,7 +792,7 @@ let rnd = Math.random;     // swapped for a seeded generator while dealing a ver
 /* ==========================================================================
    Persistent state: settings, progress, best score
    ========================================================================== */
-const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: false, diff: 'auto', detail: true });
+const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: true, diff: 'auto', detail: true });
 /** Difficulty profiles are bands of one continuous 0..1 level, so difficulty can only drift, never jump. */
 const PROFILES = Object.freeze([
   { id: 'beginner',     name: 'Beginner',     lo: 0,   hi: 0.2 },
@@ -823,7 +845,7 @@ function migrate(raw) {
   out.settings = { music: bool('music'), sfx: bool('sfx'), vibration: bool('vibration'), calm: bool('calm'),
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
     name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
-    relay: bool('relay'), detail: bool('detail'), diff: se.diff === 'auto' || PROFILES.some(q => q.id === se.diff) ? se.diff : 'auto' };
+    relay: true, detail: bool('detail'), diff: se.diff === 'auto' || PROFILES.some(q => q.id === se.diff) ? se.diff : 'auto' };
   // player rating for the adaptive dealer; older saves are estimated from their recent scores, a little on the gentle side
   if (raw.skill && Number.isFinite(+raw.skill.r)) out.skill = { r: Math.max(0, Math.min(1, +raw.skill.r)) };
   else { const h = out.hist, avg = h.length ? h.reduce((a, b) => a + b, 0) / h.length : 0; out.skill = { r: h.length >= 3 ? Math.max(0.06, Math.min(0.45, Math.sqrt(Math.max(0, avg - 250) / 3500) * 0.8)) : 0.06 }; }
@@ -2518,7 +2540,7 @@ function closeNet() {
 async function newPeer() {
   closeNet(); resetProto(); net.gen = 0;
   const relays = await getTurnServers();
-  if (settings.relay && !relays.length) toast('Relay-only is on but the relay is unavailable. Trying a direct connection');
+  if (settings.relay && !relays.length) toast('Relay unavailable. Trying a direct connection');
   const pc = new RTCPeerConnection(iceConfig(relays));
   net.pc = pc; renderNet();
   pc.onicecandidateerror = e => {                               // 401 / 438: the relay rejected our credentials, so ask for fresh ones
@@ -2998,6 +3020,7 @@ document.querySelectorAll('[data-paste]').forEach(b => { b.onclick = () => paste
 $('vsName').addEventListener('input', e => { settings.name = e.target.value.slice(0, 14); Store.touch(); });
 $('rematchBtn').onclick = () => { if (mp.rm.me) return; mp.rm.me = true; sendEv({ t: 'rm' }); renderOver(); maybeRematch(); };
 $('mVsBtn').onclick = () => {
+  refreshBlockArt();
   $('vsName').value = settings.name || '';
   if (typeof RTCPeerConnection !== 'function') { toast('Versus is not supported in this browser'); return; }
   showVsView(net.open ? 'ready' : vsView === 'ready' ? 'choose' : vsView);
@@ -3007,7 +3030,25 @@ $('mVsBtn').onclick = () => {
 /* ==========================================================================
    Screens and dialogs
    ========================================================================== */
+const CHANGELOG = [
+  { v: '2.6.0', t: 'Fresh look', items: ['New main menu and a puzzle logo made of real game blocks', 'Redesigned Multiplayer screen', 'Box blocks (2x2, 3x2, 3x3) show up more often', 'NEXT now always matches the blocks you get', 'Relay always on for multiplayer'] },
+  { v: '2.5.0', t: 'Fairer game', items: ['Blocks adapt gently to how you play', 'Block Blast style score pop-ups and combos', 'Pick Beginner to Expert in Settings', 'Better relay setup and connection quality display'] },
+  { v: 'Earlier', t: '', items: ['Bombs, numbered cells, skins, challenges, statistics, versus mode and saved progress'] }
+];
+function changelogHtml(n) {
+  return CHANGELOG.slice(0, n).map(c => '<div class="news"><h4>' + (c.t || 'Earlier versions') + (c.t ? ' <span>v' + c.v + '</span>' : '') + '</h4><ul>' + c.items.map(i => '<li>' + i + '</li>').join('') + '</ul></div>').join('');
+}
+const artCache = new Map();
+/** Paints every [data-block] element with the game's block sprite in that colour and the equipped skin. */
+function refreshBlockArt() {
+  document.querySelectorAll('[data-block]').forEach(el => {
+    const size = +el.dataset.size || 20, key = el.dataset.block + '|' + size + '|' + skin + '|' + view.dpr;
+    let url = artCache.get(key); if (!url) { url = 'url(' + sprite(el.dataset.block, size).toDataURL() + ')'; artCache.set(key, url); }
+    el.style.backgroundImage = url;
+  });
+}
 function showMenu() {
+  refreshBlockArt();
   const paused = state === 'paused';
   $('playLabel').textContent = paused ? 'Continue' : 'Play';
   $('newBtn').hidden = !paused;
@@ -3125,7 +3166,8 @@ function renderStats() {
       card('Best score', st.mBest) + card('Biggest win', st.mMargin ? '+' + st.mMargin : '-') + '</div>' +
     '<div class="split" role="img" aria-label="Won, drawn and lost"><i style="width:' + part(st.wins) + '"></i><i style="width:' + part(st.draws) + '"></i><i style="width:' + part(st.losses) + '"></i></div>' +
     '<p class="note">' + st.draws + ' drawn, ' + st.disc + ' ended by a disconnect (not counted as won or lost).</p>' +
-    '<div class="sec">Power-ups used</div><div class="cards">' + card('Bomb clear', st.pw.bomb) + card('Undo', st.pw.undo) + card('Shuffle', st.pw.shuffle) + card('Rescue', st.pw.rescue) + '</div>';
+    '<div class="sec">Power-ups used</div><div class="cards">' + card('Bomb clear', st.pw.bomb) + card('Undo', st.pw.undo) + card('Shuffle', st.pw.shuffle) + card('Rescue', st.pw.rescue) + '</div>' +
+    '<div class="sec">What\'s new</div>' + changelogHtml(1);
 }
 $('mStatBtn').onclick = () => { renderStats(); openModal('stats'); };
 let statArmed = false, statTimer;
@@ -3172,9 +3214,56 @@ $('turnCheck').addEventListener('click', async () => {
 });
 $('setName').addEventListener('input', e => { settings.name = e.target.value.slice(0, 14); $('vsName').value = settings.name; Store.touch(); });
 /** Theme colour and motion preference. */
+/* ---------- animated logo: four pentominoes slide and drop together, the board clears, repeat ---------- */
+const PUZZLE = [   // [colour, entry direction, cells as [col, row] on a 5 x 4 board]; order = order of arrival
+  ['#5b8def',  'L', [[0, 2], [0, 3], [1, 3], [2, 2], [2, 3]]],
+  ['#e8604c', 'R', [[3, 3], [4, 0], [4, 1], [4, 2], [4, 3]]],
+  ['#f2b441', 'T', [[0, 0], [0, 1], [1, 1], [1, 2], [2, 1]]],
+  ['#3fb59a',  'T', [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2]]]
+];
+function buildLogo() {
+  const host = $('puzzle'), step = 22;
+  PUZZLE.forEach(([col, , cells]) => {
+    const piece = document.createElement('div'); piece.className = 'pz-piece';
+    cells.forEach(([x, y]) => {
+      const c = document.createElement('i'); c.className = 'pz-cell'; c.dataset.row = y;
+      c.dataset.block = col; c.dataset.size = 22; c.style.cssText = 'left:' + x * step + 'px;top:' + y * step + 'px'; piece.appendChild(c);
+    });
+    host.appendChild(piece);
+  });
+}
+function startLogo() {
+  const host = $('puzzle'); if (!host || !host.firstChild || !host.firstChild.animate) return;
+  host.querySelectorAll('.pz-piece, .pz-cell').forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  if (calm()) return;                                       // reduce motion: the finished logo, standing still
+  const T = 7000, f = t => Math.min(1, t / T), from = { L: 'translateX(-130px)', R: 'translateX(130px)', T: 'translateY(-120px)' };
+  host.querySelectorAll('.pz-piece').forEach((piece, i) => {
+    const dir = PUZZLE[i][1], a = 500 + i * 900, land = a + (dir === 'T' ? 420 : 380), rebound = dir === 'T' ? 'translateY(-4px)' : dir === 'L' ? 'translateX(-3px)' : 'translateX(3px)', off = 5000 + 700;
+    piece.animate([
+      { offset: 0, transform: from[dir], easing: 'linear' },
+      { offset: f(a), transform: from[dir], easing: dir === 'T' ? 'cubic-bezier(.5,0,.9,.6)' : 'cubic-bezier(.2,.8,.3,1)' },
+      { offset: f(land), transform: 'none', easing: 'ease-out' },
+      { offset: f(land + 90), transform: rebound, easing: 'ease-in' },
+      { offset: f(land + 180), transform: 'none' },
+      { offset: f(off), transform: 'none', easing: 'linear' },
+      { offset: f(off + 100), transform: from[dir] },
+      { offset: 1, transform: from[dir] }
+    ], { duration: T, iterations: Infinity });
+  });
+  host.querySelectorAll('.pz-cell').forEach(c => {
+    const t0 = 4800 + (3 - +c.dataset.row) * 160;           // the finished board clears bottom row first
+    c.animate([
+      { offset: 0, transform: 'scale(1)', opacity: 1, filter: 'none', easing: 'linear' },
+      { offset: f(t0), transform: 'scale(1)', opacity: 1, filter: 'none', easing: 'ease-out' },
+      { offset: f(t0 + 120), transform: 'scale(1.1)', opacity: 1, filter: 'brightness(1.9)', easing: 'ease-in' },
+      { offset: f(t0 + 340), transform: 'scale(0)', opacity: 0, filter: 'brightness(1.9)' },
+      { offset: 1, transform: 'scale(0)', opacity: 0, filter: 'brightness(1.9)' }
+    ], { duration: T, iterations: Infinity });
+  });
+}
 function applyLook() {
   const [a, ink] = THEMES[settings.theme] || THEMES.amber, root = document.documentElement.style;
-  root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); document.body.classList.toggle('calm', !!settings.calm);
+  root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); document.body.classList.toggle('calm', !!settings.calm); startLogo();
 }
 /** Pushes a loaded or restored save into the running game and refreshes every screen that shows it. */
 function applySave(sv) {
@@ -3190,9 +3279,13 @@ Store.onForeign = sv => { applySave(sv); toast('Progress merged from another tab
 const SAVE_MSG = { loading: 'Loading saved progress...', saved: 'All progress is saved', saving: 'Saving...',
   fallback: 'IndexedDB is not available here. Progress is kept in browser storage only.', error: 'Could not write to IndexedDB. A copy is kept in browser storage and saving will retry.',
   readonly: 'This save is from a newer version of the game. Saving is paused to protect it.', recovered: 'Your progress was recovered from the backup copy.' };
+function savedAgo(t) {
+  const m = Math.floor((Date.now() - t) / 60000);
+  return m < 1 ? 'Saved just now' : m < 60 ? 'Saved ' + m + ' min ago' : m < 1440 ? 'Saved ' + Math.floor(m / 60) + ' h ago' : 'Saved earlier';
+}
 function renderSave() {
   $('svStatus').textContent = SAVE_MSG[Store.status] || ''; $('svDot').dataset.s = Store.status;
-  $('svLast').textContent = Store.last ? new Date(Store.last).toLocaleString() : 'Nothing saved yet';
+  $('svLast').textContent = Store.last ? savedAgo(Store.last) : 'Nothing saved yet';
   const base = (Store.db ? 'IndexedDB' : 'Browser storage (fallback)') + (Store.persisted === true ? ', protected from cleanup' : Store.persisted === false ? ', may be cleared if the device runs low on space' : '');
   $('svStore').textContent = base;
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { if (e && e.usage != null) $('svStore').textContent = base + '. Using ' + Math.max(1, Math.round(e.usage / 1024)) + ' KB'; }).catch(() => {});
@@ -3232,7 +3325,7 @@ $('resetBtn').onclick = () => confirmBox('Reset all progress?', 'This deletes yo
 
 /* ---------- about dialog ---------- */
 function renderAbout() {
-  $('aVersion').textContent = 'Version ' + APP.version + '  /  build ' + APP.build;
+  $('aVersion').textContent = 'Version ' + APP.version;
   $('aDisplay').textContent = innerWidth + ' x ' + innerHeight + ' @' + (window.devicePixelRatio || 1).toFixed(1) + 'x';
   $('aHaptics').textContent = canVibrate ? 'Supported' : 'Not supported';
 }
@@ -3240,18 +3333,10 @@ function renderAbout() {
 /* ==========================================================================
    Boot
    ========================================================================== */
-(() => {
-  const box = $('bgfx'), cols = ['#e8604c', '#f2b441', '#3fb59a', '#5b8def'];
-  for (let i = 0; i < 14; i++) {
-    const e = document.createElement('span'), z = 14 + (Math.random() * 26 | 0);
-    e.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + z + 'px;height:' + z + 'px;background:' + cols[i % 4] + ';animation-duration:' + (14 + Math.random() * 16) + 's;animation-delay:-' + (Math.random() * 20) + 's';
-    box.appendChild(e);
-  }
-})();
 newBoard();
 tray = dealSet(false, 0); nextSet = dealSet(true, 1); renderPw();
-$('mFoot').textContent = 'v' + APP.version + '  /  ' + APP.build; $('setVer').textContent = 'Pentris Blast v' + APP.version;
-applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
+$('mFoot').textContent = 'v' + APP.version; $('setVer').textContent = 'Pentris Blast v' + APP.version; $('changeBox').innerHTML = changelogHtml(3);
+buildLogo(); applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
 requestAnimationFrame(frame);
 warmTurnCredentials();
 /* Load: Play stays disabled until the save is read, so a fresh default can never be written over real progress. */
