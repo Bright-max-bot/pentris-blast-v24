@@ -369,6 +369,12 @@ details.alt .vs-actions { margin-top: 10px; }
 [data-q="reconnect"] i { animation: pulse 1s infinite; }
 .linknet { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -6px 0 12px; font: 500 12px var(--mono); color: var(--muted); }
 .calm [data-q="reconnect"] i { animation: none; }
+.pf-diff { margin-top: 2px; }
+select.name-in { appearance: auto; color-scheme: dark; }
+[data-q="connecting"] i { background: var(--amber); animation: pulse 1s infinite; }
+.calm [data-q="connecting"] i { animation: none; }
+#turnDot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+#turnDot[data-s="ready"] { background: var(--teal); } #turnDot[data-s="loading"] { background: var(--amber); } #turnDot[data-s="error"] { background: var(--coral); }
 </style>
 </head>
 <body>
@@ -409,7 +415,7 @@ details.alt .vs-actions { margin-top: 10px; }
     </header>
     <div id="opp" class="fit" hidden>
       <canvas id="oppCv"></canvas>
-      <div class="o-info"><span class="o-name" id="oName">Friend</span><span class="o-state" id="oState">Level</span><span class="o-net" id="oNet" data-q="off"><i></i><span id="oNetTxt">Not connected</span></span></div>
+      <div class="o-info"><span class="o-name" id="oName">Friend</span><span class="o-state" id="oState">Level</span><span class="o-net" id="oNet" data-q="off"><i></i><span id="oNetTxt">Disconnected</span></span></div>
       <div class="o-score"><span class="eyebrow">Score</span><b id="oSc">0</b></div>
     </div>
     <div id="nextbar" class="fit" aria-label="Upcoming blocks">
@@ -455,6 +461,7 @@ details.alt .vs-actions { margin-top: 10px; }
         <div class="pf-top"><strong id="pfName">Player</strong><span id="pfLv">Lv 1</span></div>
         <div class="xp" role="progressbar" aria-label="XP progress"><i id="pfXp"></i></div>
         <div class="pf-sub"><span id="pfXpTxt"></span><span id="pfSkinName"></span></div>
+        <div class="pf-sub pf-diff"><span id="pfDiff"></span></div>
       </div>
       <div class="pf-best"><span class="eyebrow">Best</span><b id="mBest">0</b></div>
     </div>
@@ -483,6 +490,7 @@ details.alt .vs-actions { margin-top: 10px; }
       <div><dt>Best score</dt><dd id="oBest">0</dd></div>
       <div><dt>Lines cleared</dt><dd id="oLines">0</dd></div>
       <div><dt>Best combo</dt><dd id="oCombo">0</dd></div>
+      <div id="oDiffRow"><dt>Difficulty</dt><dd id="oDiff"></dd></div>
     </dl>
     <div class="over-actions">
       <button class="btn primary" id="againBtn"><svg class="ico"><use href="#i-restart"/></svg>Play again</button>
@@ -621,10 +629,15 @@ details.alt .vs-actions { margin-top: 10px; }
       <div class="row"><div class="lbl">Reduce motion<small>Fewer animations and effects</small></div><button class="switch" role="switch" aria-checked="false" data-k="calm" aria-label="Reduce motion"></button></div>
     </div>
     <div class="group">
+      <h3>Gameplay</h3>
+      <div class="row"><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
+      <div class="row"><div class="lbl">Score details<small>Show why you earned points after a clear</small></div><button class="switch" role="switch" aria-checked="false" data-k="detail" aria-label="Score details"></button></div>
+    </div>
+    <div class="group">
       <h3>Multiplayer network</h3>
       <p class="fine" style="margin:4px 0 8px">Direct peer-to-peer is preferred. If direct connectivity fails, Pentris Blast requests temporary Metered TURN credentials securely from its Vercel backend. Your Metered Secret Key is never sent to this browser.</p>
-      <div class="row"><div class="lbl">TURN relay<small id="turnStatus">Checking secure relay service...</small></div><span id="turnDot" data-s="loading"></span></div>
-      <div class="row"><div class="lbl">Always use relay<small>Routes all multiplayer traffic through TURN instead of trying direct P2P first.</small></div><button class="switch" role="switch" aria-checked="false" data-k="relay" aria-label="Always use relay"></button></div>
+      <div class="row"><div class="lbl">TURN relay<small id="turnStatus">Checking secure relay service...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
+      <div class="row"><div class="lbl">Always use relay<small>Routes all multiplayer traffic through the TURN relay instead of trying direct P2P first. Needs working relay credentials.</small></div><button class="switch" role="switch" aria-checked="false" data-k="relay" aria-label="Always use relay"></button></div>
     </div>
     <div class="group">
       <h3>Save data</h3>
@@ -648,7 +661,8 @@ details.alt .vs-actions { margin-top: 10px; }
     <ol>
       <li>Drag blocks from the tray onto the 8 x 8 grid.</li>
       <li>A completed row or column is cleared.</li>
-      <li>Clearing on consecutive moves builds a combo multiplier.</li>
+      <li>Clearing on consecutive moves builds a combo multiplier; a move that clears nothing resets it.</li>
+      <li>The block dealer watches how you play. It starts gentle, deals more helpful blocks when the board gets tight and gradually raises the challenge when you do well. Pick a fixed level in Settings if you prefer.</li>
       <li>Numbered cells pay a bonus when cleared. Every block you place lowers each number by one; at zero the bonus is lost.</li>
       <li>A bomb clears a 3 x 3 area and can be placed on occupied cells.</li>
       <li>The game ends when none of the remaining blocks fit.</li>
@@ -660,11 +674,13 @@ details.alt .vs-actions { margin-top: 10px; }
     <h3>Scoring</h3>
     <table>
       <tr><td>Block placed</td><td>1 per cell</td></tr>
-      <tr><td>Lines cleared</td><td>10 x n&sup2;</td></tr>
-      <tr><td>Combo</td><td>+50% per chained clear, max x4</td></tr>
+      <tr><td>Row or column cleared</td><td>+10 each</td></tr>
+      <tr><td>Several lines at once</td><td>+10 x n x (n-1)</td></tr>
+      <tr><td>Row and column together</td><td>+15</td></tr>
+      <tr><td>Combo (chained clears)</td><td>+50% of the clear points per step, max x4</td></tr>
       <tr><td>Number bonus</td><td>value x 10</td></tr>
-      <tr><td>Bomb</td><td>8 per cell destroyed</td></tr>
-      <tr><td>Perfect clear</td><td>+300</td></tr>
+      <tr><td>Bomb block</td><td>8 per cell destroyed</td></tr>
+      <tr><td>Board cleared</td><td>+200</td></tr>
     </table>
 
     <h3>Technical</h3>
@@ -672,7 +688,7 @@ details.alt .vs-actions { margin-top: 10px; }
       <tr><td>Rendering</td><td>Canvas 2D, cached sprites</td></tr>
       <tr><td>Audio</td><td>Web Audio, synthesized</td></tr>
       <tr><td>Storage</td><td>IndexedDB, versioned</td></tr>
-      <tr><td>Block dealer</td><td>Beam search, adaptive</td></tr>
+      <tr><td>Block dealer</td><td>Adaptive beam search</td></tr>
       <tr><td>Multiplayer</td><td>WebRTC events, STUN/TURN</td></tr>
       <tr><td>Dependencies</td><td>None</td></tr>
       <tr><td>Offline</td><td>Yes</td></tr>
@@ -689,7 +705,7 @@ details.alt .vs-actions { margin-top: 10px; }
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.4.0', build: '2026-11-14' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.5.0', build: '2026-11-14' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -731,7 +747,15 @@ let rnd = Math.random;     // swapped for a seeded generator while dealing a ver
 /* ==========================================================================
    Persistent state: settings, progress, best score
    ========================================================================== */
-const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: false });
+const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: false, diff: 'auto', detail: true });
+/** Difficulty profiles are bands of one continuous 0..1 level, so difficulty can only drift, never jump. */
+const PROFILES = Object.freeze([
+  { id: 'beginner',     name: 'Beginner',     lo: 0,   hi: 0.2 },
+  { id: 'casual',       name: 'Casual',       lo: 0.2, hi: 0.4 },
+  { id: 'intermediate', name: 'Intermediate', lo: 0.4, hi: 0.6 },
+  { id: 'advanced',     name: 'Advanced',     lo: 0.6, hi: 0.8 },
+  { id: 'expert',       name: 'Expert',       lo: 0.8, hi: 1 }
+]);
 const THEMES = { amber: ['#f2b441', '#1a1405'], teal: ['#3fb59a', '#04140f'], blue: ['#5b8def', '#050d1f'], coral: ['#e8604c', '#1f0905'] };
 const defaultProgress = () => ({
   stats: { games: 0, lines: 0, bonus: 0, bombs: 0, bestCombo: 0, bestScore: 0, wins: 0, losses: 0, draws: 0, disc: 0, blocks: 0, longest: 0,
@@ -739,7 +763,7 @@ const defaultProgress = () => ({
   hist: [], xp: 0,
   unlocked: { classic: true },
   chal: {}, cbest: {},
-  skin: 'classic'
+  skin: 'classic', skill: { r: 0.06 }
 });
 
 /* ==========================================================================
@@ -753,7 +777,7 @@ const defaultProgress = () => ({
    (see Store.init and Store.commit). It needs a real backend; no keys belong here.
    ========================================================================== */
 const TURN_RE = /^turns?:[\w.\-\[\]:]+(\?transport=(udp|tcp))?$/i;
-const SCHEMA = 3, LS_SAVE = 'pentrisBlastSave', ID_RE = /^[a-z0-9_]{1,24}$/;
+const SCHEMA = 4, LS_SAVE = 'pentrisBlastSave', ID_RE = /^[a-z0-9_]{1,24}$/;
 const nn = (v, d = 0) => (Number.isFinite(+v) && +v >= 0 ? Math.floor(+v) : d);
 const flags = o => { const r = {}; if (o && typeof o === 'object') Object.keys(o).forEach(k => { if (ID_RE.test(k) && o[k] === true) r[k] = true; }); return r; };
 /** Validates and upgrades any saved shape (legacy v1 keys included) into the current schema; null if unusable. */
@@ -776,7 +800,10 @@ function migrate(raw) {
   out.settings = { music: bool('music'), sfx: bool('sfx'), vibration: bool('vibration'), calm: bool('calm'),
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
     name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
-    relay: bool('relay') };
+    relay: bool('relay'), detail: bool('detail'), diff: se.diff === 'auto' || PROFILES.some(q => q.id === se.diff) ? se.diff : 'auto' };
+  // player rating for the adaptive dealer; older saves are estimated from their recent scores, a little on the gentle side
+  if (raw.skill && Number.isFinite(+raw.skill.r)) out.skill = { r: Math.max(0, Math.min(1, +raw.skill.r)) };
+  else { const h = out.hist, avg = h.length ? h.reduce((a, b) => a + b, 0) / h.length : 0; out.skill = { r: h.length >= 3 ? Math.max(0.06, Math.min(0.45, Math.sqrt(Math.max(0, avg - 250) / 3500) * 0.8)) : 0.06 }; }
   out.session = validateSession(raw.session);
   return out;
 }
@@ -875,7 +902,7 @@ function captureSession() {
   const clone = v => JSON.parse(JSON.stringify(v));
   return { v: 1, savedAt: Date.now(), grid: clone(grid), nums: clone(nums), tray: clone(tray), nextSet: clone(nextSet),
     score, combo, gameLines, gameBestCombo, bestAtStart, G: clone(G), pw: clone(pw), trayRound, movesSinceClear,
-    recentClears: clone(recentClears), gameCounted: false };
+    recentClears: clone(recentClears), pace: { D: pace.D, assist: pace.assist, perf: pace.perf }, gameCounted: false };
 }
 function validateSession(raw) {
   if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.grid) || raw.grid.length !== N ||
@@ -891,11 +918,11 @@ function validateSession(raw) {
 /** Live game state to a save record. */
 const snapshot = () => ({ schema: SCHEMA, rev: Store.rev, epoch: Store.epoch, updated: Date.now(), device: Store.device,
   profile: { name: settings.name, xp: prog.xp, level: levelInfo(prog.xp).lv }, best, settings: Object.assign({}, settings),
-  stats: prog.stats, hist: prog.hist, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: prog.skin, session: captureSession() });
+  stats: prog.stats, hist: prog.hist, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: prog.skin, skill: prog.skill, session: captureSession() });
 
 const boot0 = migrate(readMirror()) || migrate({});
 const settings = Object.assign({}, boot0.settings);
-const prog = { stats: boot0.stats, hist: boot0.hist, xp: boot0.xp, unlocked: boot0.unlocked, chal: boot0.chal, cbest: boot0.cbest, skin: boot0.skin };
+const prog = { stats: boot0.stats, hist: boot0.hist, xp: boot0.xp, unlocked: boot0.unlocked, chal: boot0.chal, cbest: boot0.cbest, skin: boot0.skin, skill: boot0.skill };
 const saveSettings = () => Store.touch(true);
 const saveProgress = () => Store.touch();
 let best = boot0.best;
@@ -1017,12 +1044,18 @@ const mirror = c => normalize(c.map(([x, y]) => [-x, y]));
 const shapeKey = c => c.map(a => a.join(',')).sort().join(';');
 
 const SHAPES = [];
-/** Registers every unique rotation of a shape. */
+let famCount = 0;
+/** 0 (trivial) .. 1 (hardest): grows with block count, long spans and ragged outlines. Drives the dealer. */
+function shapeTough(c) {
+  const n = c.length, w = Math.max(...c.map(a => a[0])) + 1, h = Math.max(...c.map(a => a[1])) + 1;
+  return clamp01((n - 1) / 8 + (Math.max(w, h) >= 4 ? 0.15 : 0) + (n / (w * h) < 0.7 ? 0.15 : 0));
+}
+/** Registers every unique rotation of a shape (all rotations share one family id). */
 function addShape(cells, color, weight) {
-  let c = normalize(cells); const seen = new Set();
+  let c = normalize(cells); const seen = new Set(), fam = famCount++;
   for (let i = 0; i < 4; i++) {
     const k = shapeKey(c);
-    if (!seen.has(k)) { seen.add(k); SHAPES.push({ cells: c, color, weight, id: SHAPES.length }); }
+    if (!seen.has(k)) { seen.add(k); SHAPES.push({ cells: c, color, weight, id: SHAPES.length, fam, n: c.length, tough: shapeTough(c) }); }
     c = rotate90(c);
   }
 }
@@ -1037,6 +1070,11 @@ addShape(mirror(L_SHAPE), '#8fbf5a', 0.5);
 addShape(Z_SHAPE, '#e87fa8', 0.7);
 addShape(mirror(Z_SHAPE), '#e87fa8', 0.7);
 addShape(parseShape(['###', '.#.']), '#52b7d9', 0.6);
+/* small, flexible blocks: the backbone of beginner games and of every board recovery */
+addShape(rect(1, 1), '#e87fa8', 0.55);
+addShape(rect(2, 1), '#52b7d9', 0.8);
+addShape(rect(3, 1), '#5b8def', 0.9);
+addShape(parseShape(['#.', '##']), '#3fb59a', 0.9);
 
 function makePiece(shape) {
   const numbered = rnd() < CFG.NUM_CHANCE;
@@ -1206,13 +1244,67 @@ function canClearNow(set) {
 }
 const fillRatio = () => occ.reduce((a, m) => a + popcount(m), 0) / (N * N);
 
-/* ---------- dealer: adaptive difficulty with look-ahead planning ---------- */
+/* ---------- dealer: player-aware, fairness-first block generation ---------- */
 let movesSinceClear = 0;    // how long the player has gone without clearing a line
 let recentClears = [];      // 1/0 per recent move: did it clear anything? (skill estimate)
 let trayRound = 0;          // index of the current tray; seeds the dealer in versus matches
+let recentFam = [];         // shape families dealt lately, so awkward blocks are not repeated
+let dealAvg = 0;            // moving average of one deal in ms; the dealer trims its search on slow phones
+/** Live read of how the player is doing. Everything here moves in small, rate-limited steps. */
+const pace = { D: 0.06, assist: 0, perf: 0.5, fails: 0, near: 0 };
+const lerp = (a, b, t) => a + (b - a) * t;
+const stepTo = (cur, target, max) => cur + Math.max(-max, Math.min(max, target - cur));
+const profileOf = d => PROFILES.find(q => d < q.hi) || PROFILES[PROFILES.length - 1];
 
 /** Remembers whether recent moves cleared lines; this is the dealer's estimate of player skill. */
 function noteMove(cleared) { recentClears.push(cleared ? 1 : 0); if (recentClears.length > 10) recentClears.shift(); }
+
+/** The band of difficulty the current game may use. Versus is fixed so both players face the same rules. */
+function levelBounds() {
+  if (mp.match) return [0.35, 0.35];
+  const sel = PROFILES.find(q => q.id === settings.diff);
+  if (sel) return [sel.lo, sel.hi];
+  const g = prog.stats.sGames;                                   // the first games are always forgiving
+  return [0, g < 3 ? 0.18 : g < 6 ? 0.3 : g < 10 ? 0.45 : 1];
+}
+/** Where the dealer starts: a chosen profile's middle, else the player's long-term rating. */
+function anchorLevel() {
+  if (mp.match) return 0.35;
+  const sel = PROFILES.find(q => q.id === settings.diff);
+  return sel ? (sel.lo + sel.hi) / 2 : prog.skill.r;
+}
+function resetPace() {
+  const [lo, hi] = levelBounds();
+  pace.D = Math.max(lo, Math.min(hi, anchorLevel())); pace.assist = 0; pace.perf = 0.5; pace.fails = 0; pace.near = 0; recentFam = [];
+}
+/** Called once per real deal: folds board pressure and recent play into smoothed assist and difficulty. */
+function updatePace(fill, roomy) {
+  const [lo, hi] = levelBounds();
+  const dry = Math.min(movesSinceClear, 6) / 6;
+  const raw = clamp01(0.40 * clamp01((fill - 0.42) / 0.33) + 0.20 * clamp01((3 - roomy) / 3) + 0.15 * dry + 0.10 * clamp01(pace.fails / 4) + 0.15 * clamp01(pace.near / 2));
+  pace.assist = clamp01(stepTo(pace.assist, raw * (combo >= 3 ? 0.6 : 1), 0.12));   // a hot streak needs less help
+  pace.fails *= 0.5; pace.near = Math.max(0, pace.near - 0.5);
+  const adj = Math.max(-0.12, Math.min(0.12, (pace.perf - 0.45) * 0.5));              // thriving: harder, struggling: easier
+  pace.D = stepTo(pace.D, Math.max(lo, Math.min(hi, anchorLevel() + adj)), 0.03);      // never more than 0.03 per deal
+}
+/** Called after every move with what just happened. */
+function notePerf(cleared, fill) {
+  pace.perf += ((cleared ? 0.55 : 0) + 0.45 * (1 - clamp01((fill - 0.2) / 0.6)) - pace.perf) * 0.15;
+  pace.fails = Math.max(0, pace.fails - 1);
+}
+/** Long-term rating, moved a little after every finished solo game (auto difficulty only). */
+const parScore = r => 250 + 3500 * r * r;
+function updateRating() {
+  if (mp.match || settings.diff !== 'auto') return;
+  const r0 = prog.skill.r, ratio = score / parScore(r0);
+  let d = 0;
+  if (ratio > 1.1) d = Math.min(0.04, (ratio - 1.1) * 0.05);
+  else if (ratio < 0.75) d = -Math.min(0.03, (0.75 - ratio) * 0.06);
+  if (G.moves < 12) d -= 0.015;                                  // lost very quickly: ease off
+  prog.skill.r = Math.max(0, Math.min(1, r0 + d));
+}
+const diffName = () => (settings.diff === 'auto' ? profileOf(Math.min(prog.skill.r, levelBounds()[1])).name + ' (auto)' : PROFILES.find(q => q.id === settings.diff).name);
+
 /** Representative shapes used to measure how roomy a board still is. */
 const PROBES = [[2, 2], [3, 2], [2, 3], [3, 3], [5, 1], [1, 5]].map(([w, h]) =>
   makePiece(SHAPES.find(sh => sh.cells.length === w * h && Math.max(...sh.cells.map(c => c[0])) === w - 1 && Math.max(...sh.cells.map(c => c[1])) === h - 1)));
@@ -1238,91 +1330,167 @@ function boardCost(m) {
   }
   return pockets * 5 + transitions * 0.35 + filled * 0.5 - nearFull * 0.5;
 }
-/** Best end-of-turn board cost reachable with this set (beam search over order and position). */
-function planCost(set) {
-  const pieces = set.filter(p => !p.bomb);
-  let best = Infinity;
-  const walk = (rest, masks, cleared) => {
-    if (!rest.length) { best = Math.min(best, boardCost(masks) - cleared * 6 + (PROBES.length - roominess(masks)) * 3); return; }
+const SEEN = new Uint8Array(N * N), STK = new Uint8Array(N * N);
+/** Fragmentation: empty cells stuck in pockets of one or two cells, which nothing but a dot or a domino can use. */
+function deadCells(m) {
+  SEEN.fill(0); let dead = 0;
+  for (let s0 = 0; s0 < N * N; s0++) {
+    if (SEEN[s0] || (m[(s0 / N) | 0] >> (s0 % N)) & 1) continue;
+    let sp = 0, size = 0; STK[sp++] = s0; SEEN[s0] = 1;
+    while (sp) {
+      const c = STK[--sp], cy = (c / N) | 0, cx = c % N; size++;
+      if (cx > 0 && !SEEN[c - 1] && !((m[cy] >> (cx - 1)) & 1)) { SEEN[c - 1] = 1; STK[sp++] = c - 1; }
+      if (cx < N - 1 && !SEEN[c + 1] && !((m[cy] >> (cx + 1)) & 1)) { SEEN[c + 1] = 1; STK[sp++] = c + 1; }
+      if (cy > 0 && !SEEN[c - N] && !((m[cy - 1] >> cx) & 1)) { SEEN[c - N] = 1; STK[sp++] = c - N; }
+      if (cy < N - 1 && !SEEN[c + N] && !((m[cy + 1] >> cx) & 1)) { SEEN[c + N] = 1; STK[sp++] = c + N; }
+    }
+    if (size <= 2) dead += size;
+  }
+  return dead;
+}
+function placements(p, masks) {
+  let n = 0;
+  for (let y = 0; y <= N - p.h; y++) for (let x = 0; x <= N - p.w; x++) if (fitsOn(p, x, y, masks)) n++;
+  return n;
+}
+/**
+ * Bounded look-ahead over one set: tries every piece order and keeps the best few placements per piece
+ * (beam search). Reports how flexible the set is on this board and how good the best resulting board is.
+ */
+function analyzeSet(set) {
+  const pieces = set.filter(p => !p.bomb), mob = pieces.map(p => placements(p, occ));
+  let cost = Infinity, cleared = 0, room = 0, clearNow = false;
+  const walk = (rest, masks, done, depth) => {
+    if (!rest.length) {
+      const rm = roominess(masks), c = boardCost(masks) + deadCells(masks) * 2.2 - done * 6 + (PROBES.length - rm) * 3;
+      if (c < cost) { cost = c; room = rm; }
+      if (done > cleared) cleared = done;
+      return;
+    }
     for (let k = 0; k < rest.length; k++) {
       if (rest.findIndex(q => q.sid === rest[k].sid) !== k) continue;
       const p = rest[k], others = rest.filter((_, j) => j !== k), options = [];
       for (let gy = 0; gy <= N - p.h; gy++) for (let gx = 0; gx <= N - p.w; gx++) {
         if (!fitsOn(p, gx, gy, masks)) continue;
         const sim = simulate(masks, p, gx, gy);
+        if (depth === 0 && sim.cleared > 0) clearNow = true;
         options.push({ masks: sim.masks, cleared: sim.cleared, cost: boardCost(sim.masks) - sim.cleared * 6 });
       }
       options.sort((a, b) => a.cost - b.cost);
-      for (let i = 0; i < Math.min(CFG.BEAM, options.length); i++) walk(others, options[i].masks, cleared + options[i].cleared);
+      for (let i = 0; i < Math.min(CFG.BEAM, options.length); i++) walk(others, options[i].masks, done + options[i].cleared, depth + 1);
     }
   };
-  walk(pieces, occ.slice(), 0);
-  return best;
+  walk(pieces, occ.slice(), 0, 0);
+  let big = 0, tough = 0;
+  pieces.forEach(p => { const sh = SHAPES[p.sid]; if (sh.n >= 6) big++; tough += sh.tough; });
+  return { set, mob, minMob: mob.length ? Math.min(...mob) : 99, cost: isFinite(cost) ? cost : 99, cleared, room, clearNow, big, tough: pieces.length ? tough / pieces.length : 0 };
 }
-/** Weighted pick: smaller blocks as the board fills up, avoid duplicates within a set. */
-function pickShape(fill, set) {
-  let total = 0;
-  const weights = SHAPES.map(s => {
-    const n = s.cells.length; let w = s.weight;
-    if (fill > 0.55) w *= n <= 4 ? 2.2 : n >= 9 ? 0.25 : 0.8;
-    else if (fill > 0.38) w *= n >= 9 ? 0.6 : 1;
-    if (set.some(q => q.sid === s.id)) w *= 0.3;
-    total += w; return w;
-  });
+/** 0..1: how comfortable a set is to play on this board (flexibility, board after the best plan, clear chances). */
+function playability(c, lo, span) {
+  const costN = 1 - clamp01((c.cost - lo) / span), clearN = clamp01(c.cleared / 2) * 0.7 + (c.clearNow ? 0.3 : 0);
+  return 0.28 * clamp01(c.minMob / 8) + 0.27 * costN + 0.20 * clearN + 0.15 * (c.room / PROBES.length) + 0.10 * (1 - c.tough);
+}
+/** Hard fairness rules. `lvl` relaxes them step by step on very crowded boards; level 3 only demands solvability. */
+function passes(c, lvl, D, fill) {
+  if (lvl >= 3) return true;
+  const floor = fill > 0.55 ? 1 : Math.max(1, Math.round(lerp(6, 2, D)) - lvl * 2);
+  const bigCap = (fill < 0.35 ? (D < 0.4 ? 2 : 3) : fill < 0.5 ? (D < 0.4 ? 1 : 2) : (D < 0.6 ? 0 : 1)) + lvl;
+  if (c.minMob < (lvl >= 2 ? 1 : floor)) return false;
+  return lvl >= 2 || c.big <= bigCap;
+}
+/** Sampling weight of a shape for the current difficulty and board; small blocks dominate at low D, variety at high D. */
+function shapeWeight(sh, D, fill, set) {
+  const t = sh.tough, f = 1 - D;
+  let w = sh.weight * (1 + f * (2.2 * (1 - t) - 0.7 * t)) * (1 + D * 0.5 * t);
+  if (sh.n <= 3) w *= 1 - 0.75 * clamp01((D - 0.45) / 0.55);              // experts rarely get trivial blocks
+  w *= 1 - clamp01((fill - 0.45) / 0.3) * t * (0.6 - 0.3 * D);             // fewer big blocks on crowded boards
+  for (const f2 of recentFam) if (f2 === sh.fam) w *= 0.45;                // do not repeat what was just dealt
+  if (set.some(q => !q.bomb && SHAPES[q.sid].fam === sh.fam)) w *= 0.3;    // or repeat inside one set
+  return Math.max(w, 0.01);
+}
+function pickShape(fill, set, D) {
+  let total = 0; const ws = SHAPES.map(sh => { const w = shapeWeight(sh, D, fill, set); total += w; return w; });
   let r = rnd() * total;
-  for (let i = 0; i < SHAPES.length; i++) { r -= weights[i]; if (r <= 0) return SHAPES[i]; }
+  for (let i = 0; i < SHAPES.length; i++) { r -= ws[i]; if (r <= 0) return SHAPES[i]; }
   return SHAPES[0];
 }
-/**
- * Picks one candidate set. `help` rises with board pressure and with the length of the
- * player's dry spell: high help favours easy plans and sets that can clear a line right now,
- * low help favours variety and slightly harder sets.
- */
-function chooseCandidate(cands, fill) {
-  const costs = cands.map(c => c.cost), lo = Math.min(...costs), span = (Math.max(...costs) - lo) || 1;
-  const skill = recentClears.length >= 4 ? recentClears.reduce((a, b) => a + b, 0) / recentClears.length : 0.4;
-  const help = clamp01((fill - 0.35) / 0.4 * 0.7 + Math.min(movesSinceClear, 6) / 6 * 0.5 - (skill - 0.4) * 0.5);
-  let pick = cands[0], top = -Infinity;
-  cands.forEach(c => {
-    const ease = 1 - (c.cost - lo) / span;
-    const score = help * (ease + (c.clear ? 0.35 : 0)) + (1 - help) * (0.55 * rnd() + 0.25 * (1 - ease));
-    if (score > top) { top = score; pick = c; }
-  });
+/** Shapes that would complete a row or column somewhere on the current board. */
+function findClearers(D) {
+  const out = [], maxT = lerp(0.7, 1, D);
+  for (const sh of SHAPES) {
+    if (sh.tough > maxT) continue;
+    const pr = sh.probe || (sh.probe = { cells: sh.cells, w: Math.max(...sh.cells.map(c => c[0])) + 1, h: Math.max(...sh.cells.map(c => c[1])) + 1 });
+    let hit = false;
+    for (let y = 0; y <= N - pr.h && !hit; y++) for (let x = 0; x <= N - pr.w; x++) if (fitsOn(pr, x, y, occ) && simulate(occ, pr, x, y).cleared > 0) { hit = true; break; }
+    if (hit) out.push(sh);
+  }
+  return out;
+}
+/** Generates several candidate sets, discards unfair ones, and picks the one closest to the comfort target. */
+function dealFair(fill) {
+  const D = pace.D, assist = pace.assist;
+  let attempts = Math.min(dealAvg > 35 ? 3 : dealAvg > 18 ? 5 : 99, Math.round(lerp(10, 8, D)) + (assist > 0.4 ? 4 : 0));
+  if (fill < 0.2) attempts = Math.min(attempts, 4);
+  const clearers = fill > 0.25 ? findClearers(D) : [], helpP = clearers.length ? clamp01(0.5 * (1 - D) + 0.7 * assist) : 0;
+  const cands = [];
+  for (let t = 0; t < attempts; t++) {
+    const cand = [], inject = helpP > 0 && rnd() < helpP;
+    if (inject) cand.push(makePiece(clearers[rnd() * clearers.length | 0]));
+    while (cand.length < 3) cand.push(makePiece(pickShape(fill, cand, D)));
+    if (inject) { const j = rnd() * 3 | 0, tmp = cand[0]; cand[0] = cand[j]; cand[j] = tmp; }
+    if (isSolvable(cand)) cands.push(analyzeSet(cand));
+  }
+  if (!cands.length) {                                             // crowded board: fall back to the smallest blocks
+    const small = SHAPES.filter(sh => sh.n <= 3);
+    for (let t = 0; t < 30; t++) {
+      const cand = [0, 1, 2].map(() => makePiece(small[rnd() * small.length | 0]));
+      if (isSolvable(cand)) return cand;
+    }
+    return [0, 1, 2].map(() => makePiece(small[rnd() * small.length | 0]));
+  }
+  let lo = Infinity, hiC = -Infinity;
+  cands.forEach(c => { lo = Math.min(lo, c.cost); hiC = Math.max(hiC, c.cost); });
+  const span = Math.max(hiC - lo, 1);
+  cands.forEach(c => { c.P = playability(c, lo, span); });
+  let pool = cands;
+  for (let lvl = 0; lvl <= 3; lvl++) { pool = cands.filter(c => passes(c, lvl, D, fill)); if (pool.length) break; }
+  const T = clamp01(lerp(0.85, 0.45, D) + assist * 0.3 * (1 - 0.5 * D));      // comfort target; closer to 1 means gentler
+  const ws = pool.map(c => 0.02 + Math.exp(-Math.pow((c.P - T) / 0.13, 2)));  // soft pick keeps variety and randomness
+  let r = rnd() * ws.reduce((a, b) => a + b, 0), pick = pool[pool.length - 1];
+  for (let i = 0; i < pool.length; i++) { r -= ws[i]; if (r <= 0) { pick = pool[i]; break; } }
+  if (pick.minMob <= 1 || fill > 0.8) pace.near++;
   return pick.set;
 }
+/** Cheap check that a pre-dealt (NEXT) set is still fair on the board as it is now. */
+function quickVet(set) {
+  const ps = set.filter(p => !p.bomb);
+  if (!ps.length) return true;
+  if (!isSolvable(set)) return false;
+  let big = 0, minMob = 99;
+  ps.forEach(p => { minMob = Math.min(minMob, placements(p, occ)); if (SHAPES[p.sid].n >= 6) big++; });
+  return passes({ minMob, big }, 1, pace.D, fillRatio());
+}
 /**
- * Deals three blocks. With `preview` the set is only a plausible guess (used for NEXT);
- * otherwise every candidate is proven solvable and scored by the planner.
- * `round` seeds the generator in versus matches so both players see the same stream.
+ * Deals three blocks. With `preview` the set is a quick, difficulty-weighted guess (used for NEXT);
+ * otherwise the board is analysed and the fairest of several candidate sets is chosen.
+ * `round` seeds the generator in versus matches so both players draw from the same stream.
  */
 function dealSet(preview, round) {
   rnd = mp.match && round !== undefined ? seedFor(mp.seed, round * 2 + (preview ? 1 : 0)) : Math.random;
-  const fill = fillRatio();
-  let set = null;
+  const t0 = performance.now(), fill = fillRatio();
+  let set;
   if (preview) {
     set = [];
-    for (let i = 0; i < 3; i++) set.push(makePiece(pickShape(fill, set)));
+    for (let i = 0; i < 3; i++) set.push(makePiece(pickShape(fill, set, pace.D)));
   } else {
-    const attempts = fill < 0.3 ? 3 : CFG.DEAL_ATTEMPTS, cands = [];
-    for (let t = 0; t < attempts; t++) {
-      const cand = [];
-      for (let i = 0; i < 3; i++) cand.push(makePiece(pickShape(fill, cand)));
-      if (!isSolvable(cand)) continue;
-      const cost = planCost(cand);
-      cands.push({ set: cand, cost: isFinite(cost) ? cost : 99, clear: fill > 0.3 && canClearNow(cand) });
-    }
-    if (cands.length) set = chooseCandidate(cands, fill);
-    else {                                              // crowded board: fall back to the smallest blocks
-      const small = SHAPES.filter(s => s.cells.length <= 4);
-      for (let t = 0; t < 20 && !set; t++) {
-        const cand = [0, 1, 2].map(() => makePiece(small[rnd() * small.length | 0]));
-        if (isSolvable(cand)) set = cand;
-      }
-      if (!set) set = [0, 1, 2].map(() => makePiece(small[rnd() * small.length | 0]));
-    }
+    updatePace(fill, roominess(occ));
+    set = dealFair(fill);
+    set.forEach(p => { if (!p.bomb) recentFam.push(SHAPES[p.sid].fam); });
+    while (recentFam.length > 6) recentFam.shift();
   }
-  if (rnd() < CFG.BOMB_CHANCE) set[rnd() * 3 | 0] = makeBomb();
+  if (rnd() < lerp(0.07, 0.04, pace.D)) set[rnd() * 3 | 0] = makeBomb();
   rnd = Math.random;
+  if (!preview) dealAvg = dealAvg ? dealAvg * 0.7 + (performance.now() - t0) * 0.3 : performance.now() - t0;
   return set;
 }
 
@@ -1564,7 +1732,7 @@ function drawCentered(cv, p, k) {
 /* ---------- game state ---------- */
 let tray, nextSet, score = 0, shown = 0, combo = 0, state = 'menu';   // state: menu | play | paused | over
 let gameLines = 0, gameBestCombo = 0, bestAtStart = 0, gameCounted = false;
-let drag = null, particles = [], texts = [], clears = [], flyers = [];
+let drag = null, particles = [], texts = [], clears = [], flyers = [], bd = null;
 const pops = new Array(N * N).fill(0);
 
 function refreshTray() {
@@ -1574,11 +1742,35 @@ function refreshTray() {
   });
 }
 const drawNext = () => view.nextCanvases.forEach((cv, i) => drawCentered(cv, nextSet[i], 5.4));
-const comboMult = c => Math.min(4, 1 + (c - 1) * 0.5);       // x1.0 up to x4.0 (reached at combo 7)
+const comboMult = c => Math.min(4, 1 + (c - 1) * 0.5);       
 function updateHud() {
   $('best').textContent = best; $('combo').textContent = combo > 1 ? 'x' + combo : '-';
   $('comboK').textContent = combo > 1 ? 'Combo ' + comboMult(combo).toFixed(1) + 'x' : 'Combo';
   if (combo > 1 && !calm()) { const e = $('combo').parentNode; e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
+}
+/* ---------- scoring: one pure function, so every award is explainable and repeatable ---------- */
+const SC = Object.freeze({ CELL: 1, LINE: 10, MULTI: 10, CROSS: 15, BOARD: 200, NUM: 10, BOMB_CELL: 8 });
+const CLEAR_NAME = ['', 'Single', 'Double', 'Triple', 'Quad', 'Penta', 'Hexa'];
+/**
+ * Score for one placement. in: { cells, rows, cols, combo (streak before this move), numbers (sum of collected
+ * number values), board (true when the board ended empty) }. out: { parts: [{label, v}], total, combo }.
+ * Same input always gives the same output; nothing here touches game state.
+ */
+function scoreMove(m) {
+  const parts = [{ label: 'Piece placed', v: m.cells * SC.CELL }], lines = m.rows + m.cols;
+  let combo = 0;
+  if (lines) {
+    let sub = 0; const add = (label, v) => { parts.push({ label, v }); sub += v; };
+    if (m.rows) add(m.rows > 1 ? 'Rows cleared x' + m.rows : 'Row cleared', m.rows * SC.LINE);
+    if (m.cols) add(m.cols > 1 ? 'Columns cleared x' + m.cols : 'Column cleared', m.cols * SC.LINE);
+    if (lines > 1) add(CLEAR_NAME[Math.min(lines, 6)] + ' clear bonus', SC.MULTI * lines * (lines - 1));
+    if (m.rows && m.cols) add('Row + column bonus', SC.CROSS);
+    combo = m.combo + 1;
+    if (combo > 1) { const x = comboMult(combo); parts.push({ label: 'Combo x' + combo + ' (' + x.toFixed(1) + 'x)', v: Math.round(sub * (x - 1)) }); }
+  }
+  if (m.numbers) parts.push({ label: 'Number bonus', v: m.numbers * SC.NUM });
+  if (m.board) parts.push({ label: 'Board cleared', v: SC.BOARD });
+  return { parts, total: parts.reduce((a, p) => a + p.v, 0), combo };
 }
 const MILESTONES = { 3: 'GREAT', 5: 'AMAZING', 8: 'INCREDIBLE', 12: 'UNSTOPPABLE' };
 /** Announces the combo; milestones get extra particles, a board flash and a louder chime. */
@@ -1662,6 +1854,27 @@ function drawBoard(t) {
     c.fillStyle = tx.color; c.fillText(tx.t, tx.x, tx.y);
   });
   c.globalAlpha = 1;
+  if (bd) drawBreakdown(c, t);
+}
+/** Itemised score card: shows why the points were awarded, fades out by itself. */
+function drawBreakdown(c, t) {
+  const age = t - bd.t0;
+  if (age > 2000) { bd = null; return; }
+  const s = view.cell, lh = Math.max(15, s * 0.5), rows = bd.parts.length, w = Math.min(view.size * 0.9, s * 6.8), h = (rows + 1) * lh + lh * 0.9;
+  const x = (view.size - w) / 2, y = s * 0.5, a = age < 120 ? age / 120 : age > 1600 ? 1 - (age - 1600) / 400 : 1;
+  c.save(); c.globalAlpha = Math.max(0, a) * 0.94; roundRect(c, x, y, w, h, s * 0.22); c.fillStyle = 'rgba(12,14,20,.92)'; c.fill();
+  c.lineWidth = 1.5; c.strokeStyle = 'rgba(242,180,65,.7)'; c.stroke();
+  c.font = '600 ' + Math.round(lh * 0.62) + 'px system-ui, sans-serif'; c.textBaseline = 'middle';
+  bd.parts.forEach((q, i) => {
+    const yy = y + lh * 0.65 + i * lh, bonus = i > 0;
+    c.fillStyle = bonus ? '#f2b441' : '#c9ced8'; c.textAlign = 'left'; c.fillText(q.label, x + s * 0.3, yy);
+    c.fillStyle = '#ffffff'; c.textAlign = 'right'; c.fillText('+' + q.v, x + w - s * 0.3, yy);
+  });
+  const ty = y + lh * 0.65 + rows * lh + lh * 0.15;
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x + s * 0.3, ty - lh * 0.55, w - s * 0.6, 1);
+  c.font = '800 ' + Math.round(lh * 0.8) + 'px system-ui, sans-serif'; c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.fillText('Total', x + s * 0.3, ty + lh * 0.1);
+  c.textAlign = 'right'; c.fillStyle = '#f2b441'; c.fillText('+' + bd.total, x + w - s * 0.3, ty + lh * 0.1);
+  c.restore();
 }
 
 let lastT = 0;
@@ -1688,7 +1901,7 @@ function frame(t) {
     if (Math.abs(score - shown) < 1) shown = score;
     $('score').textContent = Math.round(shown);
   }
-  if (grid && (dirty || drag || clears.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
+  if (grid && (dirty || drag || clears.length || particles.length || texts.length || bd || t < animUntil)) { drawBoard(t); dirty = false; }
   requestAnimationFrame(frame);
 }
 function burst(x, y, color, n = 6) {
@@ -1720,58 +1933,70 @@ function tickNumbers(fresh) {
 function placePiece(i, gx, gy) {
   takeSnap();
   const p = tray[i]; tray[i] = null;
-  const now = performance.now(), fresh = new Set();
-  let gained = 0, lines = 0, bonus = 0;
-  const collectBonus = (x, y) => { if (nums[y][x]) { bonus += nums[y][x] * 10; prog.stats.bonus++; nums[y][x] = 0; } };
+  const now = performance.now(), fresh = new Set(), fillBefore = fillRatio();
+  let lines = 0, parts, total, cleared = false;
+  const takeNumber = (x, y) => { if (!nums[y][x]) return 0; const v = nums[y][x]; prog.stats.bonus++; nums[y][x] = 0; return v; };
 
   if (p.bomb) {
-    let n = 0;
+    let n = 0, numSum = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const x = gx + dx, y = gy + dy;
       if (x >= 0 && y >= 0 && x < N && y < N && grid[y][x]) {
-        n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0; collectBonus(x, y);
+        n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0; numSum += takeNumber(x, y);
       }
     }
     burst(gx, gy, '#ffffff', 14); burst(gx, gy, '#e8604c', 10);
-    prog.stats.bombs++; movesSinceClear = 0; noteMove(true); gained = n * 8; vibrate([40, 30, 80]); shakeBoard(); sfx.bomb();
+    prog.stats.bombs++; movesSinceClear = 0; noteMove(true); cleared = true; vibrate([40, 30, 80]); shakeBoard(); sfx.bomb();
+    parts = [{ label: 'Bomb blast (' + n + ' cells)', v: n * SC.BOMB_CELL }];
+    if (numSum) parts.push({ label: 'Number bonus', v: numSum * SC.NUM });
+    total = parts.reduce((a, q) => a + q.v, 0);
     floatText('BLAST', (gx + 0.5) * view.cell, (gy + 0.5) * view.cell, '#e8604c', 24);
   } else {
     p.cells.forEach(([x, y], i2) => {
       grid[gy + y][gx + x] = p.color; pops[(gy + y) * N + gx + x] = now;
       nums[gy + y][gx + x] = i2 === p.numI ? p.numV : 0; fresh.add((gy + y) * N + gx + x);
     });
-    gained = p.cells.length;
-    const rows = [], cols = [];
+    const rows = [], cols = [], doomed = new Map();
     for (let y = 0; y < N; y++) if (grid[y].every(Boolean)) rows.push(y);
     for (let x = 0; x < N; x++) if (grid.every(r => r[x])) cols.push(x);
     lines = rows.length + cols.length;
+    const addCell = (x, y, d) => { const k = y * N + x; if (!doomed.has(k) || doomed.get(k) > d) doomed.set(k, d); };
+    rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
+    cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
+    let numSum = 0, filled = 0;
+    doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; });
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) filled++;
+    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size });
+    parts = sc.parts; total = sc.total;
     if (lines) {
-      prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
-      const delay = new Map();
-      const addCell = (x, y, d) => { const k = y * N + x; if (!delay.has(k) || delay.get(k) > d) delay.set(k, d); };
-      rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
-      cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
-      delay.forEach((d, k) => {
-        const x = k % N, y = k / N | 0;
-        clears.push({ x, y, color: grid[y][x], t0: now + 60 + d }); grid[y][x] = 0; collectBonus(x, y);
+      cleared = true; prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
+      doomed.forEach((d, k) => {
+        const x = k % N, y = (k / N) | 0;
+        clears.push({ x, y, color: grid[y][x], t0: now + 60 + d }); grid[y][x] = 0; takeNumber(x, y);
       });
-      combo++; gameBestCombo = Math.max(gameBestCombo, combo);
+      combo = sc.combo; gameBestCombo = Math.max(gameBestCombo, combo);
       if (combo > prog.stats.bestCombo) prog.stats.bestCombo = combo;
-      gained += Math.round(lines * lines * 10 * comboMult(combo));
-      if (grid.every(r => r.every(v => !v))) { gained += 300; toast('Perfect clear  +300'); }
+      if (parts.some(q => q.label === 'Board cleared')) toast('Board cleared  +' + SC.BOARD);
       const word = lines >= 4 ? 'MASSIVE' : lines === 3 ? 'TRIPLE' : lines === 2 ? 'DOUBLE' : 'CLEAR';
-      floatText(word, view.size / 2, view.size / 2 - view.cell, '#f2b441', 28);
+      floatText(word, view.size / 2, view.size / 2 + view.cell * 0.4, '#f2b441', 22 + Math.min(lines, 4) * 3);
       if (combo > 1) comboFx();
-      vibrate(lines > 1 ? [30, 20, 60] : 40); sfx.clear(lines);
+      vibrate(lines >= 3 ? [30, 20, 60, 20, 90] : lines > 1 ? [30, 20, 60] : 40); sfx.clear(lines);
       if (lines > 1) shakeBoard();
+      if (lines >= 3 && !calm()) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
+      for (let b = 0; b < lines - 1; b++) burst(Math.random() * N, Math.random() * N, p.color, 6);
     } else { combo = 0; movesSinceClear++; noteMove(false); vibrate(15); sfx.place(); }
-    floatText('+' + gained, (gx + p.w / 2) * view.cell, (gy + p.h / 2) * view.cell, '#ffffff', 18);
   }
-  if (bonus) { gained += bonus; floatText('+' + bonus + ' bonus', view.size / 2, view.size / 2 + view.cell, '#3fb59a', 22); sfx.clear(3); }
+  // feedback: a floating total for quiet moves, an itemised card whenever more than the placement was earned
+  if (parts.length > 1 && settings.detail) { bd = { parts, total, t0: now }; kick(2000); }
+  else floatText('+' + total, (gx + p.w / 2) * view.cell, (gy + p.h / 2) * view.cell, total >= 20 ? '#f2b441' : '#ffffff', total >= 20 ? 24 : 18);
+  if (total >= 15 && !calm()) { const e = $('score').parentNode; e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
   tickNumbers(fresh);
-  score += gained;
-  if (score > prog.stats.bestScore) prog.stats.bestScore = score;
-  if (score > best) { best = score; Store.touch(); }
+  score += total;
+  if (!mp.match) {                                         // solo and versus keep separate records
+    if (score > prog.stats.bestScore) prog.stats.bestScore = score;
+    if (score > best) { best = score; Store.touch(); }
+  }
+  notePerf(cleared, fillBefore);
   syncOccupancy(); trackGame(p, lines); checkUnlocks(); kick(260);
   if (mp.match) { netPlaced(p, gx, gy); updateOpp(); checkMatch(); }
   afterMove();
@@ -1782,10 +2007,10 @@ function afterMove() {
   if (tray.every(p => !p)) {
     trayRound++;
     tray = nextSet;
-    const crowded = fillRatio() > 0.6;                  // crowded board: always deal a vetted set
-    if (crowded || !isDealable(tray)) tray = dealSet(false, trayRound);
+    const crowded = fillRatio() > (mp.match ? 0.6 : 0.45);    // crowded board: always deal a freshly analysed set
+    if (crowded || !quickVet(tray)) tray = dealSet(false, trayRound);
     nextSet = dealSet(true, trayRound + 1); refilled = true;
-    if (!tray.some(canFitAnywhere)) { tray[1] = makeBomb(); toast('Rescue bomb dealt'); }
+    if (!tray.some(canFitAnywhere)) { tray[1] = makeBomb(); pace.near++; toast('Rescue bomb dealt'); }
   }
   refreshTray(); drawNext(); updateHud();
   if (refilled) animateTrayIn();
@@ -1798,6 +2023,7 @@ function countGame() {
   const st = prog.stats; st.games++; st.longest = Math.max(st.longest, G.moves);
   if (mp.match) { st.mGames++; st.mBest = Math.max(st.mBest, score); }
   else { st.sGames++; st.sN++; st.sScore += score; prog.hist.push(score); if (prog.hist.length > 12) prog.hist.shift(); }
+  updateRating();
   addXp(10 + (score / 10 | 0) + gameLines * 2);
   checkUnlocks();
 }
@@ -1827,6 +2053,7 @@ function renderOver() {
   const card = $('over').querySelector('.over-card');
   $('oScore').textContent = score; $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
   $('oNew').hidden = !(solo && score > bestAtStart && score > 0);
+  $('oDiffRow').hidden = !solo; $('oDiff').textContent = profileOf(pace.D).name;
   $('oOppRow').hidden = solo; $('againBtn').hidden = !solo;
   $('oNote').hidden = solo;
   card.classList.toggle('win', !solo && mp.result === 'win');
@@ -1852,8 +2079,8 @@ function resetBoardState() {
   score = 0; shown = 0; combo = 0; gameLines = 0; gameBestCombo = 0; bestAtStart = best;
   gameCounted = false; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG();
   pw = Object.assign({}, PW_LIMITS[mp.match ? 'versus' : 'solo']); snap = null; aim = null; clearTimeout(overTimer); renderPw();
-  particles = []; texts = []; clears = []; pops.fill(0);
-  $('score').textContent = 0;
+  particles = []; texts = []; clears = []; bd = null; pops.fill(0);
+  $('score').textContent = 0; resetPace();
   tray = dealSet(false, 0); nextSet = dealSet(true, 1);
   layout(); updateHud(); animateTrayIn(); kick();
 }
@@ -1870,6 +2097,7 @@ function restoreSession(saved) {
   G = Object.assign(newG(), sv.G || {}); pw = Object.assign({}, PW_LIMITS.solo, sv.pw || {});
   trayRound = nn(sv.trayRound); movesSinceClear = nn(sv.movesSinceClear); recentClears = Array.isArray(sv.recentClears) ? sv.recentClears.slice(-10) : [];
   gameCounted = false; mp.match = false; mp.ended = false; mp.me.over = false; mp.opp.over = false;
+  resetPace(); if (sv.pace && typeof sv.pace === 'object') { const f = v => (Number.isFinite(+v) ? Math.max(0, Math.min(1, +v)) : null); const D2 = f(sv.pace.D), a2 = f(sv.pace.assist), p2 = f(sv.pace.perf); if (D2 !== null) pace.D = D2; if (a2 !== null) pace.assist = a2; if (p2 !== null) pace.perf = p2; }
   state = 'play'; $('menu').hidden = true; $('over').hidden = true; $('score').textContent = score;
   refreshTray(); drawNext(); renderPw(); layout(); updateHud(); kick();
   initAudio(); startMusic(); toast('Previous game restored'); Store.touch(true); return true;
@@ -1921,7 +2149,7 @@ function undoMove() {
   grid = o.grid; nums = o.nums; tray = o.tray; nextSet = o.next; score = o.score; combo = o.combo; gameLines = o.gl; gameBestCombo = o.gc; G = o.G;
   movesSinceClear = o.msc; trayRound = o.round; recentClears = o.rc; best = o.best; Store.touch();
   STAT_KEYS.forEach((k, i) => { prog.stats[k] = o.st[i]; });
-  clears = []; particles = []; texts = []; pops.fill(0);
+  clears = []; particles = []; texts = []; bd = null; pops.fill(0);
   netEv('pu'); drawNext(); toast('Move undone'); sfx.pick(); vibrate(20);
   pw.undo--; prog.stats.pw.undo++; saveProgress(); renderPw(); syncAfterPw();
 }
@@ -2039,6 +2267,8 @@ function endDrag(e, cancelled) {
     d.el.remove(); d.slot.classList.remove('lifted');
     placePiece(d.i, d.gx, d.gy);
   } else {
+    if (!cancelled && state === 'play' && e && view.rect && e.clientX > view.rect.left - view.cell && e.clientX < view.rect.right + view.cell &&
+        e.clientY > view.rect.top - view.cell * 2 && e.clientY < view.rect.bottom + view.cell) pace.fails = Math.min(8, pace.fails + 1);   // dropped on the board but it did not fit
     const r = d.slot.getBoundingClientRect(), p = d.p, cell = view.cell;
     const trayCell = Math.min(d.slot.clientWidth, d.slot.clientHeight) / 5.4;
     d.slot.flying = true;
@@ -2164,45 +2394,113 @@ function iceDone(pc, timeoutMs = 3000) {
     pc.addEventListener('icegatheringstatechange', check);
   });
 }
-/** Secure Metered credentials are fetched from /api/turn; no TURN secret is stored in this HTML. */
-const TURN_CACHE_KEY = 'pb_metered_ice_v1';
-let turnIceServers = [], turnFetchPromise = null, turnStatus = 'loading', turnExpiresAt = 0;
+/**
+ * Temporary Metered TURN credentials come from POST /api/turn on this deployment. The Metered secret key
+ * never reaches the browser. Direct P2P is always tried first; TURN is added to the ICE configuration so the
+ * browser falls back to it automatically. Google STUN stays in the list as a fallback.
+ */
+const TURN_CACHE_KEY = 'pb_metered_ice_v2';
+const ICE_URL_RE = /^(stun|turn|turns):[A-Za-z0-9.\-\[\]:]+(\?transport=(udp|tcp))?$/i;
 const STUN_SERVERS = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+let turnIceServers = [], turnFetchPromise = null, turnStatus = 'loading', turnExpiresAt = 0, turnNote = '', turnRetryAt = 0, turnRefreshTimer = 0, turnTest = '';
+/** Accepts only well-formed ICE servers and rebuilds clean objects from them; throws if there is no usable TURN entry. */
+function validateIceServers(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.iceServers)) throw new Error('Unexpected response from the relay service');
+  const out = [];
+  data.iceServers.slice(0, 6).forEach(sv => {
+    if (!sv || typeof sv !== 'object') return;
+    const urls = (Array.isArray(sv.urls) ? sv.urls : [sv.urls]).filter(u => typeof u === 'string' && u.length < 200 && ICE_URL_RE.test(u)).slice(0, 8);
+    if (!urls.length) return;
+    if (urls.some(u => /^turns?:/i.test(u))) {
+      if (typeof sv.username !== 'string' || typeof sv.credential !== 'string' || !sv.username || !sv.credential || sv.username.length > 256 || sv.credential.length > 512) return;
+      out.push({ urls, username: sv.username, credential: sv.credential });
+    } else out.push({ urls });
+  });
+  if (!out.some(sv => sv.username)) throw new Error('The relay service returned no TURN credentials');
+  const ttl = Number.isFinite(+data.expiryInSeconds) && +data.expiryInSeconds > 0 ? Math.min(+data.expiryInSeconds, 172800) : 3600;
+  return { servers: out, ttl };
+}
 function renderTurnStatus() {
   const el = $('turnStatus'), dot = $('turnDot'); if (!el || !dot) return;
-  el.textContent = turnStatus === 'ready' ? 'Secure Metered relay credentials ready' : turnStatus === 'error' ? 'Relay unavailable. Direct P2P will still be attempted.' : 'Preparing secure relay credentials...';
-  dot.dataset.s = turnStatus;
+  let msg;
+  if (turnTest) msg = turnTest;
+  else if (turnStatus === 'ready') { const h = Math.max(0, (turnExpiresAt - Date.now()) / 3600000); msg = 'Credentials ready (renewed in ' + (h >= 1 ? Math.floor(h) + ' h' : Math.max(1, Math.round(h * 60)) + ' min') + ')'; }
+  else if (turnStatus === 'error') msg = 'Relay unavailable: ' + turnNote + '. Direct P2P is still attempted.';
+  else msg = 'Requesting temporary relay credentials...';
+  el.textContent = msg; dot.dataset.s = turnStatus;
 }
-async function getTurnServers(force) {
-  if (!force && turnIceServers.length && turnExpiresAt > Date.now() + 60000) return turnIceServers;
-  if (turnExpiresAt && turnExpiresAt <= Date.now() + 60000) { turnIceServers = []; turnExpiresAt = 0; }
-  if (!force && turnFetchPromise) return turnFetchPromise;
+/**
+ * Returns usable relay ICE servers (possibly none). mode: undefined = use what is valid, 'refresh' = fetch again
+ * (credentials expiring or rejected), 'user' = explicit check. Always POST; failures never throw and never block the game.
+ */
+async function getTurnServers(mode) {
+  const now = Date.now(), valid = turnIceServers.length > 0 && turnExpiresAt > now + 60000;
+  if (valid && !mode) return turnIceServers;
+  if (turnFetchPromise) return turnFetchPromise;
+  if (mode !== 'user' && turnRetryAt > now) return valid ? turnIceServers : [];
   turnFetchPromise = (async () => {
+    await Promise.resolve();                 // let turnFetchPromise be assigned before the cached path can finish and clear it
     try {
-      if (!force) {
-        try { const cached = JSON.parse(sessionStorage.getItem(TURN_CACHE_KEY) || 'null');
-          if (cached && cached.until > Date.now() + 60000 && Array.isArray(cached.servers) && cached.servers.length) {
-            turnIceServers = cached.servers; turnExpiresAt = cached.until; turnStatus = 'ready'; renderTurnStatus(); return turnIceServers;
-          }
-        } catch (e) { /* invalid browser cache: request fresh credentials */ }
+      if (!mode) {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(TURN_CACHE_KEY) || 'null');
+          if (cached && cached.until > Date.now() + 60000) { const v = validateIceServers({ iceServers: cached.servers, expiryInSeconds: 1 }); turnIceServers = v.servers; turnExpiresAt = cached.until; turnStatus = 'ready'; scheduleTurnRefresh(); renderTurnStatus(); return turnIceServers; }
+        } catch (e) { /* no usable cached credentials: ask the server */ }
       }
-      const response = await fetch('/api/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !Array.isArray(data.iceServers) || !data.iceServers.length) throw new Error(data.error || 'TURN service unavailable');
-      turnIceServers = data.iceServers; turnStatus = 'ready';
-      turnExpiresAt = Date.now() + Math.max(60000, (data.expiryInSeconds || 3600) * 1000 - 120000);
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+      let res;
+      try { res = await fetch('/api/turn', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: '{}', cache: 'no-store', credentials: 'same-origin', signal: ctl.signal }); }
+      finally { clearTimeout(tm); }
+      let data = null; try { data = await res.json(); } catch (e) { /* not JSON */ }
+      if (!res.ok) {
+        const ra = +res.headers.get('Retry-After'); turnRetryAt = Date.now() + (ra > 0 ? Math.min(ra, 120) * 1000 : 15000);
+        throw new Error(data && typeof data.error === 'string' ? data.error.slice(0, 160) : 'The relay service answered HTTP ' + res.status);
+      }
+      const v = validateIceServers(data);
+      turnIceServers = v.servers; turnExpiresAt = Date.now() + Math.max(60000, v.ttl * 1000 - 120000); turnStatus = 'ready'; turnNote = '';
       try { sessionStorage.setItem(TURN_CACHE_KEY, JSON.stringify({ servers: turnIceServers, until: turnExpiresAt })); } catch (e) { /* cache is optional */ }
-      renderTurnStatus(); return turnIceServers;
-    } catch (e) { turnStatus = 'error'; renderTurnStatus(); return []; }
-    finally { turnFetchPromise = null; }
+      scheduleTurnRefresh(); renderTurnStatus(); return turnIceServers;
+    } catch (e) {
+      turnRetryAt = Math.max(turnRetryAt, Date.now() + 15000);
+      turnNote = e && e.name === 'AbortError' ? 'the relay service did not answer' : String((e && e.message) || 'service unreachable').replace(/\.$/, '');
+      if (turnIceServers.length && turnExpiresAt > Date.now() + 60000) return turnIceServers;   // keep credentials that are still valid
+      turnIceServers = []; turnExpiresAt = 0; turnStatus = 'error'; renderTurnStatus(); return [];
+    } finally { turnFetchPromise = null; }
   })();
   return turnFetchPromise;
 }
-function iceConfig(extra = []) {
-  const servers = STUN_SERVERS.concat(extra || []);
-  return { iceServers: servers, iceTransportPolicy: settings.relay && extra.length ? 'relay' : 'all' };
+/** Fetches fresh credentials shortly before the current ones expire. */
+function scheduleTurnRefresh() {
+  clearTimeout(turnRefreshTimer);
+  if (!turnExpiresAt) return;
+  turnRefreshTimer = setTimeout(() => { getTurnServers('refresh').catch(() => {}); }, Math.min(2147000000, Math.max(30000, turnExpiresAt - Date.now() - 60000)));
 }
-function warmTurnCredentials() { getTurnServers(false).catch(() => {}); }
+function iceConfig(relays) {
+  relays = relays || [];
+  const hasRelay = relays.some(sv => sv.username);
+  return { iceServers: STUN_SERVERS.concat(relays), iceTransportPolicy: settings.relay && hasRelay ? 'relay' : 'all' };
+}
+/** Brings a live connection up to date with the newest credentials (used before an ICE restart and after a rejection). */
+async function refreshRelayFor(pc, mode) {
+  if (!pc || pc.connectionState === 'closed') return;
+  const before = turnIceServers, relays = await getTurnServers(mode);
+  if (relays !== before || mode) { try { pc.setConfiguration(iceConfig(relays)); } catch (e) { /* configuration cannot change in this state */ } }
+}
+/** Real end-to-end check: asks the TURN server for a relay address, which only succeeds with valid credentials. */
+function testRelay(servers) {
+  return new Promise(resolve => {
+    const t0 = performance.now(); let pc, done = false, code = 0;
+    const fin = (ok, why) => { if (done) return; done = true; clearTimeout(tm); try { pc.close(); } catch (e) { /* closed */ } resolve({ ok, ms: performance.now() - t0, why }); };
+    const tm = setTimeout(() => fin(false, code ? 'server error ' + code : 'timed out'), 8000);
+    try {
+      pc = new RTCPeerConnection({ iceServers: servers, iceTransportPolicy: 'relay' }); pc.createDataChannel('t');
+      pc.onicecandidate = e => { if (e.candidate && e.candidate.type === 'relay') fin(true, ''); else if (!e.candidate) fin(false, code ? 'server error ' + code : 'no relay candidate'); };
+      pc.onicecandidateerror = e => { code = e.errorCode || code; };
+      pc.createOffer().then(o => pc.setLocalDescription(o)).catch(() => fin(false, 'browser error'));
+    } catch (e) { fin(false, 'browser error'); }
+  });
+}
+function warmTurnCredentials() { getTurnServers().catch(() => {}); }
 const chOpen = () => !!net.ch && net.ch.readyState === 'open';
 function resetProto() { clearTimeout(proto.ackT); Object.assign(proto, { tx: 0, rx: 0, out: [], buf: new Map(), ackT: 0, nackAt: 0, rqAt: 0, dup: 0, sent: 0, gap: false }); }
 function stopTimers() { ['lostTimer', 'graceTimer', 'restartTimer', 'pingT', 'rtoT', 'routeT'].forEach(k => { clearTimeout(net[k]); clearInterval(net[k]); net[k] = 0; }); }
@@ -2214,9 +2512,13 @@ function closeNet() {
 }
 async function newPeer() {
   closeNet(); resetProto(); net.gen = 0;
-  const relays = await getTurnServers(false);
+  const relays = await getTurnServers();
+  if (settings.relay && !relays.length) toast('Relay-only is on but the relay is unavailable. Trying a direct connection');
   const pc = new RTCPeerConnection(iceConfig(relays));
-  net.pc = pc;
+  net.pc = pc; renderNet();
+  pc.onicecandidateerror = e => {                               // 401 / 438: the relay rejected our credentials, so ask for fresh ones
+    if (net.pc === pc && (e.errorCode === 401 || e.errorCode === 438) && /^turns?:/i.test(e.url || '')) refreshRelayFor(pc, 'refresh').catch(() => {});
+  };
   pc.onconnectionstatechange = () => {
     if (net.pc !== pc) return;
     const st = pc.connectionState;
@@ -2255,6 +2557,7 @@ function enterReconnecting(failed) {
     clearTimeout(net.graceTimer); net.graceTimer = setTimeout(() => onLinkLost(false), NET.GRACE_MS);
     toast('Connection interrupted. Keep playing'); if (mp.me.over && !mp.ended) renderOver();
   }
+  if (failed && net.pc) refreshRelayFor(net.pc, 'refresh').catch(() => {});
   if (mp.role === 'host' && net.code) { clearInterval(net.restartTimer); net.restartTimer = setInterval(restartIce, NET.RESTART_MS); if (failed) restartIce(); }
   updateOpp(); renderNet();
 }
@@ -2273,6 +2576,7 @@ async function restartIce() {
   const pc = net.pc; if (!pc || !net.code || (pc.signalingState !== 'stable' && pc.signalingState !== 'have-local-offer')) return;
   try {
     const g = ++net.gen;
+    await refreshRelayFor(pc);
     await pc.setLocalDescription(await pc.createOffer({ iceRestart: true })); await iceDone(pc, 8000);
     await sigPublish(net.code, 'R|' + await packCode({ t: 'o', s: pc.localDescription.sdp, g }));
   } catch (e) { /* offline: the next attempt retries */ }
@@ -2286,7 +2590,7 @@ function sessionWatch() {
       const text = String(d.message || ''), kind = text.charAt(0), pc = net.pc; if ((kind !== 'R' && kind !== 'X') || !pc) return;
       const msg = await unpackCode(text.slice(2)), g = msg.g | 0;
       if (kind === 'R' && mp.role === 'guest' && g > net.gen) {
-        net.gen = g; await pc.setRemoteDescription({ type: 'offer', sdp: msg.s }); await pc.setLocalDescription(await pc.createAnswer()); await iceDone(pc, 8000);
+        net.gen = g; await refreshRelayFor(pc); await pc.setRemoteDescription({ type: 'offer', sdp: msg.s }); await pc.setLocalDescription(await pc.createAnswer()); await iceDone(pc, 8000);
         await sigPublish(net.code, 'X|' + await packCode({ t: 'a', s: pc.localDescription.sdp, g }));
         if (pc.connectionState === 'connected') pingTick();
       } else if (kind === 'X' && mp.role === 'host' && g === net.gen && pc.signalingState === 'have-local-offer') {
@@ -2431,7 +2735,8 @@ async function probeRoute() {
     if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || (r.nominated && r.state === 'succeeded'))) pair = r; });
     if (!pair) return;
     const l = st.get(pair.localCandidateId), r = st.get(pair.remoteCandidateId);
-    net.route = (l && l.candidateType === 'relay') || (r && r.candidateType === 'relay') ? 'TURN relay' : 'Direct P2P'; renderNet();
+    if (!l || !r) return;                                                   // no verified pair yet: never guess a route
+    net.route = l.candidateType === 'relay' || r.candidateType === 'relay' ? 'TURN Relay' : 'Direct P2P'; renderNet();
   } catch (e) { /* stats unavailable */ }
 }
 function gradeLink() {
@@ -2440,11 +2745,11 @@ function gradeLink() {
   return net.rtt < 60 ? 'Excellent' : net.rtt < 120 ? 'Good' : net.rtt < 250 ? 'Fair' : 'Poor';
 }
 function netInfo() {
-  if (net.state === 'lost') return { q: 'off', text: 'Disconnected' };
-  if (!net.open && !net.pc) return { q: 'off', text: 'Not connected' };
+  if (net.state === 'lost' || (!net.pc && !net.open)) return { q: 'off', text: 'Disconnected' };
   if (net.state === 'reconnecting') return { q: 'reconnect', text: 'Reconnecting ' + Math.round((performance.now() - net.downAt) / 1000) + 's' };
+  if (!net.open) return { q: 'connecting', text: 'Connecting' };
   const g = gradeLink();
-  return { q: g.toLowerCase(), text: g + (net.rtt ? '  ' + Math.round(net.rtt) + ' ms' : '') + (net.route ? '  ' + net.route : '') };
+  return { q: g.toLowerCase(), text: g + (net.rtt ? '  ' + Math.round(net.rtt) + ' ms' : '') + '  ' + (net.route || 'Checking route') };
 }
 function renderNet() {
   const i = netInfo();
@@ -2705,7 +3010,7 @@ function showMenu() {
   const li = levelInfo(prog.xp);
   $('pfLv').textContent = 'Lv ' + li.lv; $('pfName').textContent = playerName();
   $('pfXpTxt').textContent = li.cur + ' / ' + li.need + ' XP'; $('pfSkinName').textContent = SKINS.find(k => k.id === skin).name + ' skin';
-  $('pfXp').style.width = (li.cur / li.need * 100) + '%';
+  $('pfXp').style.width = (li.cur / li.need * 100) + '%'; $('pfDiff').textContent = 'Difficulty: ' + diffName();
   const pg = $('pfSkin').getContext('2d'); pg.clearRect(0, 0, 108, 108);
   ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => { pg.save(); pg.translate(4 + (i % 2) * 50, 4 + (i >> 1) * 50); paintSkin(skin, pg, 50, col); pg.restore(); });
   $('menu').hidden = false;
@@ -2831,6 +3136,8 @@ function syncSettingsUi() {
   document.querySelectorAll('.switch').forEach(sw => sw.setAttribute('aria-checked', String(!!settings[sw.dataset.k])));
   $('vol').value = Math.round(settings.volume * 100);
   $('setName').value = settings.name || ''; renderTurnStatus();
+  $('diffSel').value = settings.diff;
+  $('diffNote').textContent = settings.diff === 'auto' ? 'Starts at Beginner and adapts to how you play. Currently ' + diffName().replace(' (auto)', '') : 'Fixed band; the dealer still adapts a little inside it';
   $('themes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === settings.theme)));
   if (!canVibrate) { $('vibNote').textContent = 'Not supported on this device or browser'; document.querySelector('[data-k=vibration]').disabled = true; }
 }
@@ -2847,6 +3154,16 @@ Object.keys(THEMES).forEach(t => {
   const b = document.createElement('button'); b.dataset.t = t; b.style.background = THEMES[t][0]; b.setAttribute('aria-label', t + ' theme');
   b.onclick = () => { settings.theme = t; applyLook(); syncSettingsUi(); saveSettings(); }; $('themes').appendChild(b);
 });
+$('diffSel').addEventListener('change', e => { settings.diff = PROFILES.some(q => q.id === e.target.value) ? e.target.value : 'auto'; saveSettings(); syncSettingsUi(); toast('Difficulty: ' + diffName()); });
+$('turnCheck').addEventListener('click', async () => {
+  const b = $('turnCheck'); b.disabled = true; turnTest = 'Requesting credentials...'; renderTurnStatus();
+  const relays = await getTurnServers('user');
+  if (!relays.length) { turnTest = ''; renderTurnStatus(); b.disabled = false; return; }
+  turnTest = 'Credentials received. Asking the relay for an address...'; renderTurnStatus();
+  const r = await testRelay(relays);
+  turnTest = r.ok ? 'Relay works: it allocated an address in ' + Math.round(r.ms) + ' ms' : 'Credentials were issued but the relay gave no address (' + r.why + '). A brand-new Metered credential can take up to 2 minutes to activate; try again shortly.';
+  renderTurnStatus(); b.disabled = false; setTimeout(() => { turnTest = ''; renderTurnStatus(); }, 25000);
+});
 $('setName').addEventListener('input', e => { settings.name = e.target.value.slice(0, 14); $('vsName').value = settings.name; Store.touch(); });
 /** Theme colour and motion preference. */
 function applyLook() {
@@ -2856,7 +3173,7 @@ function applyLook() {
 /** Pushes a loaded or restored save into the running game and refreshes every screen that shows it. */
 function applySave(sv) {
   Object.assign(settings, sv.settings);
-  prog.stats = sv.stats; prog.hist = sv.hist; prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin;
+  prog.stats = sv.stats; prog.hist = sv.hist; prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin; prog.skill = sv.skill || { r: 0.06 };
   best = sv.best; skin = sv.skin;
   applyLook(); applyVolume(); syncSettingsUi(); if (tray) { layout(); updateHud(); }
   if (!$('menu').hidden) showMenu();
