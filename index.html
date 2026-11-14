@@ -92,7 +92,7 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
 
 #toast { position: fixed; top: 11%; left: 50%; transform: translateX(-50%); z-index: 200; max-width: 92vw; pointer-events: none;
          background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px;
-         font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+         font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .2s; white-space: normal; text-align: center; line-height: 1.35; }
 
 /* ==========================================================================
    Screens: main menu and game over
@@ -631,7 +631,6 @@ select.name-in { appearance: auto; color-scheme: dark; }
     <div class="group">
       <h3>Gameplay</h3>
       <div class="row"><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
-      <div class="row"><div class="lbl">Score details<small>Show why you earned points after a clear</small></div><button class="switch" role="switch" aria-checked="false" data-k="detail" aria-label="Score details"></button></div>
     </div>
     <div class="group">
       <h3>Multiplayer network</h3>
@@ -661,6 +660,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
     <ol>
       <li>Drag blocks from the tray onto the 8 x 8 grid.</li>
       <li>A completed row or column is cleared.</li>
+      <li>Tap the SCORE box any time to see how your last move was scored.</li>
       <li>Clearing on consecutive moves builds a combo multiplier; a move that clears nothing resets it.</li>
       <li>The block dealer watches how you play. It starts gentle, deals more helpful blocks when the board gets tight and gradually raises the challenge when you do well. Pick a fixed level in Settings if you prefer.</li>
       <li>Numbered cells pay a bonus when cleared. Every block you place lowers each number by one; at zero the bonus is lost.</li>
@@ -1732,7 +1732,7 @@ function drawCentered(cv, p, k) {
 /* ---------- game state ---------- */
 let tray, nextSet, score = 0, shown = 0, combo = 0, state = 'menu';   // state: menu | play | paused | over
 let gameLines = 0, gameBestCombo = 0, bestAtStart = 0, gameCounted = false;
-let drag = null, particles = [], texts = [], clears = [], flyers = [], bd = null;
+let drag = null, particles = [], texts = [], clears = [], flyers = [], bd = null, lastMove = null;
 const pops = new Array(N * N).fill(0);
 
 function refreshTray() {
@@ -1774,9 +1774,9 @@ function scoreMove(m) {
 }
 const MILESTONES = { 3: 'GREAT', 5: 'AMAZING', 8: 'INCREDIBLE', 12: 'UNSTOPPABLE' };
 /** Announces the combo; milestones get extra particles, a board flash and a louder chime. */
-function comboFx() {
+function comboFx(cx, cy) {
   const hue = combo >= 8 ? '#e8604c' : combo >= 5 ? '#f2b441' : '#3fb59a';
-  floatText('COMBO x' + combo + '  ' + comboMult(combo).toFixed(1) + 'x', view.size / 2, view.size / 2, hue, 24);
+  floatText('Combo x' + combo, cx, cy, hue, 24);
   const m = MILESTONES[combo];
   if (!m) return;
   floatText(m, view.size / 2, view.size / 2 - view.cell * 2.2, '#ffffff', 34);
@@ -1854,29 +1854,7 @@ function drawBoard(t) {
     c.fillStyle = tx.color; c.fillText(tx.t, tx.x, tx.y);
   });
   c.globalAlpha = 1;
-  if (bd) drawBreakdown(c, t);
 }
-/** Itemised score card: shows why the points were awarded, fades out by itself. */
-function drawBreakdown(c, t) {
-  const age = t - bd.t0;
-  if (age > 2000) { bd = null; return; }
-  const s = view.cell, lh = Math.max(15, s * 0.5), rows = bd.parts.length, w = Math.min(view.size * 0.9, s * 6.8), h = (rows + 1) * lh + lh * 0.9;
-  const x = (view.size - w) / 2, y = s * 0.5, a = age < 120 ? age / 120 : age > 1600 ? 1 - (age - 1600) / 400 : 1;
-  c.save(); c.globalAlpha = Math.max(0, a) * 0.94; roundRect(c, x, y, w, h, s * 0.22); c.fillStyle = 'rgba(12,14,20,.92)'; c.fill();
-  c.lineWidth = 1.5; c.strokeStyle = 'rgba(242,180,65,.7)'; c.stroke();
-  c.font = '600 ' + Math.round(lh * 0.62) + 'px system-ui, sans-serif'; c.textBaseline = 'middle';
-  bd.parts.forEach((q, i) => {
-    const yy = y + lh * 0.65 + i * lh, bonus = i > 0;
-    c.fillStyle = bonus ? '#f2b441' : '#c9ced8'; c.textAlign = 'left'; c.fillText(q.label, x + s * 0.3, yy);
-    c.fillStyle = '#ffffff'; c.textAlign = 'right'; c.fillText('+' + q.v, x + w - s * 0.3, yy);
-  });
-  const ty = y + lh * 0.65 + rows * lh + lh * 0.15;
-  c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x + s * 0.3, ty - lh * 0.55, w - s * 0.6, 1);
-  c.font = '800 ' + Math.round(lh * 0.8) + 'px system-ui, sans-serif'; c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.fillText('Total', x + s * 0.3, ty + lh * 0.1);
-  c.textAlign = 'right'; c.fillStyle = '#f2b441'; c.fillText('+' + bd.total, x + w - s * 0.3, ty + lh * 0.1);
-  c.restore();
-}
-
 let lastT = 0;
 function frame(t) {
   const dt = Math.min(50, t - (lastT || t)); lastT = t;
@@ -1901,7 +1879,7 @@ function frame(t) {
     if (Math.abs(score - shown) < 1) shown = score;
     $('score').textContent = Math.round(shown);
   }
-  if (grid && (dirty || drag || clears.length || particles.length || texts.length || bd || t < animUntil)) { drawBoard(t); dirty = false; }
+  if (grid && (dirty || drag || clears.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
   requestAnimationFrame(frame);
 }
 function burst(x, y, color, n = 6) {
@@ -1934,7 +1912,7 @@ function placePiece(i, gx, gy) {
   takeSnap();
   const p = tray[i]; tray[i] = null;
   const now = performance.now(), fresh = new Set(), fillBefore = fillRatio();
-  let lines = 0, parts, total, cleared = false;
+  let lines = 0, parts, total, cleared = false, cx = 0, cy = 0;
   const takeNumber = (x, y) => { if (!nums[y][x]) return 0; const v = nums[y][x]; prog.stats.bonus++; nums[y][x] = 0; return v; };
 
   if (p.bomb) {
@@ -1963,8 +1941,9 @@ function placePiece(i, gx, gy) {
     const addCell = (x, y, d) => { const k = y * N + x; if (!doomed.has(k) || doomed.get(k) > d) doomed.set(k, d); };
     rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
     cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
-    let numSum = 0, filled = 0;
-    doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; });
+    let numSum = 0, filled = 0, sx = 0, sy = 0;
+    doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; sx += (k % N) + 0.5; sy += ((k / N) | 0) + 0.5; });
+    if (doomed.size) { cx = sx / doomed.size * view.cell; cy = sy / doomed.size * view.cell; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) filled++;
     const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size });
     parts = sc.parts; total = sc.total;
@@ -1977,18 +1956,20 @@ function placePiece(i, gx, gy) {
       combo = sc.combo; gameBestCombo = Math.max(gameBestCombo, combo);
       if (combo > prog.stats.bestCombo) prog.stats.bestCombo = combo;
       if (parts.some(q => q.label === 'Board cleared')) toast('Board cleared  +' + SC.BOARD);
-      const word = lines >= 4 ? 'MASSIVE' : lines === 3 ? 'TRIPLE' : lines === 2 ? 'DOUBLE' : 'CLEAR';
-      floatText(word, view.size / 2, view.size / 2 + view.cell * 0.4, '#f2b441', 22 + Math.min(lines, 4) * 3);
-      if (combo > 1) comboFx();
+      if (combo > 1) comboFx(cx, cy + view.cell * 1.15);
       vibrate(lines >= 3 ? [30, 20, 60, 20, 90] : lines > 1 ? [30, 20, 60] : 40); sfx.clear(lines);
       if (lines > 1) shakeBoard();
       if (lines >= 3 && !calm()) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
       for (let b = 0; b < lines - 1; b++) burst(Math.random() * N, Math.random() * N, p.color, 6);
     } else { combo = 0; movesSinceClear++; noteMove(false); vibrate(15); sfx.place(); }
   }
-  // feedback: a floating total for quiet moves, an itemised card whenever more than the placement was earned
-  if (parts.length > 1 && settings.detail) { bd = { parts, total, t0: now }; kick(2000); }
-  else floatText('+' + total, (gx + p.w / 2) * view.cell, (gy + p.h / 2) * view.cell, total >= 20 ? '#f2b441' : '#ffffff', total >= 20 ? 24 : 18);
+  // feedback like Block Blast: a big number and a praise word where lines cleared, a small number for quiet moves.
+  // The itemised breakdown is kept for a tap on the SCORE box, so nothing covers the board.
+  lastMove = { parts, total };
+  if (lines) {
+    floatText('+' + total, cx, cy, '#f2b441', 30 + Math.min(lines, 4) * 6);
+    floatText(['', 'Good!', 'Great!', 'Excellent!', 'Amazing!', 'Unbelievable!'][Math.min(lines, 5)], cx, cy - view.cell * 1.15, '#ffffff', 24 + Math.min(lines, 4) * 3);
+  } else floatText('+' + total, (gx + p.w / 2) * view.cell, (gy + p.h / 2) * view.cell, total >= 20 ? '#f2b441' : '#ffffff', total >= 20 ? 24 : 18);
   if (total >= 15 && !calm()) { const e = $('score').parentNode; e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
   tickNumbers(fresh);
   score += total;
@@ -3155,6 +3136,7 @@ Object.keys(THEMES).forEach(t => {
   b.onclick = () => { settings.theme = t; applyLook(); syncSettingsUi(); saveSettings(); }; $('themes').appendChild(b);
 });
 $('diffSel').addEventListener('change', e => { settings.diff = PROFILES.some(q => q.id === e.target.value) ? e.target.value : 'auto'; saveSettings(); syncSettingsUi(); toast('Difficulty: ' + diffName()); });
+$('score').parentNode.addEventListener('click', () => { if (lastMove && state === 'play') { const short = l => l.replace('Piece placed', 'Piece').replace(/Rows? cleared( x\d)?/, m => 'Row' + (m.match(/ x\d/) || [''])[0]).replace(/Columns? cleared( x\d)?/, m => 'Col' + (m.match(/ x\d/) || [''])[0]).replace(' clear bonus', ' bonus').replace('Row + column bonus', 'Cross').replace(/ \(.*\)/, ''); toast(lastMove.parts.map(q => short(q.label) + ' +' + q.v).join('  ') + '  = ' + lastMove.total); } });
 $('turnCheck').addEventListener('click', async () => {
   const b = $('turnCheck'); b.disabled = true; turnTest = 'Requesting credentials...'; renderTurnStatus();
   const relays = await getTurnServers('user');
