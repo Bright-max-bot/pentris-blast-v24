@@ -947,7 +947,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
     <h3 class="sec-title blk">Credits</h3>
     <div class="kv blk">
       <div><span>Design and development</span><span id="aDev"></span></div>
-      <div><span>Art, effects and sound</span><span>Original, generated in code</span></div>
+      <div><span>Art, effects and sound</span><span>Kian Navarro</span></div>
     </div>
     <p class="ab-fine blk">Acknowledgements: multiplayer relay connectivity is provided by the Metered TURN service. The game uses only standard web technologies (Canvas, Web Audio and WebRTC) and no third-party code libraries.</p>
 
@@ -4358,7 +4358,7 @@ function renderAbout() {
   $('aSkins').textContent = SKINS.length + ' skins to unlock, many with their own particle effects and sounds. Rarer skins are harder to earn.';
   $('aDev').textContent = ABOUT.developer;
   const yr = Math.max(ABOUT.since, +String(APP.build).slice(0, 4) || ABOUT.since);
-  $('aCopy').textContent = '© ' + (yr > ABOUT.since ? ABOUT.since + '-' + yr : ABOUT.since) + ' ' + ABOUT.developer + '. All rights reserved. Pentris Blast and its original artwork, sounds and code are owned by their creator.';
+  $('aCopy').textContent = '© ' + (yr > ABOUT.since ? ABOUT.since + '-' + yr : ABOUT.since) + ' ' + ABOUT.developer + '. All rights reserved. PixelStudio and its original artwork, sounds and code are owned by their creator.';
   $('aDisplay').textContent = innerWidth + ' x ' + innerHeight + ' @' + (window.devicePixelRatio || 1).toFixed(1) + 'x';
   $('aHaptics').textContent = canVibrate ? 'Supported' : 'Not supported';
   document.querySelectorAll('#about .blk').forEach((el, i) => el.style.setProperty('--i', i));
