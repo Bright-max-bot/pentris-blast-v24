@@ -442,6 +442,16 @@ select.name-in { appearance: auto; color-scheme: dark; }
 .news h4 span { font: 600 11px var(--mono); color: var(--accent); }
 .news ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .news li::marker { color: var(--accent); }
+
+/* skin rarity and challenge previews */
+.skin-head { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; margin: 16px 2px 0; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rc, var(--muted)); }
+.skin-head em { font: 500 11px var(--mono); letter-spacing: 0; color: var(--muted); }
+.skin-head[data-rar="1"], .skin[data-rar="1"] { --rc: #5bb8ff; } .skin-head[data-rar="2"], .skin[data-rar="2"] { --rc: #b57bee; } .skin-head[data-rar="3"], .skin[data-rar="3"] { --rc: #f5c542; }
+.skin[data-rar="1"], .skin[data-rar="2"], .skin[data-rar="3"] { border-color: color-mix(in srgb, var(--rc) 45%, var(--line)); }
+.skin[data-rar="3"]:not(.locked) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 50%, transparent), 0 0 18px color-mix(in srgb, var(--rc) 25%, transparent); }
+.skin.on { border-color: var(--accent); }
+.ch .rwcv { flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--bg); }
+.ch .rwcv.dim { opacity: .55; }
 </style>
 </head>
 <body>
@@ -684,7 +694,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
 <section id="skins" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-skins">
   <div class="panel">
     <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-skins">Skins</h2></header>
-    <p class="lead">Finish a challenge to unlock a skin, then equip it.</p>
+    <p class="lead">Complete a challenge to unlock its skin. Rarer skins are harder to earn and have their own sparkle when you clear lines.</p>
     <div id="skinList"></div>
   </div>
 </section>
@@ -783,7 +793,7 @@ select.name-in { appearance: auto; color-scheme: dark; }
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.6.0', build: '2026-11-15' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.7.0', build: '2026-11-15' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -1026,11 +1036,46 @@ const SKINS = [
   { id: 'lava', name: 'Lava', chal: 'h2' },
   { id: 'sunset', name: 'Sunset', chal: 'h3' },
   { id: 'obsidian', name: 'Obsidian', chal: 'x2' },
-  { id: 'prism', name: 'Prism', chal: 'x1' }
+  { id: 'prism', name: 'Prism', chal: 'x1' },
+  { id: 'jade', name: 'Jade', chal: 'n2' },
+  { id: 'marble', name: 'Marble', chal: 'h1' },
+  { id: 'steel', name: 'Steel', chal: 'h5' },
+  { id: 'aurora', name: 'Aurora', chal: 'h4' },
+  { id: 'toxic', name: 'Toxic', chal: 'h6' },
+  { id: 'royal', name: 'Royal', chal: 'v1' },
+  { id: 'facet', name: 'Facet', chal: 'v3' },
+  { id: 'crystal', name: 'Crystal', chal: 'v4' },
+  { id: 'inferno', name: 'Inferno', chal: 'x3' },
+  { id: 'void', name: 'Void', chal: 'x6' },
+  { id: 'diamond', name: 'Diamond', chal: 'x7' },
+  { id: 'celestial', name: 'Celestial', chal: 'x9' }
 ];
+/** Rarity follows how hard the unlock is. Rarer skins also burst in their own colours when lines clear. */
+const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary'];
+function skinRarity(sk) {
+  if (sk.chal) { const t = CH[sk.chal].tier; return t >= 4 ? 3 : t >= 2 ? 2 : 1; }
+  return sk.id === 'galaxy' || sk.id === 'gold' ? 1 : 0;
+}
+const SKIN_FX = {
+  candy: ['#ff9ec4', '#ffffff'], gold: ['#fff1a8', '#f5c542', '#b8860b'], neon: ['#ffffff', '#7dfbff'], galaxy: ['#ffffff', '#b9a6ff', '#6c8cff'],
+  ice: ['#eaf8ff', '#a9dcff'], bubble: ['#cfefff', '#ffffff'], circuit: ['#7affc2', '#ffffff'], jade: ['#8fe3b5', '#d9ffe9'],
+  lava: ['#ffb347', '#ff5a1f', '#ffe08a'], sunset: ['#ffd1a0', '#ff8a5c'], marble: ['#ffffff', '#cfd3da'], steel: ['#e3e8ee', '#9aa5b3'],
+  aurora: ['#5fffc6', '#7a9bff', '#d28bff'], toxic: ['#b8ff3d', '#6dff7a'], royal: ['#f5c542', '#fff1a8'], facet: ['#ffffff', '#ffd6e0'], crystal: ['#d8fff6', '#7affd9'],
+  obsidian: ['#cfd6ff', '#7a86ff'], prism: ['#ff5d73', '#ffb347', '#f6f06a', '#5fe3a1', '#5bb8ff', '#b57bee'],
+  inferno: ['#ffd54a', '#ff7a1a', '#ff3d1a'], void: ['#b78bff', '#6a3dd1', '#e9d8ff'], diamond: ['#ffffff', '#bfe9ff', '#ffd6f5'], celestial: ['#fff1a8', '#ffffff', '#ffd36b']
+};
 
+/** Skins attached to challenges that were already completed (including before those skins existed). */
+function grantEarned(quiet) {
+  CHALLENGES.forEach(c => {
+    if (c.reward && prog.chal[c.id] && !prog.unlocked[c.reward]) {
+      prog.unlocked[c.reward] = true; Store.touch(true);
+      if (!quiet) toast('Skin unlocked: ' + SKINS.find(k => k.id === c.reward).name);
+    }
+  });
+}
 function checkUnlocks() {
-  checkChallenges();
+  checkChallenges(); grantEarned();
   SKINS.forEach(sk => {
     if (!sk.chal && !prog.unlocked[sk.id] && sk.get() >= sk.need) {
       prog.unlocked[sk.id] = true;
@@ -1045,7 +1090,7 @@ function checkUnlocks() {
    Challenges: per-game objectives in five tiers. Each pays out once.
    ========================================================================== */
 const TIERS = ['Easy', 'Normal', 'Hard', 'Very hard', 'Extremely hard'];
-const newG = () => ({ moves: 0, lines: 0, bombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0 });
+const newG = () => ({ moves: 0, lines: 0, bombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0 });
 let G = newG();   // live statistics of the current game
 const CHALLENGES = [
   { id: 'e1', tier: 0, title: 'Warm up',        goal: 'Clear 5 lines in one game',                       need: 5,    val: () => G.lines,                     reward: 'ice' },
@@ -1053,18 +1098,34 @@ const CHALLENGES = [
   { id: 'e3', tier: 0, title: 'Long shot',      goal: 'Clear a line using a 5-block bar',                need: 1,    val: () => G.line5 },
   { id: 'e4', tier: 0, title: 'Square deal',    goal: 'Clear a line using a 3 x 3 block',                need: 1,    val: () => G.sq3 },
   { id: 'n1', tier: 1, title: 'Climbing',       goal: 'Score 800 points in one game',                    need: 800,  val: () => score,                       reward: 'circuit' },
-  { id: 'n2', tier: 1, title: 'Line cook',      goal: 'Clear 12 lines in one game',                      need: 12,   val: () => G.lines },
+  { id: 'n2', tier: 1, title: 'Line cook',      goal: 'Clear 12 lines in one game',                      need: 12,   val: () => G.lines,                     reward: 'jade' },
   { id: 'n3', tier: 1, title: 'Clean run',      goal: 'Score 500 points without using a bomb',           need: 500,  val: () => G.bombs ? 0 : score,         reward: 'bubble' },
-  { id: 'h1', tier: 2, title: 'High roller',    goal: 'Score 2000 points in one game',                   need: 2000, val: () => score },
+  { id: 'h1', tier: 2, title: 'High roller',    goal: 'Score 2000 points in one game',                   need: 2000, val: () => score,                       reward: 'marble' },
   { id: 'h2', tier: 2, title: 'On a roll',      goal: 'Clear lines on 4 moves in a row',                 need: 4,    val: () => gameBestCombo,               reward: 'lava' },
   { id: 'h3', tier: 2, title: 'Tight squeeze',  goal: 'Place 10 blocks while the board is 60% full',     need: 10,   val: () => G.crowded,                   reward: 'sunset' },
-  { id: 'v1', tier: 3, title: 'Chain reaction', goal: 'Reach a x6 combo',                                need: 6,    val: () => gameBestCombo },
+  { id: 'v1', tier: 3, title: 'Chain reaction', goal: 'Reach a x6 combo',                                need: 6,    val: () => gameBestCombo,               reward: 'royal' },
   { id: 'v2', tier: 3, title: 'Sprint',         goal: 'Clear 6 lines within your first 15 blocks',       need: 6,    val: () => G.early },
-  { id: 'v3', tier: 3, title: 'Master',         goal: 'Score 4000 points in one game',                   need: 4000, val: () => score },
+  { id: 'v3', tier: 3, title: 'Master',         goal: 'Score 4000 points in one game',                   need: 4000, val: () => score,                       reward: 'facet' },
   { id: 'x1', tier: 4, title: 'Legend',         goal: 'Score 7000 points in one game',                   need: 7000, val: () => score,                       reward: 'prism' },
   { id: 'x2', tier: 4, title: 'Unbroken',       goal: 'Reach a x9 combo',                                need: 9,    val: () => gameBestCombo,               reward: 'obsidian' },
-  { id: 'x3', tier: 4, title: 'Pressure',       goal: 'Place 25 blocks while the board is 60% full',     need: 25,   val: () => G.crowded },
+  { id: 'x3', tier: 4, title: 'Pressure',       goal: 'Place 25 blocks while the board is 60% full',     need: 25,   val: () => G.crowded,                   reward: 'inferno' },
   { id: 'x4', tier: 4, title: 'Marathon',       goal: 'Clear 40 lines in one game',                      need: 40,   val: () => G.lines },
+  { id: 'e5', tier: 0, title: 'Double trouble', goal: 'Clear 2 lines with one block', need: 2, val: () => G.multi },
+  { id: 'e6', tier: 0, title: 'Number crunch', goal: 'Collect 2 number bonuses in one game', need: 2, val: () => G.nums },
+  { id: 'n4', tier: 1, title: 'Triple threat', goal: 'Clear 3 lines with one block', need: 3, val: () => G.multi },
+  { id: 'n5', tier: 1, title: 'Bomb squad', goal: 'Detonate 2 bombs in one game', need: 2, val: () => G.bombs },
+  { id: 'n6', tier: 1, title: 'Rising star', goal: 'Score 1200 points in one game', need: 1200, val: () => score },
+  { id: 'h4', tier: 2, title: 'Quad clear', goal: 'Clear 4 lines with one block', need: 4, val: () => G.multi, reward: 'aurora' },
+  { id: 'h5', tier: 2, title: 'Clean sweep', goal: 'Empty the whole board once', need: 1, val: () => G.sweeps, reward: 'steel' },
+  { id: 'h6', tier: 2, title: 'Bonus hunter', goal: 'Collect 6 number bonuses in one game', need: 6, val: () => G.nums, reward: 'toxic' },
+  { id: 'h7', tier: 2, title: 'Three grand', goal: 'Score 3000 points in one game', need: 3000, val: () => score },
+  { id: 'v4', tier: 3, title: 'Double sweep', goal: 'Empty the whole board twice in one game', need: 2, val: () => G.sweeps, reward: 'crystal' },
+  { id: 'v5', tier: 3, title: 'Combo king', goal: 'Reach a x8 combo', need: 8, val: () => gameBestCombo },
+  { id: 'v6', tier: 3, title: 'Heavy hitter', goal: 'Score 5500 points in one game', need: 5500, val: () => score },
+  { id: 'x6', tier: 4, title: 'Perfectionist', goal: 'Empty the whole board 3 times in one game', need: 3, val: () => G.sweeps, reward: 'void' },
+  { id: 'x7', tier: 4, title: 'Ten thousand', goal: 'Score 10000 points in one game', need: 10000, val: () => score, reward: 'diamond' },
+  { id: 'x8', tier: 4, title: 'Five at once', goal: 'Clear 5 lines with one block', need: 5, val: () => G.multi },
+  { id: 'x9', tier: 4, title: 'Unstoppable', goal: 'Reach a x12 combo', need: 12, val: () => gameBestCombo, reward: 'celestial' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 2500 points without using a bomb',          need: 2500, val: () => G.bombs ? 0 : score }
 ];
 const CH = Object.fromEntries(CHALLENGES.map(c => [c.id, c]));
@@ -1074,6 +1135,7 @@ function trackGame(p, lines) {
   if (p.bomb) { G.bombs++; return; }
   G.moves++; G.lines += lines; prog.stats.blocks++;
   if (lines) {
+    G.multi = Math.max(G.multi || 0, lines);
     if (p.cells.length === 5 && (p.w === 1 || p.h === 1)) G.line5++;
     if (p.cells.length === 9 && p.w === 3 && p.h === 3) G.sq3++;
     if (G.moves <= 15) G.early += lines;
@@ -1083,7 +1145,7 @@ function trackGame(p, lines) {
 function checkChallenges() {
   CHALLENGES.forEach(c => {
     if (prog.chal[c.id]) return;
-    const v = Math.min(c.need, c.val());
+    const v = Math.min(c.need, c.val() || 0);
     if (v > (prog.cbest[c.id] || 0)) prog.cbest[c.id] = v;
     if (v >= c.need) completeChallenge(c);
   });
@@ -1753,7 +1815,178 @@ const SKIN_PAINTERS = {
       .forEach(([x, y, r]) => { g.beginPath(); g.arc(s * x, s * y, s * r, 0, 7); g.fill(); });
     g.restore();
     roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.strokeStyle = c; g.globalAlpha = 0.7; g.lineWidth = Math.max(1.5, s * 0.045); g.stroke(); g.globalAlpha = 1;
-  }
+  },
+  jade(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.2); g.clip();
+    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, shade(c, 0.45)); gr.addColorStop(0.5, shade(c, -0.05)); gr.addColorStop(1, shade(c, -0.42));
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    g.globalAlpha = 0.24; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(s * 0.35, s * 0.3, s * 0.34, s * 0.16, -0.5, 0, 7); g.fill();
+    g.globalAlpha = 0.2; g.fillStyle = shade(c, -0.65); g.beginPath(); g.ellipse(s * 0.68, s * 0.72, s * 0.3, s * 0.14, -0.4, 0, 7); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(255,255,255,.38)'; g.lineWidth = Math.max(1, s * 0.025); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(s * 0.1, s * 0.72); g.bezierCurveTo(s * 0.3, s * 0.5, s * 0.5, s * 0.82, s * 0.9, s * 0.4); g.stroke();
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.2); g.strokeStyle = shade(c, -0.58); g.lineWidth = Math.max(1.5, s * 0.06); g.stroke();
+    roundRect(g, s * 0.1, s * 0.1, s * 0.8, s * 0.8, s * 0.14); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = Math.max(1, s * 0.03); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(s * 0.27, s * 0.22, s * 0.1, s * 0.05, -0.6, 0, 7); g.fill();
+  },
+  marble(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.clip();
+    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#fbfbfd'); gr.addColorStop(1, '#d6d9e1'); g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    g.globalAlpha = 0.26; g.fillStyle = c; g.fillRect(0, 0, s, s); g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(80,86,102,.55)'; g.lineWidth = Math.max(1, s * 0.03); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(s * 0.05, s * 0.35); g.bezierCurveTo(s * 0.3, s * 0.2, s * 0.45, s * 0.6, s * 0.7, s * 0.45); g.bezierCurveTo(s * 0.82, s * 0.38, s * 0.9, s * 0.5, s, s * 0.42); g.stroke();
+    g.lineWidth = Math.max(0.8, s * 0.018); g.globalAlpha = 0.7;
+    g.beginPath(); g.moveTo(s * 0.4, s * 0.55); g.lineTo(s * 0.32, s * 0.86); g.moveTo(s * 0.62, s * 0.46); g.lineTo(s * 0.7, s * 0.12); g.stroke(); g.globalAlpha = 1;
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.1); g.strokeStyle = shade(c, -0.15); g.lineWidth = Math.max(1.5, s * 0.07); g.stroke();
+    roundRect(g, s * 0.1, s * 0.1, s * 0.8, s * 0.8, s * 0.06); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(1, s * 0.03); g.stroke();
+  },
+  steel(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.12); g.clip();
+    const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#e6eaf0'); gr.addColorStop(0.5, '#9aa3b0'); gr.addColorStop(1, '#656e7d'); g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1;
+    for (let y = s * 0.08; y < s; y += Math.max(2, s * 0.07)) { g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke(); }
+    g.fillStyle = c; g.fillRect(0, s * 0.4, s, s * 0.2);
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(0, s * 0.4, s, s * 0.04); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, s * 0.56, s, s * 0.04);
+    g.restore();
+    [[0.17, 0.17], [0.83, 0.17], [0.17, 0.83], [0.83, 0.83]].forEach(([x, y]) => {
+      const r = s * 0.065, rg = g.createRadialGradient(s * x - r * 0.3, s * y - r * 0.3, 0, s * x, s * y, r);
+      rg.addColorStop(0, '#fff'); rg.addColorStop(1, '#6b7482'); g.fillStyle = rg; g.beginPath(); g.arc(s * x, s * y, r, 0, 7); g.fill();
+    });
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.12); g.strokeStyle = 'rgba(28,34,44,.85)'; g.lineWidth = Math.max(1.5, s * 0.055); g.stroke();
+  },
+  aurora(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.clip();
+    const bg = g.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#071428'); bg.addColorStop(1, '#14103f'); g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    [['#34f5b0', 0.3], [c, 0.55], ['#a779ff', 0.78]].forEach(([col, y], i) => {
+      const gr = g.createLinearGradient(0, y * s - s * 0.2, 0, y * s + s * 0.3); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = 0.72; g.fillStyle = gr; g.beginPath(); g.moveTo(0, y * s);
+      g.bezierCurveTo(s * 0.3, y * s - s * 0.2 + i * s * 0.05, s * 0.6, y * s + s * 0.2, s, y * s - s * 0.05); g.lineTo(s, y * s + s * 0.25);
+      g.bezierCurveTo(s * 0.6, y * s + s * 0.4, s * 0.3, y * s + s * 0.1, 0, y * s + s * 0.25); g.closePath(); g.fill();
+    });
+    g.globalAlpha = 1; g.fillStyle = '#fff';
+    [[0.15, 0.2, 0.025], [0.8, 0.14, 0.03], [0.55, 0.9, 0.02], [0.9, 0.7, 0.02], [0.3, 0.85, 0.025]].forEach(([x, y, r]) => { g.beginPath(); g.arc(s * x, s * y, s * r, 0, 7); g.fill(); });
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.strokeStyle = 'rgba(130,255,220,.75)'; g.lineWidth = Math.max(1.5, s * 0.045); g.stroke();
+  },
+  toxic(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.clip();
+    const bg = g.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#12240f'); bg.addColorStop(1, '#050a05'); g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    const sl = g.createLinearGradient(0, 0, 0, s * 0.7); sl.addColorStop(0, '#d6ff5a'); sl.addColorStop(1, '#6fe024');
+    g.fillStyle = sl; g.beginPath(); g.moveTo(0, 0); g.lineTo(s, 0); g.lineTo(s, s * 0.28);
+    g.quadraticCurveTo(s * 0.88, s * 0.34, s * 0.82, s * 0.28); g.lineTo(s * 0.78, s * 0.56); g.quadraticCurveTo(s * 0.72, s * 0.64, s * 0.66, s * 0.56); g.lineTo(s * 0.62, s * 0.3);
+    g.quadraticCurveTo(s * 0.45, s * 0.4, s * 0.36, s * 0.3); g.lineTo(s * 0.32, s * 0.44); g.quadraticCurveTo(s * 0.26, s * 0.5, s * 0.2, s * 0.44); g.lineTo(s * 0.17, s * 0.28);
+    g.quadraticCurveTo(s * 0.08, s * 0.34, 0, s * 0.28); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(s * 0.06, s * 0.05, s * 0.5, s * 0.04);
+    g.strokeStyle = 'rgba(190,255,90,.8)'; g.lineWidth = Math.max(1, s * 0.03);
+    [[0.3, 0.78, 0.09], [0.6, 0.86, 0.06], [0.74, 0.72, 0.075]].forEach(([x, y, r]) => { g.beginPath(); g.arc(s * x, s * y, s * r, 0, 7); g.stroke(); });
+    g.restore();
+    g.save(); g.shadowColor = c; g.shadowBlur = s * 0.16; roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.14); g.strokeStyle = c; g.lineWidth = Math.max(1.5, s * 0.06); g.stroke(); g.restore();
+  },
+  royal(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.12); g.clip();
+    const bg = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.75); bg.addColorStop(0, shade(c, -0.25)); bg.addColorStop(1, shade(c, -0.7)); g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    g.strokeStyle = 'rgba(245,197,66,.18)'; g.lineWidth = 1;
+    for (let i = -2; i < 6; i++) { g.beginPath(); g.moveTo(i * s * 0.25, 0); g.lineTo(i * s * 0.25 + s, s); g.moveTo(i * s * 0.25 + s, 0); g.lineTo(i * s * 0.25, s); g.stroke(); }
+    g.restore();
+    const gold = g.createLinearGradient(0, 0, s, s); gold.addColorStop(0, '#fff1a8'); gold.addColorStop(0.5, '#d4a017'); gold.addColorStop(1, '#fff1a8');
+    roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.12); g.strokeStyle = gold; g.lineWidth = Math.max(2, s * 0.08); g.stroke();
+    roundRect(g, s * 0.17, s * 0.17, s * 0.66, s * 0.66, s * 0.05); g.strokeStyle = 'rgba(245,197,66,.7)'; g.lineWidth = Math.max(1, s * 0.025); g.stroke();
+    g.fillStyle = gold;
+    [[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].forEach(([x, y]) => { g.beginPath(); g.arc(s * x, s * y, s * 0.045, 0, 7); g.fill(); });
+    g.beginPath(); g.moveTo(s * 0.5, s * 0.27); g.lineTo(s * 0.73, s * 0.5); g.lineTo(s * 0.5, s * 0.73); g.lineTo(s * 0.27, s * 0.5); g.closePath();
+    const gem = g.createLinearGradient(s * 0.3, s * 0.3, s * 0.7, s * 0.7); gem.addColorStop(0, shade(c, 0.7)); gem.addColorStop(1, shade(c, -0.1)); g.fillStyle = gem; g.fill();
+    g.strokeStyle = gold; g.lineWidth = Math.max(1.2, s * 0.035); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(s * 0.5, s * 0.33); g.lineTo(s * 0.58, s * 0.45); g.lineTo(s * 0.42, s * 0.45); g.closePath(); g.fill();
+  },
+  facet(g, s, c) {
+    const m = s * 0.2, o = 1, t = s * 0.3;
+    const oct = [[m, o], [s - m, o], [s - o, m], [s - o, s - m], [s - m, s - o], [m, s - o], [o, s - m], [o, m]];
+    const tab = [[t, t], [s - t, t], [s - t, s - t], [t, s - t]];
+    const poly = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); };
+    poly(oct, c);
+    poly([oct[0], oct[1], tab[1], tab[0]], shade(c, 0.55)); poly([oct[1], oct[2], oct[3], tab[2], tab[1]], shade(c, -0.05));
+    poly([oct[3], oct[4], oct[5], tab[3], tab[2]], shade(c, -0.45)); poly([oct[5], oct[6], oct[7], oct[0], tab[0], tab[3]], shade(c, 0.2));
+    const tg = g.createLinearGradient(t, t, s - t, s - t); tg.addColorStop(0, shade(c, 0.75)); tg.addColorStop(1, shade(c, 0.1)); poly(tab, tg);
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1, s * 0.03); g.lineJoin = 'round';
+    g.beginPath(); oct.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
+    g.beginPath(); tab.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
+    tab.forEach((p, i) => { const q = [oct[(i * 2 + 1) % 8], oct[(i * 2 + 2) % 8]][0]; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); });
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(s * 0.4, s * 0.38, s * 0.04, 0, 7); g.fill();
+  },
+  crystal(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.clip();
+    const P = [[0, 0], [s / 2, 0], [s, 0], [s, s / 2], [s, s], [s / 2, s], [0, s], [0, s / 2]];
+    for (let i = 0; i < 8; i++) {
+      const a = P[i], b = P[(i + 1) % 8];
+      g.beginPath(); g.moveTo(s / 2, s / 2); g.lineTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.closePath();
+      g.fillStyle = shade(c, [0.55, 0.1, -0.2, 0.3, -0.4, -0.05, 0.4, 0.15][i]); g.fill();
+    }
+    const gl = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.4); gl.addColorStop(0, 'rgba(255,255,255,.85)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, s, s);
+    g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = Math.max(1, s * 0.025);
+    P.forEach(p => { g.beginPath(); g.moveTo(s / 2, s / 2); g.lineTo(p[0], p[1]); g.stroke(); });
+    g.restore();
+    roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(1.5, s * 0.05); g.stroke();
+  },
+  diamond(g, s, c) {
+    const m = s * 0.22, o = 1, t = s * 0.3;
+    const oct = [[m, o], [s - m, o], [s - o, m], [s - o, s - m], [s - m, s - o], [m, s - o], [o, s - m], [o, m]];
+    const tab = [[t, t], [s - t, t], [s - t, s - t], [t, s - t]];
+    const poly = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); };
+    const tint = (a) => shade(c, a);
+    poly(oct, '#e9f6ff');
+    poly([oct[0], oct[1], tab[1], tab[0]], '#ffffff'); poly([oct[1], oct[2], oct[3], tab[2], tab[1]], '#c9e6ff');
+    poly([oct[3], oct[4], oct[5], tab[3], tab[2]], '#9fc8ee'); poly([oct[5], oct[6], oct[7], oct[0], tab[0], tab[3]], '#dff0ff');
+    g.globalAlpha = 0.28; poly([oct[1], oct[2], oct[3], tab[2], tab[1]], tint(0.2)); poly([oct[5], oct[6], oct[7], oct[0], tab[0], tab[3]], tint(0.5)); g.globalAlpha = 1;
+    const tg = g.createLinearGradient(t, t, s - t, s - t); tg.addColorStop(0, '#ffffff'); tg.addColorStop(1, '#bfe3ff'); poly(tab, tg);
+    const rb = g.createLinearGradient(0, 0, s, s); ['#ff7aa8', '#ffd36b', '#7affc2', '#6fc3ff', '#c08bff'].forEach((col, i, a) => rb.addColorStop(i / (a.length - 1), col));
+    g.strokeStyle = rb; g.lineWidth = Math.max(1.4, s * 0.05); g.lineJoin = 'round';
+    g.beginPath(); oct.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
+    g.strokeStyle = 'rgba(120,170,220,.7)'; g.lineWidth = Math.max(1, s * 0.025);
+    g.beginPath(); tab.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
+    const sx = s * 0.34, sy = s * 0.34, r = s * 0.17; g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath();
+    g.moveTo(sx, sy - r); g.quadraticCurveTo(sx, sy, sx + r, sy); g.quadraticCurveTo(sx, sy, sx, sy + r); g.quadraticCurveTo(sx, sy, sx - r, sy); g.quadraticCurveTo(sx, sy, sx, sy - r); g.fill();
+  },
+  inferno(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.clip();
+    const bg = g.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#1a0806'); bg.addColorStop(1, '#5a1405'); g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    const flame = (x, w, h, col) => { g.beginPath(); g.moveTo(x - w, s); g.bezierCurveTo(x - w, s - h * 0.5, x - w * 0.2, s - h * 0.55, x, s - h); g.bezierCurveTo(x + w * 0.2, s - h * 0.55, x + w, s - h * 0.5, x + w, s); g.closePath(); g.fillStyle = col; g.fill(); };
+    const fg = g.createLinearGradient(0, s * 0.2, 0, s); fg.addColorStop(0, c); fg.addColorStop(0.5, '#ff5a1f'); fg.addColorStop(1, '#ffb02e');
+    flame(s * 0.25, s * 0.2, s * 0.62, fg); flame(s * 0.72, s * 0.22, s * 0.7, fg); flame(s * 0.5, s * 0.26, s * 0.88, fg);
+    const ig = g.createLinearGradient(0, s * 0.3, 0, s); ig.addColorStop(0, '#ffe27a'); ig.addColorStop(1, '#fff6c8');
+    flame(s * 0.5, s * 0.13, s * 0.5, ig); flame(s * 0.25, s * 0.09, s * 0.3, ig); flame(s * 0.72, s * 0.1, s * 0.34, ig);
+    g.fillStyle = '#ffd54a'; [[0.16, 0.25, 0.02], [0.84, 0.3, 0.025], [0.6, 0.12, 0.018]].forEach(([x, y, r]) => { g.beginPath(); g.arc(s * x, s * y, s * r, 0, 7); g.fill(); });
+    g.restore();
+    g.save(); g.shadowColor = '#ff6a1a'; g.shadowBlur = s * 0.14; roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.14); g.strokeStyle = '#ff8a2e'; g.lineWidth = Math.max(1.5, s * 0.055); g.stroke(); g.restore();
+  },
+  void(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.clip();
+    const bg = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.75); bg.addColorStop(0, '#000'); bg.addColorStop(0.5, '#0b0420'); bg.addColorStop(1, '#17083a'); g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    g.translate(s / 2, s / 2); g.rotate(-0.5);
+    [[0.44, 0.15, c, 0.85], [0.36, 0.11, '#b07cff', 0.8], [0.28, 0.08, '#f1e4ff', 0.9]].forEach(([rx, ry, col, a]) => {
+      g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = Math.max(1.2, s * 0.045); g.beginPath(); g.ellipse(0, 0, s * rx, s * ry, 0, 0, 7); g.stroke();
+    });
+    g.globalAlpha = 1; g.rotate(0.5); g.translate(-s / 2, -s / 2);
+    g.fillStyle = '#000'; g.beginPath(); g.arc(s / 2, s / 2, s * 0.17, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(1, s * 0.025); g.beginPath(); g.arc(s / 2, s / 2, s * 0.17, 0, 7); g.stroke();
+    g.fillStyle = '#fff'; [[0.15, 0.2, 0.02], [0.85, 0.82, 0.025], [0.8, 0.15, 0.015], [0.2, 0.85, 0.018]].forEach(([x, y, r]) => { g.beginPath(); g.arc(s * x, s * y, s * r, 0, 7); g.fill(); });
+    g.restore();
+    g.save(); g.shadowColor = c; g.shadowBlur = s * 0.14; roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.16); g.strokeStyle = '#a56cff'; g.lineWidth = Math.max(1.5, s * 0.05); g.stroke(); g.restore();
+  },
+  celestial(g, s, c) {
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, s * 0.14); g.clip();
+    const bg = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.75); bg.addColorStop(0, '#4b3aa8'); bg.addColorStop(1, '#0b0724'); g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    g.translate(s / 2, s / 2);
+    for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.fillStyle = 'rgba(255,214,107,.3)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-s * 0.07, -s * 0.7); g.lineTo(s * 0.07, -s * 0.7); g.closePath(); g.fill(); }
+    g.translate(-s / 2, -s / 2);
+    g.strokeStyle = c; g.globalAlpha = 0.8; g.lineWidth = Math.max(1.5, s * 0.05); g.beginPath(); g.arc(s / 2, s / 2, s * 0.27, 0, 7); g.stroke(); g.globalAlpha = 1;
+    const gold = g.createLinearGradient(0, 0, s, s); gold.addColorStop(0, '#fff7c2'); gold.addColorStop(1, '#e0a91c');
+    const star = (r, ir) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, rr = i % 2 ? ir : r; g.lineTo(s / 2 + Math.cos(a) * rr, s / 2 + Math.sin(a) * rr); } g.closePath(); };
+    star(s * 0.24, s * 0.08); g.fillStyle = gold; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, s * 0.02); g.stroke();
+    g.fillStyle = '#fff'; [[0.14, 0.2, 0.022], [0.86, 0.18, 0.018], [0.8, 0.86, 0.024], [0.18, 0.82, 0.018]].forEach(([x, y, r]) => { g.beginPath(); g.arc(s * x, s * y, s * r, 0, 7); g.fill(); });
+    g.restore();
+    roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.14); g.strokeStyle = gold; g.lineWidth = Math.max(2, s * 0.06); g.stroke();
+  },
 };
 function paintSkin(id, g, s, c) { (SKIN_PAINTERS[id] || SKIN_PAINTERS.classic)(g, s, c); }
 function paintBomb(g, s) {
@@ -1965,9 +2198,11 @@ function frame(t) {
 function burst(x, y, color, n = 6) {
   if (particles.length > CFG.MAX_PARTICLES || calm()) return;
   if (color === 'bomb') color = '#e8604c';
+  const fx = SKIN_FX[skin], legend = fx && SKINS.some(k => k.id === skin && skinRarity(k) === 3);
+  if (legend) n = Math.round(n * 1.5);
   for (let i = 0; i < n; i++) particles.push({
     x: (x + 0.5) * view.cell, y: (y + 0.5) * view.cell, vx: (Math.random() - 0.5) * view.cell * 0.2, vy: (Math.random() - 0.8) * view.cell * 0.2,
-    life: 1, color, sz: view.cell * (0.1 + Math.random() * 0.12) });
+    life: 1, color: fx && Math.random() < 0.75 ? fx[(Math.random() * fx.length) | 0] : color, sz: view.cell * (0.1 + Math.random() * 0.12) });
 }
 const floatText = (t, x, y, color = '#fff', size = 20) => texts.push({ t, x, y, life: 1, color, size });
 let toastTimer;
@@ -1993,7 +2228,7 @@ function placePiece(i, gx, gy) {
   const p = tray[i]; tray[i] = null;
   const now = performance.now(), fresh = new Set(), fillBefore = fillRatio();
   let lines = 0, parts, total, cleared = false, cx = 0, cy = 0;
-  const takeNumber = (x, y) => { if (!nums[y][x]) return 0; const v = nums[y][x]; prog.stats.bonus++; nums[y][x] = 0; return v; };
+  const takeNumber = (x, y) => { if (!nums[y][x]) return 0; const v = nums[y][x]; prog.stats.bonus++; G.nums++; nums[y][x] = 0; return v; };
 
   if (p.bomb) {
     let n = 0, numSum = 0;
@@ -2035,7 +2270,7 @@ function placePiece(i, gx, gy) {
       });
       combo = sc.combo; gameBestCombo = Math.max(gameBestCombo, combo);
       if (combo > prog.stats.bestCombo) prog.stats.bestCombo = combo;
-      if (parts.some(q => q.label === 'Board cleared')) toast('Board cleared  +' + SC.BOARD);
+      if (parts.some(q => q.label === 'Board cleared')) { G.sweeps++; toast('Board cleared  +' + SC.BOARD); }
       if (combo > 1) comboFx(cx, cy + view.cell * 1.15);
       vibrate(lines >= 3 ? [30, 20, 60, 20, 90] : lines > 1 ? [30, 20, 60] : 40); sfx.clear(lines);
       if (lines > 1) shakeBoard();
@@ -2253,7 +2488,7 @@ function detonate(gx, gy) {
     const x = gx + dx, y = gy + dy;
     if (x < 0 || y < 0 || x >= N || y >= N || !grid[y][x]) continue;
     n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0;
-    if (nums[y][x]) { bonus += nums[y][x] * 10; prog.stats.bonus++; nums[y][x] = 0; }
+    if (nums[y][x]) { bonus += nums[y][x] * 10; prog.stats.bonus++; G.nums++; nums[y][x] = 0; }
   }
   if (!n) { toast('Nothing to clear there'); aim.set = false; kick(); return; }
   aim = null; snap = null; G.bombs++; prog.stats.bombs++;
@@ -3064,6 +3299,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.7.0', t: 'More to unlock', items: ['16 new challenges, up to Extremely hard (34 in total)', '12 new skins, each unlocked by a challenge', 'Skins now have rarities, and rarer ones sparkle in their own colours when you clear lines', 'Earned skins from before are unlocked automatically'] },
   { v: '2.6.0', t: 'Fresh look', items: ['Bright new main menu with glossy buttons and a puzzle logo made of real game blocks', 'Redesigned Multiplayer screen', 'Box blocks (2x2, 3x2, 3x3) show up more often', 'NEXT now always matches the blocks you get', 'Relay always on for multiplayer'] },
   { v: '2.5.0', t: 'Fairer game', items: ['Blocks adapt gently to how you play', 'Block Blast style score pop-ups and combos', 'Pick Beginner to Expert in Settings', 'Better relay setup and connection quality display'] },
   { v: 'Earlier', t: '', items: ['Bombs, numbered cells, skins, challenges, statistics, versus mode and saved progress'] }
@@ -3131,13 +3367,19 @@ function skinReq(sk) {
 }
 function renderSkins() {
   const list = $('skinList'); list.innerHTML = '';
-  SKINS.forEach(sk => {
+  const order = SKINS.map((sk, i) => ({ sk, i, r: skinRarity(sk) })).sort((a, b) => a.r - b.r || a.i - b.i);
+  let lastR = -1;
+  order.forEach(({ sk, r }) => {
+    if (r !== lastR) {
+      lastR = r; const set = order.filter(o => o.r === r), got = set.filter(o => prog.unlocked[o.sk.id]).length;
+      const h = document.createElement('div'); h.className = 'skin-head'; h.dataset.rar = r; h.innerHTML = '<span>' + RARITIES[r] + '</span><em>' + got + '/' + set.length + '</em>'; list.appendChild(h);
+    }
     const open = !!prog.unlocked[sk.id], rq = skinReq(sk), cur = rq.cur, pct = Math.min(1, cur / rq.need);
-    const row = document.createElement('div'); row.className = 'skin' + (open ? '' : ' locked') + (skin === sk.id ? ' on' : '');
+    const row = document.createElement('div'); row.className = 'skin' + (open ? '' : ' locked') + (skin === sk.id ? ' on' : ''); row.dataset.rar = r;
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; row.appendChild(cv);
     const info = document.createElement('div'); info.className = 'info';
     const nm = document.createElement('b'); nm.textContent = sk.name; info.appendChild(nm);
-    const sub = document.createElement('small'); sub.textContent = open ? 'Unlocked' : rq.task; info.appendChild(sub);
+    const sub = document.createElement('small'); sub.textContent = open ? (SKIN_FX[sk.id] ? 'Unlocked. Own clear sparkle' : 'Unlocked') : rq.task; info.appendChild(sub);
     if (!open) {
       const bar = document.createElement('div'); bar.className = 'bar';
       const fill = document.createElement('i'); fill.style.width = (pct * 100) + '%'; bar.appendChild(fill); info.appendChild(bar);
@@ -3175,9 +3417,13 @@ function renderChallenges() {
       info.appendChild(document.createTextNode(c.title));
       const g = document.createElement('small'); g.textContent = c.goal; info.appendChild(g);
       const r = document.createElement('small'); r.className = 'rw';
-      r.textContent = 'Reward: ' + (c.reward ? SKINS.find(k => k.id === c.reward).name + ' skin' : 'Completion badge'); info.appendChild(r);
+      r.textContent = 'Reward: ' + (c.reward ? SKINS.find(k => k.id === c.reward).name + ' skin (' + RARITIES[skinRarity(SKINS.find(k => k.id === c.reward))] + ')' : 'Completion badge'); info.appendChild(r);
       if (!ok) { const b = document.createElement('div'); b.className = 'bar'; const f = document.createElement('i'); f.style.width = (cur / c.need * 100) + '%'; b.appendChild(f); info.appendChild(b); }
       row.querySelector('.num').textContent = ok ? 'Done' : cur + ' / ' + c.need;
+      if (c.reward) {
+        const pv = document.createElement('canvas'); pv.className = 'rwcv'; pv.width = pv.height = 72; if (!ok) pv.classList.add('dim'); row.insertBefore(pv, row.querySelector('.num'));
+        const pg = pv.getContext('2d'); ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => { pg.save(); pg.translate(4 + (i % 2) * 32, 4 + (i >> 1) * 32); paintSkin(c.reward, pg, 32, col); pg.restore(); });
+      }
       list.appendChild(row);
     });
   });
@@ -3378,7 +3624,7 @@ function renderAbout() {
 newBoard();
 tray = dealSet(false, 0); nextSet = dealSet(true, 1); renderPw();
 $('mFoot').textContent = 'v' + APP.version; $('setVer').textContent = 'Pentris Blast v' + APP.version; $('changeBox').innerHTML = changelogHtml(3);
-buildLogo(); buildDrift(); applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
+grantEarned(true); buildLogo(); buildDrift(); applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
 requestAnimationFrame(frame);
 warmTurnCredentials();
 /* Load: Play stays disabled until the save is read, so a fresh default can never be written over real progress. */
