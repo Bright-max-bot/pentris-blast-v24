@@ -1,20 +1,7 @@
 
 'use strict';
 
-/**
- * PENTRIS BLAST - METERED TURN BACKEND
- * Vercel serverless endpoint: POST /api/turn
- *
- * PRIMARY:
- * METERED_DOMAIN + METERED_SECRET_KEY
- *
- * FALLBACK:
- * METERED_TURN_USERNAME + METERED_TURN_PASSWORD
- *
- * Secret keys and TURN passwords remain server-side.
- */
-
-const LIFETIME_S = 172800; // 48 hours
+const LIFETIME_S = 172800;
 const ROTATE_AFTER_MS = 24 * 60 * 60 * 1000;
 const SETTLE_MS = 2 * 60 * 1000;
 const MIN_SERVE_S = 60 * 60;
