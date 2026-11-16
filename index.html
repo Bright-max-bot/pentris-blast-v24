@@ -233,6 +233,11 @@ details.alt .vs-actions { margin-top: 10px; }
 @keyframes pulse { 40% { transform: scale(1.18); color: var(--accent); } }
 @keyframes flash { 40% { box-shadow: 0 0 0 2px var(--accent), 0 0 42px rgba(242,180,65,.55); } }
 #board.flash { animation: flash .55s; }
+#cineVeil { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(6,18,50,.15), rgba(2,8,28,.9)); transition: opacity .08s linear; }
+#board.zap { box-shadow: 0 0 0 2px rgba(120,225,255,.9), 0 0 24px rgba(80,190,255,.7); }
+#oppCv.zapL { box-shadow: 0 0 0 2px rgba(120,225,255,.9), 0 0 18px rgba(80,190,255,.7); }
+#oppCv.zapB { box-shadow: 0 0 0 2px rgba(255,150,70,.9), 0 0 18px rgba(255,120,40,.7); }
+#oppCv { transition: box-shadow .35s; }
 .stat.pulse .v { display: inline-block; animation: pulse .32s; }
 #menu { justify-content: center; }
 #menu .menu-body { width: min(400px, 100%); }
@@ -655,6 +660,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
   <canvas id="board" aria-label="Game board"></canvas>
 </main>
 
+<div id="cineVeil" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- Main menu -->
@@ -988,7 +994,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.0', build: '2026-11-15' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.1', build: '2026-11-16' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -1185,7 +1191,7 @@ const Store = {
 function captureSession() {
   if (typeof state === 'undefined' || (state !== 'play' && state !== 'paused') || (typeof mp !== 'undefined' && mp.match) || !grid || !tray || !nextSet) return null;
   const clone = v => JSON.parse(JSON.stringify(v));
-  return { v: 1, savedAt: Date.now(), grid: clone(grid), nums: clone(nums), tray: clone(tray), nextSet: clone(nextSet),
+  return { v: 1, savedAt: Date.now(), grid: clone(grid), nums: clone(nums), sp: clone(sp), spawn: { n: spawn.n, last: spawn.last }, tray: clone(tray), nextSet: clone(nextSet),
     score, combo, gameLines, gameBestCombo, bestAtStart, G: clone(G), pw: clone(pw), trayRound, movesSinceClear,
     recentClears: clone(recentClears), pace: { D: pace.D, assist: pace.assist, perf: pace.perf }, gameCounted: false };
 }
@@ -1474,12 +1480,12 @@ addShape(parseShape(['#.', '##']), '#3fb59a', 0.9);
 function makePiece(shape) {
   const numbered = rnd() < CFG.NUM_CHANCE;
   return {
-    cells: shape.cells, color: shape.color, bomb: false, sid: shape.id,
+    cells: shape.cells, color: shape.color, bomb: false, sid: shape.id, spI: -1, spK: 0,
     w: Math.max(...shape.cells.map(a => a[0])) + 1, h: Math.max(...shape.cells.map(a => a[1])) + 1,
     numI: numbered ? rnd() * shape.cells.length | 0 : -1, numV: 1 + (rnd() * 10 | 0)
   };
 }
-const makeBomb = () => ({ cells: [[0, 0]], color: 'bomb', bomb: true, sid: -1, w: 1, h: 1, numI: -1, numV: 0 });
+const makeBomb = () => ({ cells: [[0, 0]], color: 'bomb', bomb: true, sid: -1, w: 1, h: 1, numI: -1, numV: 0, spI: -1, spK: 0 });
 
 /* ==========================================================================
    Audio (all sounds are synthesized, no asset files)
@@ -1594,21 +1600,57 @@ const sfx = {
   },
   over() { if (!sfxReady()) return; const t = audio.ctx.currentTime; [67, 64, 60, 55].forEach((m, i) => tone(midiToHz(m), t + i * 0.18, 0.3, 'triangle', 0.28, audio.sfx)); }
 };
+/** One-shot filtered noise for the special-block sounds. */
+function sfxNoise(t, dur, vol, type, f0, f1, q) {
+  const a = audio.ctx;
+  if (!noiseBuf || noiseBuf.sampleRate !== a.sampleRate) { noiseBuf = a.createBuffer(1, Math.floor(a.sampleRate * 1.6), a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = noiseBuf; f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t);
+  if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.02, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(audio.sfx); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.05);
+}
+function sfxOsc(t, dur, f0, f1, type, vol, lp, att) {
+  const a = audio.ctx, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  let n = o; if (lp) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(lp[0], t); f.frequency.exponentialRampToValueAtTime(lp[1], t + dur); o.connect(f); n = f; }
+  g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + (att || Math.min(0.03, dur / 3))); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(g); g.connect(audio.sfx); o.start(t); o.stop(t + dur + 0.05);
+}
+Object.assign(sfx, {
+  fuse() { if (!sfxReady()) return; sfxNoise(audio.ctx.currentTime + 0.01, 0.32, 0.07, 'highpass', 5200, 7000); },
+  blast() {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
+    sfxNoise(t, 0.7, 0.55, 'lowpass', 2000, 70); sfxOsc(t, 0.6, 130, 34, 'sine', 0.55); sfxNoise(t, 0.06, 0.3, 'highpass', 2500);
+  },
+  /** Rising electric charge. k scales the level (the short versus version is quieter). */
+  charge(k) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, d = k < 1 ? 0.55 : 1.0;
+    sfxOsc(t, d, 70, 760, 'sawtooth', 0.15 * k, [250, 3200], d * 0.9); sfxNoise(t, d, 0.08 * k, 'bandpass', 400, 5200, 1.2);
+    for (let i = 0; i < 7; i++) sfxNoise(t + d * (0.2 + 0.75 * Math.random()), 0.02, 0.1 * k, 'highpass', 4500);
+  },
+  thunder() {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
+    sfxNoise(t, 0.09, 0.5, 'highpass', 2200); sfxNoise(t, 1.2, 0.5, 'lowpass', 2800, 70); sfxOsc(t, 0.9, 95, 30, 'sine', 0.6); sfxNoise(t + 0.18, 0.5, 0.2, 'lowpass', 900, 120);
+  },
+  zap() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.2, 0.25, 'highpass', 3000, 9000); sfxOsc(t, 0.16, 1800, 300, 'square', 0.1); }
+});
 const canVibrate = typeof navigator.vibrate === 'function';
 function vibrate(pattern) { if (settings.vibration && canVibrate) { try { navigator.vibrate(pattern); } catch (e) { /* ignore */ } } }
 
 /* ==========================================================================
    Board logic on row bitmasks + block dealer
    ========================================================================== */
-let grid, nums;                       // grid: colour per cell (0 = empty), nums: number bonus per cell
+let grid, nums, sp;                       // grid: colour per cell (0 = empty), nums: number bonus per cell
 const occ = new Array(N).fill(0);     // occupancy mask per row, mirrors `grid`
 
 function newBoard() {
   grid = Array.from({ length: N }, () => Array(N).fill(0));
   nums = Array.from({ length: N }, () => Array(N).fill(0));
+  sp = Array.from({ length: N }, () => Array(N).fill(0));
   syncOccupancy();
 }
+let hasSpecial = false;
 function syncOccupancy() {
+  hasSpecial = !!sp && sp.some(r => r.some(Boolean));
   for (let y = 0; y < N; y++) { let m = 0; for (let x = 0; x < N; x++) if (grid[y][x]) m |= 1 << x; occ[y] = m; }
 }
 function rowMasks(p) {
@@ -1923,6 +1965,7 @@ function dealSet(preview, round) {
     while (recentFam.length > 6) recentFam.shift();
   }
   if (rnd() < lerp(0.07, 0.04, pace.D)) set[rnd() * 3 | 0] = makeBomb();
+  applySpecials(set, round !== undefined ? round : 0);
   rnd = Math.random;
   if (!preview || !mp.match) dealAvg = dealAvg ? dealAvg * 0.7 + (performance.now() - t0) * 0.3 : performance.now() - t0;
   return set;
@@ -2535,6 +2578,7 @@ function sprite(kind, s) {
   c = document.createElement('canvas'); c.width = c.height = px;
   const g = c.getContext('2d'); g.setTransform(px / s, 0, 0, px / s, 0, 0);
   if (kind === 'bomb') paintBomb(g, s, SKIN_FX[skin]);
+  else if (kind === 'sb' || kind === 'sl') paintSpecial(g, s, kind);
   else if (kind.charAt(0) === 'n') paintBadge(g, s, +kind.slice(1));
   else paintSkin(skin, g, s, kind);
   sprites.set(key, c); return c;
@@ -2549,7 +2593,7 @@ function drawBlock(c, x, y, s, color, alpha = 1, scale = 1) {
 const drawBadge = (c, x, y, s, v, alpha = 1) => drawBlock(c, x, y, s, 'n' + v, alpha);
 function drawPiece(c, p, ox, oy, s, alpha = 1) {
   p.cells.forEach(([x, y], i) => {
-    drawBlock(c, ox + x * s, oy + y * s, s, p.color, alpha);
+    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? (p.spK === 1 ? 'sb' : 'sl') : p.color, alpha);
     if (i === p.numI) drawBadge(c, ox + x * s, oy + y * s, s, p.numV, alpha);
   });
 }
@@ -2628,6 +2672,8 @@ function scoreMove(m) {
     combo = m.combo + 1;
     if (combo > 1) { const x = comboMult(combo); parts.push({ label: 'Combo x' + combo + ' (' + x.toFixed(1) + 'x)', v: Math.round(base * (x - 1)) }); }
   }
+  if (m.bombs) parts.push({ label: m.bombs > 1 ? 'Bomb Blocks x' + m.bombs : 'Bomb Block', v: m.bombs * SPECIAL.bombPts });
+  if (m.lights) parts.push({ label: m.lights > 1 ? 'Lightning x' + m.lights : 'Lightning Strike', v: m.lights * SPECIAL.lightPts });
   if (m.numbers) parts.push({ label: 'Number bonus', v: m.numbers * SC.NUM });
   if (m.board) parts.push({ label: 'Perfect clear', v: SC.BOARD });
   return { parts, total: parts.reduce((a, p) => a + p.v, 0), combo };
@@ -2693,15 +2739,16 @@ function drawBoard(t) {
     const col = grid[y][x]; if (!col) continue;
     let sc = 1, glow = 0; const pt = pops[y * N + x];
     if (pt) { const u = (t - pt) / 230; if (u < 1) { const e = Math.max(u, 0); sc = 1 + 0.24 * (1 - easeOut(e)) - 0.05 * Math.sin(e * Math.PI * 2) * (1 - e); glow = 0.5 * (1 - e) * (1 - e); } else pops[y * N + x] = 0; }
-    drawBlock(c, x * s, y * s, s, col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
-    if (idle) idleCell(c, fam, x, y, s, t, CELL_H[y * N + x], ic);
+    const sk = sp[y][x];
+    drawBlock(c, x * s, y * s, s, sk ? (sk === 1 ? 'sb' : 'sl') : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
+    if (sk) specialAnim(c, x, y, s, t, sk); else if (idle) idleCell(c, fam, x, y, s, t, CELL_H[y * N + x], ic);
     if (glow > 0.01) { c.globalAlpha = glow; c.fillStyle = '#fff'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); c.globalAlpha = 1; }
     if (hr && (hr.includes(y) || hc.includes(x))) { c.fillStyle = 'rgba(255,240,180,' + (0.2 + 0.2 * pl) + ')'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); }
     if (nums[y][x]) drawBadge(c, x * s, y * s, s, nums[y][x]);
   }
   if (drag && drag.valid) drag.p.cells.forEach(([x, y], i) => {
     c.globalAlpha = 0.26 + 0.12 * pl; c.fillStyle = drag.p.color; roundRect(c, (drag.gx + x) * s - 2, (drag.gy + y) * s - 2, s + 4, s + 4, s * 0.28); c.fill(); c.globalAlpha = 1;
-    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, drag.p.color, 0.55);
+    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? (drag.p.spK === 1 ? 'sb' : 'sl') : drag.p.color, 0.55);
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; roundRect(c, (drag.gx + x) * s + 1.5, (drag.gy + y) * s + 1.5, s - 3, s - 3, s * 0.18); c.stroke();
     if (i === drag.p.numI) drawBadge(c, (drag.gx + x) * s, (drag.gy + y) * s, s, drag.p.numV, 0.6);
   });
@@ -2743,13 +2790,16 @@ function drawBoard(t) {
     c.fillStyle = tx.color; c.fillText(tx.t, tx.x, tx.y);
   });
   c.globalAlpha = 1;
+  if (flashes.length) drawFlashes(c, t);
+  if (cine.on) drawCine(c, t);
 }
-let lastT = 0, twT = 0, idleT = 0;
+let lastT = 0, twT = 0, idleT = 0, spT = 0;
 function frame(t) {
   const dt = Math.min(50, t - (lastT || t)); lastT = t;
-  const f = dt / 16.67;
+  const sdt = cine.on && t < cine.slowUntil ? dt * 0.25 : dt, f = sdt / 16.67;      // brief slow-motion at the lightning strike
+  if (cine.on) cineTick(t);
   if (particles.length) {
-    particles.forEach(p => { p.x += p.vx * f; p.y += p.vy * f; p.vy += view.cell * 0.012 * f * (p.g === undefined ? 1 : p.g); p.r += (p.vr || 0) * f; p.life -= dt / 1000 * (p.d || 1.8); });
+    particles.forEach(p => { p.x += p.vx * f; p.y += p.vy * f; p.vy += view.cell * 0.012 * f * (p.g === undefined ? 1 : p.g); p.r += (p.vr || 0) * f; p.life -= sdt / 1000 * (p.d || 1.8); });
     particles = particles.filter(p => p.life > 0);
   }
   if (texts.length) { texts.forEach(x => { x.y -= dt * 0.03; x.life -= dt / 1000 * 0.9; }); texts = texts.filter(x => x.life > 0); }
@@ -2770,7 +2820,8 @@ function frame(t) {
   }
   if (state === 'play' && t - twT > 900) { twT = t; const fx = curFx(); if (fx.rar >= 3 && fx.c && !calm() && particles.length < 30) twinkle(fx); }
   if (state === 'play' && t - idleT > 80 && settings.fx > 0 && (IDLE_FAMS.has(famOf()) || famOf() === 'soft' || famOf() === 'cat') && !calm()) { idleT = t; dirty = true; }
-  if (grid && (dirty || drag || fxAnims.length || clears.length || waves.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
+  if (state === 'play' && !calm() && settings.fx > 0 && hasSpecial && t - spT > 70) { spT = t; dirty = true; }
+  if (grid && (dirty || drag || flashes.length || cine.on || fxAnims.length || clears.length || waves.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
   requestAnimationFrame(frame);
 }
 function ringFx(px, py, R, color, inward, into) {
@@ -2790,7 +2841,7 @@ function burst(x, y, color, n = 6, soft, into, cellPx) {
   const arr = into || particles;
   if (arr.length > CFG.MAX_PARTICLES || calm()) return;
   n = Math.max(1, Math.round(n * FX_MUL[settings.fx]));
-  if (color === 'bomb') color = '#e8604c';
+  if (color === 'bomb' || color === 'sb') color = '#e8604c'; else if (color === 'sl') color = '#7be3ff';
   const f = curFx(), cell = cellPx || view.cell, sp = (soft ? 0.12 : 0.2) * f.spd;
   if (f.rar >= 3 && !soft) n = Math.round(n * (f.rar >= 4 ? 1.8 : 1.5));
   for (let i = 0; i < n; i++) {
@@ -3224,11 +3275,240 @@ function tickNumbers(fresh) {
     }
   }
 }
+/* ==========================================================================
+   Special blocks (2.8.1): rare Bomb Blocks and Lightning Blocks
+   A special is one cell of a normal piece. It lives in the parallel grid `sp` (0 none, 1 bomb, 2 lightning); the colour grid is unchanged,
+   so every older system (lines, saves, undo, the friend's shadow board) keeps working. It activates only when a line it sits in clears.
+   ========================================================================== */
+const SPECIAL = { bomb: 0.005, light: 0.02, maxPerGame: 6, minGap: 2, bombPts: 500, lightPts: 1000 };   // chance per dealt piece; tune here
+const spawn = { n: 0, last: -9 };
+/** Marks at most one cell of a freshly dealt set. Uses the dealer's own generator, so a versus match deals both players the same specials. */
+function applySpecials(set, idx) {
+  let hit = -1, kind = 0, cell = 0;
+  set.forEach((p, i) => {
+    const r = rnd(), c = rnd();                                        // always two draws per piece, so the sequence never depends on game state
+    const k = r < SPECIAL.bomb ? 1 : r < SPECIAL.bomb + SPECIAL.light ? 2 : 0;
+    if (k && hit < 0 && !p.bomb) { hit = i; kind = k; cell = c; }
+  });
+  if (hit >= 0 && spawn.n < SPECIAL.maxPerGame && idx - spawn.last >= SPECIAL.minGap) {
+    const p = set[hit]; p.spI = Math.floor(cell * p.cells.length) % p.cells.length; p.spK = kind; spawn.n++; spawn.last = idx;
+  }
+}
+/**
+ * Pure: which cells go when the lines in rows/cols clear. occAt/spAt read the board; nothing is modified.
+ * A special inside a cleared line activates exactly once: bomb = its 3 x 3 area, lightning = its whole row and column.
+ * Specials swept up by another special's area are destroyed but do not chain, so the outcome is always the same.
+ */
+function specialPlan(occAt, spAt, rows, cols) {
+  const base = new Set(), extra = new Set(), acts = [];
+  rows.forEach(y => { for (let x = 0; x < N; x++) base.add(y * N + x); });
+  cols.forEach(x => { for (let y = 0; y < N; y++) base.add(y * N + x); });
+  [...base].sort((a, b) => a - b).forEach(k => {
+    const x = k % N, y = (k / N) | 0, v = spAt(x, y); if (!v) return;
+    acts.push({ x, y, k: v });
+    const add = (xx, yy) => { if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(yy * N + xx)) extra.add(yy * N + xx); };
+    if (v === 1) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(x + dx, y + dy); }
+    else for (let i = 0; i < N; i++) { add(i, y); add(x, i); }
+  });
+  return { base, extra, acts };
+}
+const spList = () => { const q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (sp[y][x]) q.push((y * N + x) * 4 + sp[y][x]); return q; };
+const qOk = q => Array.isArray(q) && q.length <= N * N && q.every(v => Number.isInteger(v) && v >= 0 && v < N * N * 4 && (v & 3) >= 1 && (v & 3) <= 2);
+
+/* ---------- drawing ---------- */
+function paintSpecial(g, s, kind) {
+  const bomb = kind === 'sb', R = s * 0.16;
+  roundRect(g, 1, 1, s - 2, s - 2, R);
+  const bg = g.createRadialGradient(s * 0.5, s * 0.5, s * 0.05, s * 0.5, s * 0.5, s * 0.75);
+  if (bomb) { bg.addColorStop(0, '#ff9a3c'); bg.addColorStop(0.55, '#b53a12'); bg.addColorStop(1, '#3a0f05'); }
+  else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.35, '#6fe3ff'); bg.addColorStop(1, '#0a2a70'); }
+  g.fillStyle = bg; g.fill();
+  g.lineWidth = Math.max(1.6, s * 0.06); g.strokeStyle = bomb ? '#ffb26a' : '#9ff0ff'; g.stroke();
+  if (bomb) {
+    g.fillStyle = '#130806'; g.beginPath(); g.arc(s * 0.48, s * 0.58, s * 0.25, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(s * 0.4, s * 0.5, s * 0.06, 0, 7); g.fill();
+    g.strokeStyle = '#e8c88a'; g.lineWidth = Math.max(1.5, s * 0.055); g.lineCap = 'round'; g.beginPath(); g.moveTo(s * 0.6, s * 0.4); g.quadraticCurveTo(s * 0.68, s * 0.3, s * 0.76, s * 0.3); g.stroke();
+    g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(s * 0.78, s * 0.29, s * 0.07, 0, 7); g.fill();
+  } else {
+    g.beginPath(); [[0.58, 0.1], [0.28, 0.54], [0.47, 0.54], [0.38, 0.92], [0.74, 0.4], [0.54, 0.4], [0.66, 0.1]].forEach((p, i) => i ? g.lineTo(s * p[0], s * p[1]) : g.moveTo(s * p[0], s * p[1])); g.closePath();
+    g.fillStyle = '#ffffff'; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1.2, s * 0.045); g.strokeStyle = '#1f9fe0'; g.stroke();
+  }
+}
+/** Animated part of a special on the board: a pulsing glow, a fuse spark or small electric arcs. Static when motion is reduced. */
+function specialAnim(c, x, y, s, t, k) {
+  const cx = (x + 0.5) * s, cy = (y + 0.5) * s, still = calm() || settings.fx === 0, ph = t / 260 + (x * 7 + y * 3);
+  const a = still ? 0.3 : 0.28 + 0.2 * Math.sin(ph);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const g = c.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.95); g.addColorStop(0, k === 1 ? 'rgba(255,140,50,' + a + ')' : 'rgba(120,225,255,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(cx - s, cy - s, s * 2, s * 2); c.restore();
+  if (still) return;
+  if (k === 1) {                                                       // fuse spark
+    const f = 0.5 + 0.5 * Math.sin(t / 55 + x); c.fillStyle = 'rgba(255,240,170,' + (0.5 + 0.5 * f) + ')'; c.beginPath(); c.arc(x * s + s * 0.78, y * s + s * 0.29, s * (0.07 + 0.05 * f), 0, 7); c.fill();
+  } else {                                                             // two flickering arcs, re-rolled every ~90 ms
+    const seed = Math.floor(t / 90) + x * 13 + y * 29; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(210,248,255,.85)'; c.lineWidth = Math.max(1, s * 0.04);
+    for (let i = 0; i < 2; i++) {
+      let r = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; r -= Math.floor(r); const ang = r * 6.283, len = s * (0.35 + 0.15 * r);
+      c.beginPath(); c.moveTo(cx, cy); for (let j = 1; j <= 3; j++) { const aa = ang + Math.sin(seed + j * 3 + i) * 0.7; c.lineTo(cx + Math.cos(aa) * len * j / 3, cy + Math.sin(aa) * len * j / 3); } c.stroke();
+    }
+    c.restore();
+  }
+}
+
+/* ---------- Bomb Block explosion ---------- */
+const flashes = [];                                                    // short radial flashes {t0, dur, x, y, r, rgb}
+function bombBlockFx(x, y) {
+  const s = view.cell, px = (x + 0.5) * s, py = (y + 0.5) * s;
+  floatText('BOOM!  +' + SPECIAL.bombPts, px, py - s * 0.9, '#ffb15c', 26);
+  sfx.blast(); shakeBoard(); vibrate([50, 30, 90]);
+  if (calm()) return;
+  flashes.push({ t0: performance.now(), dur: 380, x: px, y: py, r: s * 4.2, rgb: '255,150,60' });
+  ringFx(px, py, s * 3.6, '#ff8a3d'); if (settings.fx > 0) ringFx(px, py, s * 2.2, '#ffd36a');
+  if (particles.length > CFG.MAX_PARTICLES) return;
+  const nD = Math.round(16 * FX_MUL[settings.fx]), nS = Math.round(7 * FX_MUL[settings.fx]), cols = ['#ff8a3d', '#ffd36a', '#e8604c', '#ffffff'];
+  for (let i = 0; i < nD; i++) { const a = Math.random() * 6.283, v = s * (0.1 + Math.random() * 0.22); particles.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.06, g: 1, d: 1.5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1, color: cols[i % 4], sz: s * (0.1 + Math.random() * 0.12), k: i % 3 ? 'sq' : 'streak', R: 0 }); }
+  for (let i = 0; i < nS; i++) { const a = Math.random() * 6.283, v = s * (0.03 + Math.random() * 0.07); particles.push({ x: px + Math.cos(a) * s * 0.3, y: py + Math.sin(a) * s * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.03, g: -0.12, d: 0.8, r: 0, vr: 0, life: 1, color: '#6d6672', sz: s * (0.35 + Math.random() * 0.3), k: 'dot', R: 0 }); }
+}
+
+/* ---------- Lightning scene: a short staged sequence (activate, darken and zoom, charge, strike, destroy, recover) ---------- */
+const CINE_T = {
+  full: { trans: 250, charge: 700, strike: 1450, destroy: 1500, recover: 1950, end: 2350 },
+  lite: { trans: 100, charge: 250, strike: 650, destroy: 680, recover: 950, end: 1300 }
+};
+const cine = { on: false, mode: 'full', T: CINE_T.full, t0: 0, srcs: [], ev: [], arcs: [], arcT: 0, bolts: [], links: [], slowUntil: 0, block: false, zoom: 1, veil: 0, still: false };
+const cineVeil = $('cineVeil');
+const clamp01q = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const cineAt = (ms, fn, keep) => cine.ev.push({ at: ms, fn, keep: !!keep });
+/** lights: [{x,y}], cells: [[x,y]] being destroyed. Called from placePiece after the game state is already final. */
+function cineStart(lights, cells, now) {
+  if (cine.on) cineStop(true);
+  const lite = mp.match || settings.fx === 0 || calm(), T = lite ? CINE_T.lite : CINE_T.full, src = lights[0];
+  Object.assign(cine, { on: true, mode: lite ? 'lite' : 'full', T, t0: now, srcs: lights.slice(0, 3), ev: [], arcs: [], arcT: 0, bolts: [], links: [], slowUntil: 0, block: !lite, zoom: 1, veil: 0, still: calm() });
+  const sx = src.x, sy = src.y, dist = (c) => Math.abs(c[0] - sx) + Math.abs(c[1] - sy);
+  const inLine = cells.filter(c => c[0] === sx || c[1] === sy).sort((a, b) => dist(a) - dist(b));
+  clears.forEach(it => { if (it.t0 > 1e12) { const d = Math.min(9, dist([it.x, it.y])); it.t0 = now + T.destroy + d * (lite ? 22 : 40); } });
+  for (let i = 1; i < inLine.length && cine.links.length < 26; i++) {
+    const a = inLine[i - 1], b = inLine[i]; if (a[0] === b[0] || a[1] === b[1]) cine.links.push([a[0], a[1], b[0], b[1], dist(b)]);
+  }
+  view.board.style.transformOrigin = ((sx + 0.5) / N * 100) + '% ' + ((sy + 0.5) / N * 100) + '%';
+  cineAt(T.trans, () => sfx.charge(lite ? 0.45 : 1.0), false);
+  cineAt(T.strike, () => cineStrike(), false);
+  cineAt(T.recover, () => { cine.block = false; }, true);
+}
+function cineStrike() {
+  const s = view.cell, size = view.size, now = performance.now(), T = cine.T;
+  cine.slowUntil = cine.mode === 'full' && !calm() ? now + 220 : 0;
+  cine.bolts = [];
+  const jag = (x0, y0, x1, y1, amp, seg) => {
+    const pts = [[x0, y0]], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    for (let i = 1; i < seg; i++) { const o = (Math.random() - 0.5) * amp; pts.push([x0 + dx * i / seg + nx * o, y0 + dy * i / seg + ny * o]); }
+    pts.push([x1, y1]); return pts;
+  };
+  const lvl = calm() ? 0 : settings.fx;                                // 0 low, 1 normal, 2 high
+  cine.srcs.forEach(src => {
+    const bx = (src.x + 0.5) * s, by = (src.y + 0.5) * s, seg = lvl === 0 ? 8 : 14;
+    [[0, by], [size, by], [bx, 0], [bx, size]].forEach(e => {
+      const main = jag(bx, by, e[0], e[1], s * 0.9, seg); cine.bolts.push(main);
+      if (lvl > 0) for (let b = 0; b < (lvl === 2 ? 3 : 2); b++) { const p = main[2 + ((Math.random() * (main.length - 4)) | 0)], a = Math.random() * 6.283; cine.bolts.push(jag(p[0], p[1], p[0] + Math.cos(a) * s * 2.2, p[1] + Math.sin(a) * s * 2.2, s * 0.6, 4)); }
+    });
+    flashes.push({ t0: now, dur: 700, x: bx, y: by, r: size * 0.9, rgb: '170,225,255', ring: true });
+    if (lvl > 0 && particles.length < CFG.MAX_PARTICLES) {
+      const n = Math.round(22 * FX_MUL[settings.fx]);
+      for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = s * (0.15 + Math.random() * 0.3); particles.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.15, d: 1.6, r: 0, vr: 0, life: 1, color: i % 3 ? '#7be3ff' : '#ffffff', sz: s * (0.08 + Math.random() * 0.1), k: i % 2 ? 'streak' : 'dot', R: 0 }); }
+    }
+  });
+  const rowsHit = new Set(), colsHit = new Set(); cine.srcs.forEach(q => { rowsHit.add(q.y); colsHit.add(q.x); });
+  if (lvl > 0) { rowsHit.forEach(y => waves.push({ k: 'r', i: y, t0: now })); colsHit.forEach(x => waves.push({ k: 'c', i: x, t0: now })); }
+  sfx.thunder(); shakeBoard(); vibrate([60, 30, 120]);
+  cineAt(T.destroy + 380, () => { if (cine.on) { const q = cine.srcs[0]; flashes.push({ t0: performance.now(), dur: 420, x: (q.x + 0.5) * s, y: (q.y + 0.5) * s, r: size * 0.5, rgb: '150,220,255' }); sfx.zap(); ringFx((q.x + 0.5) * s, (q.y + 0.5) * s, size * 0.5, '#7be3ff'); } }, false);
+}
+function cineTick(t) {
+  const u = Math.max(0, t - cine.t0), T = cine.T;
+  for (let i = 0; i < cine.ev.length; i++) if (cine.ev[i].at <= u) { const e = cine.ev.splice(i--, 1)[0]; e.fn(); }
+  if (u >= T.end) { cineStop(false); return; }
+  const ramp = v => v * v * (3 - 2 * v);
+  const vin = ramp(clamp01q((u - T.trans) / (T.charge - T.trans))), vout = 1 - ramp(clamp01q((u - T.recover) / (T.end - T.recover)));
+  cine.veil = Math.min(vin, vout);
+  const z = cine.mode === 'full' ? 1 + 0.11 * cine.veil : 1;
+  if (Math.abs(z - cine.zoom) > 0.002) { cine.zoom = z; view.board.style.transform = z === 1 ? '' : 'scale(' + z.toFixed(3) + ')'; }
+  const o = (cine.veil * (cine.mode === 'full' ? 0.55 : 0.3)).toFixed(2); if (cineVeil.dataset.o !== o) { cineVeil.dataset.o = o; cineVeil.style.opacity = o; }
+  dirty = true;
+}
+/** Ends the scene. flush: run the events that carry game feedback (score text, input) instead of dropping them. */
+function cineStop(flush) {
+  if (!cine.on && !cine.ev.length) return;
+  if (flush) cine.ev.forEach(e => { if (e.keep) e.fn(); });
+  cine.ev = []; cine.on = false; cine.block = false; cine.bolts = []; cine.arcs = []; cine.links = []; cine.zoom = 1; cine.veil = 0; cine.slowUntil = 0;
+  view.board.style.transform = ''; cineVeil.style.opacity = 0; cineVeil.dataset.o = '0';
+  const now = performance.now(); clears.forEach(it => { if (it.t0 > 1e12) it.t0 = now; });
+  kick(300);
+}
+function cineArcs(t, ch, s) {
+  if (t - cine.arcT < 70) return; cine.arcT = t;
+  const src = cine.srcs[0], bx = (src.x + 0.5) * s, by = (src.y + 0.5) * s, lvl = cine.still ? 0 : settings.fx;
+  const n = Math.max(2, Math.round((2 + ch * 7) * FX_MUL[lvl])); cine.arcs.length = 0;
+  for (let i = 0; i < n; i++) {
+    let a = Math.random() * 6.283; const len = s * (0.8 + ch * 2.4) * (0.6 + Math.random() * 0.6), pts = [[bx, by]];
+    for (let j = 1; j <= 5; j++) { a += (Math.random() - 0.5) * 0.9; pts.push([bx + Math.cos(a) * len * j / 5, by + Math.sin(a) * len * j / 5]); }
+    cine.arcs.push(pts);
+    if (lvl > 0 && Math.random() < 0.45) { const p = pts[2 + (Math.random() * 2 | 0)], fa = a + (Math.random() < 0.5 ? 1 : -1) * 0.9; cine.arcs.push([p, [p[0] + Math.cos(fa) * len * 0.35, p[1] + Math.sin(fa) * len * 0.35], [p[0] + Math.cos(fa + 0.5) * len * 0.55, p[1] + Math.sin(fa + 0.5) * len * 0.55]]); }
+  }
+  if (lvl > 0 && particles.length < CFG.MAX_PARTICLES && ch > 0.15) { const a = Math.random() * 6.283; particles.push({ x: bx + Math.cos(a) * s * 0.4, y: by + Math.sin(a) * s * 0.4, vx: Math.cos(a) * s * 0.05, vy: Math.sin(a) * s * 0.05, g: 0, d: 2.4, r: 0, vr: 0, life: 1, color: '#9ff0ff', sz: s * 0.1, k: 'dot', R: 0 }); }
+}
+const strokePts = (c, pts) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); };
+function drawCine(c, t) {
+  const s = view.cell, size = view.size, u = Math.max(0, t - cine.t0), T = cine.T, src = cine.srcs[0], bx = (src.x + 0.5) * s, by = (src.y + 0.5) * s, v = cine.veil;
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  if (v > 0.01) {                                                      // darkened surroundings with a clear pool around the Lightning Block, plus a faint blue tint
+    const g = c.createRadialGradient(bx, by, s * 1.3, bx, by, size * 0.95); g.addColorStop(0, 'rgba(4,14,40,0)'); g.addColorStop(1, 'rgba(2,8,30,' + (0.7 * v).toFixed(3) + ')');
+    c.fillStyle = g; c.fillRect(0, 0, size, size); c.fillStyle = 'rgba(40,140,255,' + (0.1 * v).toFixed(3) + ')'; c.fillRect(0, 0, size, size);
+  }
+  const ch = clamp01q((u - T.trans) / (T.strike - T.trans));
+  if (u < T.strike) {                                                  // activation glow and charging arcs
+    const gl = u < T.trans ? clamp01q(u / T.trans) * 0.6 : 0.6 + 0.4 * ch, R = s * (0.9 + ch * 1.9);
+    c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(bx, by, 0, bx, by, R); g.addColorStop(0, 'rgba(255,255,255,' + gl + ')'); g.addColorStop(0.35, 'rgba(110,225,255,' + gl * 0.6 + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(bx - R, by - R, R * 2, R * 2); c.globalCompositeOperation = 'source-over';
+    if (u > T.trans * 0.6) { cineArcs(t, ch, s); c.lineWidth = 3; c.strokeStyle = 'rgba(80,200,255,.35)'; cine.arcs.forEach(p => strokePts(c, p)); c.lineWidth = 1.2; c.strokeStyle = 'rgba(235,252,255,.95)'; cine.arcs.forEach(p => strokePts(c, p)); }
+  } else {
+    const us = u - T.strike;
+    if (us < 520 && cine.bolts.length) {                                // the strike: bright branching bolts along the row and column
+      const a = 1 - us / 520, fl = 0.7 + 0.3 * Math.sin(us / 22);
+      c.strokeStyle = 'rgba(70,170,255,' + (0.4 * a * fl) + ')'; c.lineWidth = s * 0.55; cine.bolts.forEach(p => strokePts(c, p));
+      c.strokeStyle = 'rgba(235,250,255,' + a + ')'; c.lineWidth = Math.max(2, s * 0.14); cine.bolts.forEach(p => strokePts(c, p));
+    }
+    if (u >= T.destroy && u < T.destroy + 520 && cine.links.length && !cine.still) {   // electricity hopping between the blocks being destroyed
+      const a = 1 - (u - T.destroy) / 520; c.strokeStyle = 'rgba(160,235,255,' + (0.9 * a) + ')'; c.lineWidth = Math.max(1.3, s * 0.07);
+      cine.links.forEach(l => { if (l[4] * 40 > u - T.destroy + 40) return; const x0 = (l[0] + 0.5) * s, y0 = (l[1] + 0.5) * s, x1 = (l[2] + 0.5) * s, y1 = (l[3] + 0.5) * s, mx = (x0 + x1) / 2 + (Math.random() - 0.5) * s * 0.5, my = (y0 + y1) / 2 + (Math.random() - 0.5) * s * 0.5; strokePts(c, [[x0, y0], [mx, my], [x1, y1]]); });
+    }
+  }
+  c.restore();
+  // announcement
+  const ta = u - (T.strike - 60);
+  if (ta > 0) {
+    const fade = u > T.recover ? 1 - clamp01q((u - T.recover) / (T.end - T.recover)) : 1, pop = clamp01q(ta / 240), sc = 1 + 0.4 * (1 - pop) * (1 - pop);
+    c.save(); c.globalAlpha = clamp01q(ta / 120) * fade; c.translate(size / 2, size * 0.3); c.scale(sc, sc); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    let fs = Math.round(size * 0.1); c.font = 'italic 800 ' + fs + 'px system-ui, sans-serif'; const w = c.measureText('LIGHTNING STRIKE!').width; if (w > size * 0.9) { fs = Math.floor(fs * size * 0.9 / w); c.font = 'italic 800 ' + fs + 'px system-ui, sans-serif'; }
+    c.lineWidth = fs * 0.32; c.strokeStyle = 'rgba(20,110,255,.55)'; c.strokeText('LIGHTNING STRIKE!', 0, 0);
+    c.lineWidth = fs * 0.14; c.strokeStyle = '#06204f'; c.strokeText('LIGHTNING STRIKE!', 0, 0);
+    const g = c.createLinearGradient(0, -fs / 2, 0, fs / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#a8ecff'); g.addColorStop(1, '#3aa8ff'); c.fillStyle = g; c.fillText('LIGHTNING STRIKE!', 0, 0);
+    c.restore();
+  }
+}
+/** Soft radial flashes (bomb blast, lightning impact). Drawn on top of the board, never block input. */
+function drawFlashes(c, t) {
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const f = flashes[i], u = Math.max(0, (t - f.t0) / f.dur); if (u >= 1) { flashes.splice(i, 1); continue; }
+    const a = (1 - u) * (calm() ? 0.25 : settings.fx === 0 ? 0.55 : 0.85), r = f.r * (0.35 + 0.65 * u);
+    const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, r); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(0.4, 'rgba(' + f.rgb + ',' + a * 0.6 + ')'); g.addColorStop(1, 'rgba(' + f.rgb + ',0)');
+    c.fillStyle = g; c.fillRect(f.x - r, f.y - r, r * 2, r * 2);
+    if (f.ring && !calm()) { c.strokeStyle = 'rgba(190,235,255,' + (1 - u) * 0.8 + ')'; c.lineWidth = 3 + 5 * (1 - u); c.beginPath(); c.arc(f.x, f.y, Math.max(1, f.r * u), 0, 6.283); c.stroke(); }
+  }
+}
+
 function placePiece(i, gx, gy) {
   takeSnap();
   const p = tray[i]; tray[i] = null;
   const now = performance.now(), fresh = new Set(), fillBefore = fillRatio();
-  let lines = 0, parts, total, cleared = false, cx = 0, cy = 0, perfect = false;
+  let lines = 0, parts, total, cleared = false, cx = 0, cy = 0, perfect = false, hold = false;
   const takeNumber = (x, y) => { if (!nums[y][x]) return 0; const v = nums[y][x]; prog.stats.bonus++; G.nums++; nums[y][x] = 0; return v; };
 
   if (p.bomb) {
@@ -3236,7 +3516,7 @@ function placePiece(i, gx, gy) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const x = gx + dx, y = gy + dy;
       if (x >= 0 && y >= 0 && x < N && y < N && grid[y][x]) {
-        n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0; numSum += takeNumber(x, y);
+        n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0; sp[y][x] = 0; numSum += takeNumber(x, y);
       }
     }
     burst(gx, gy, '#ffffff', 14); burst(gx, gy, '#e8604c', 10);
@@ -3249,8 +3529,9 @@ function placePiece(i, gx, gy) {
   } else {
     p.cells.forEach(([x, y], i2) => {
       grid[gy + y][gx + x] = p.color; pops[(gy + y) * N + gx + x] = now;
-      nums[gy + y][gx + x] = i2 === p.numI ? p.numV : 0; fresh.add((gy + y) * N + gx + x);
+      nums[gy + y][gx + x] = i2 === p.numI ? p.numV : 0; sp[gy + y][gx + x] = i2 === p.spI ? p.spK : 0; fresh.add((gy + y) * N + gx + x);
     });
+    if (p.spK === 1) sfx.fuse();
     placeFx(p, gx, gy);
     const rows = [], cols = [], doomed = new Map();
     for (let y = 0; y < N; y++) if (grid[y].every(Boolean)) rows.push(y);
@@ -3259,27 +3540,32 @@ function placePiece(i, gx, gy) {
     const addCell = (x, y, d) => { const k = y * N + x; if (!doomed.has(k) || doomed.get(k) > d) doomed.set(k, d); };
     rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
     cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
+    const plan = lines ? specialPlan((x, y) => !!grid[y][x], (x, y) => sp[y][x], rows, cols) : { extra: new Set(), acts: [] };
+    plan.acts.forEach(a => { plan.extra.forEach(k => { if (a.k === 1 ? Math.max(Math.abs((k % N) - a.x), Math.abs(((k / N) | 0) - a.y)) <= 1 : ((k % N) === a.x || ((k / N) | 0) === a.y)) addCell(k % N, (k / N) | 0, 60 + Math.max(Math.abs((k % N) - a.x), Math.abs(((k / N) | 0) - a.y)) * 35); }); });
+    const bombs = plan.acts.filter(a => a.k === 1), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0;
     let numSum = 0, filled = 0, sx = 0, sy = 0;
     doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; sx += (k % N) + 0.5; sy += ((k / N) | 0) + 0.5; });
     if (doomed.size) { cx = sx / doomed.size * view.cell; cy = sy / doomed.size * view.cell; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) filled++;
-    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size });
+    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size, bombs: bombs.length, lights: lights.length });
     parts = sc.parts; total = sc.total;
     if (lines) {
       cleared = true; prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
-      rows.forEach(y => waves.push({ k: 'r', i: y, t0: now + 60 })); cols.forEach(x => waves.push({ k: 'c', i: x, t0: now + 60 }));
+      if (!hold) { rows.forEach(y => waves.push({ k: 'r', i: y, t0: now + 60 })); cols.forEach(x => waves.push({ k: 'c', i: x, t0: now + 60 })); }
       doomed.forEach((d, k) => {
         const x = k % N, y = (k / N) | 0;
-        clears.push({ x, y, color: grid[y][x], t0: now + 60 + d }); grid[y][x] = 0; takeNumber(x, y);
+        clears.push({ x, y, color: sp[y][x] ? (sp[y][x] === 1 ? 'sb' : 'sl') : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
       });
       combo = sc.combo; gameBestCombo = Math.max(gameBestCombo, combo);
       if (combo > prog.stats.bestCombo) prog.stats.bestCombo = combo;
       if (!mp.match && !G.shield && (combo === 4 || combo === 8 || combo === 12 || combo === 16)) { G.shield = 1; floatText('Shield ready', cx, cy + view.cell * 2.3, '#7be3ff', 20); }
       if (parts.some(q => q.label === 'Perfect clear')) { G.sweeps++; perfect = true; }
       if (combo > 1) comboFx(cx, cy + view.cell * 1.15);
-      vibrate(lines >= 3 ? [30, 20, 60, 20, 90] : lines > 1 ? [30, 20, 60] : 40); sfx.clear(lines); catVoice(lines, cx, cy); famClear(cx, cy, lines, [...doomed.keys()].map(k => [k % N, (k / N) | 0]));
-      if (lines > 1) shakeBoard();
-      if (lines >= 3 && !calm()) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
+      vibrate(lines >= 3 ? [30, 20, 60, 20, 90] : lines > 1 ? [30, 20, 60] : 40); if (!hold) { sfx.clear(lines); catVoice(lines, cx, cy); famClear(cx, cy, lines, [...doomed.keys()].map(k => [k % N, (k / N) | 0])); }
+      if (lines > 1 && !hold) shakeBoard();
+      bombs.forEach(a => bombBlockFx(a.x, a.y));
+      if (hold) { cineStart(lights, [...doomed.keys()].map(k => [k % N, (k / N) | 0]), now); cineAt(cine.T.strike + 80, () => floatText('+' + SPECIAL.lightPts, (lights[0].x + 0.5) * view.cell, (lights[0].y + 0.5) * view.cell + view.cell * 1.2, '#9ff0ff', 30), true); }
+      if (lines >= 3 && !calm() && !hold) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
       for (let b = 0; b < lines - 1; b++) burst(Math.random() * N, Math.random() * N, p.color, 6);
     } else {
       const mx = (gx + p.w / 2) * view.cell, my = (gy + p.h / 2) * view.cell - view.cell;
@@ -3294,8 +3580,11 @@ function placePiece(i, gx, gy) {
   lastMove = { parts, total };
   if (perfect) perfectFx();
   if (lines) {
-    floatText('+' + total, cx, cy, '#f2b441', 30 + Math.min(lines, 4) * 6);
-    floatText(['', 'Good!', 'Great!', 'Excellent!', 'Amazing!', 'Unbelievable!'][Math.min(lines, 5)], cx, cy - view.cell * 1.15, '#ffffff', 24 + Math.min(lines, 4) * 3);
+    const say = () => {
+      floatText('+' + total, cx, cy, '#f2b441', 30 + Math.min(lines, 4) * 6);
+      floatText(['', 'Good!', 'Great!', 'Excellent!', 'Amazing!', 'Unbelievable!'][Math.min(lines, 5)], cx, cy - view.cell * 1.15, '#ffffff', 24 + Math.min(lines, 4) * 3);
+    };
+    if (hold) cineAt(cine.T.strike + 120, say, true); else say();      // during the Lightning scene the numbers wait for the strike
   } else floatText('+' + total, (gx + p.w / 2) * view.cell, (gy + p.h / 2) * view.cell, total >= 100 ? '#f2b441' : '#ffffff', total >= 100 ? 24 : 18);
   if (total >= 150 && !calm()) { const e = $('score').parentNode; e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
   tickNumbers(fresh);
@@ -3342,6 +3631,7 @@ function addXp(n) {
 }
 function gameOver() {
   if (state !== 'play') return;
+  cineStop(true);
   aim = null; snap = null; renderPw();
   state = 'over'; stopMusic(); combo = 0; updateHud(); countGame(); Store.touch(true);
   sfx.over(); vibrate([100, 50, 200]);
@@ -3386,7 +3676,7 @@ function renderOver() {
 function resetBoardState() {
   newBoard();
   score = 0; shown = 0; combo = 0; gameLines = 0; gameBestCombo = 0; bestAtStart = best;
-  gameCounted = false; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG();
+  gameCounted = false; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG(); spawn.n = 0; spawn.last = -9; cineStop(false); flashes.length = 0;
   pw = Object.assign({}, PW_LIMITS[mp.match ? 'versus' : 'solo']); snap = null; aim = null; clearTimeout(overTimer); renderPw();
   particles = []; fxAnims = []; texts = []; clears = []; bd = null; pops.fill(0);
   $('score').textContent = 0; resetPace();
@@ -3400,7 +3690,10 @@ function startGame() {
 }
 function restoreSession(saved) {
   const sv = validateSession(saved); if (!sv) return false;
-  grid = sv.grid.map(r => r.slice()); nums = sv.nums.map(r => r.slice()); syncOccupancy();
+  grid = sv.grid.map(r => r.slice()); nums = sv.nums.map(r => r.slice());
+  sp = Array.isArray(sv.sp) && sv.sp.length === N && sv.sp.every(r => Array.isArray(r) && r.length === N && r.every(v => v === 0 || v === 1 || v === 2)) ? sv.sp.map(r => r.slice()) : Array.from({ length: N }, () => Array(N).fill(0));
+  spawn.n = nn(sv.spawn && sv.spawn.n); spawn.last = sv.spawn && Number.isFinite(+sv.spawn.last) ? +sv.spawn.last : -9; cineStop(false);
+  syncOccupancy();
   tray = sv.tray; nextSet = sv.nextSet; score = nn(sv.score); shown = score; combo = nn(sv.combo);
   gameLines = nn(sv.gameLines); gameBestCombo = nn(sv.gameBestCombo); bestAtStart = nn(sv.bestAtStart);
   G = Object.assign(newG(), sv.G || {}); pw = Object.assign({}, PW_LIMITS.solo, sv.pw || {});
@@ -3426,7 +3719,7 @@ function renderPw() {
   });
 }
 function gate(k) {                                   // shared checks; never fires during a drag or outside play
-  if (state !== 'play' || drag) return false;
+  if (state !== 'play' || drag || cine.block) return false;
   if (pw[k] <= 0) { toast(k === 'shuffle' && mp.match ? 'Shuffle is off in versus' : 'No uses left'); return false; }
   return true;
 }
@@ -3447,7 +3740,7 @@ function addScore(v) {
   if (score > best) { best = score; Store.touch(); }
 }
 function takeSnap() {
-  snap = { grid: grid.map(r => r.slice()), nums: nums.map(r => r.slice()), tray: tray.slice(), next: nextSet, score, combo, gl: gameLines, gc: gameBestCombo,
+  snap = { sp: sp.map(r => r.slice()), spw: { n: spawn.n, last: spawn.last }, grid: grid.map(r => r.slice()), nums: nums.map(r => r.slice()), tray: tray.slice(), next: nextSet, score, combo, gl: gameLines, gc: gameBestCombo,
            G: Object.assign({}, G), msc: movesSinceClear, round: trayRound, rc: recentClears.slice(), best, st: STAT_KEYS.map(k => prog.stats[k]) };
 }
 /* Undo: one step back, and only while the move is the latest one. Statistics roll back with it. */
@@ -3455,7 +3748,7 @@ function undoMove() {
   if (!gate('undo')) return;
   if (!snap) { toast('Nothing to undo'); return; }
   const o = snap; snap = null; clearTimeout(overTimer);
-  grid = o.grid; nums = o.nums; tray = o.tray; nextSet = o.next; score = o.score; combo = o.combo; gameLines = o.gl; gameBestCombo = o.gc; G = o.G;
+  grid = o.grid; nums = o.nums; sp = o.sp; spawn.n = o.spw.n; spawn.last = o.spw.last; cineStop(true); tray = o.tray; nextSet = o.next; score = o.score; combo = o.combo; gameLines = o.gl; gameBestCombo = o.gc; G = o.G;
   movesSinceClear = o.msc; trayRound = o.round; recentClears = o.rc; best = o.best; Store.touch();
   STAT_KEYS.forEach((k, i) => { prog.stats[k] = o.st[i]; });
   clears = []; particles = []; fxAnims = []; texts = []; bd = null; pops.fill(0);
@@ -3482,7 +3775,7 @@ function rescueBoard() {
       if (c < bc) { bc = c; bx = x; by = y; }
     }
     if (bx < 0) break;
-    m[by] ^= 1 << bx; clears.push({ x: bx, y: by, color: grid[by][bx], t0: now + k * 55 }); grid[by][bx] = 0; nums[by][bx] = 0; n++; gone.push(by * N + bx);
+    m[by] ^= 1 << bx; clears.push({ x: bx, y: by, color: grid[by][bx], t0: now + k * 55 }); grid[by][bx] = 0; nums[by][bx] = 0; sp[by][bx] = 0; n++; gone.push(by * N + bx);
   }
   netEv('pr', gone);
   burst(N / 2 - 0.5, N / 2 - 0.5, '#3fb59a', 12); snap = null;
@@ -3501,7 +3794,7 @@ function detonate(gx, gy) {
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
     const x = gx + dx, y = gy + dy;
     if (x < 0 || y < 0 || x >= N || y >= N || !grid[y][x]) continue;
-    n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0;
+    n++; clears.push({ x, y, color: grid[y][x], t0: now + (Math.abs(dx) + Math.abs(dy)) * 40 }); grid[y][x] = 0; sp[y][x] = 0;
     if (nums[y][x]) { bonus += nums[y][x] * 10; prog.stats.bonus++; G.nums++; nums[y][x] = 0; }
   }
   if (!n) { toast('Nothing to clear there'); aim.set = false; kick(); return; }
@@ -3517,7 +3810,7 @@ const aimCell = e => {
 };
 const aimTo = e => { const [x, y] = aimCell(e); if (x !== aim.gx || y !== aim.gy) { aim.gx = x; aim.gy = y; kick(); } };
 view.board.addEventListener('pointerdown', e => {
-  if (!aim || state !== 'play') return;
+  if (!aim || state !== 'play' || cine.block) return;
   e.preventDefault(); try { view.board.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   const [x, y] = aimCell(e);
   aim.confirm = aim.set && Math.abs(x - aim.gx) <= 1 && Math.abs(y - aim.gy) <= 1;   // tapping the preview arms the detonation
@@ -3541,7 +3834,7 @@ $('pwBomb').onclick = armBomb; $('pwUndo').onclick = undoMove; $('pwShuffle').on
    ========================================================================== */
 view.slots.forEach((slot, i) => {
   slot.addEventListener('pointerdown', e => {
-    if (state !== 'play' || !tray[i] || drag || slot.flying) return;
+    if (state !== 'play' || !tray[i] || drag || slot.flying || cine.block) return;
     cancelAim(); e.preventDefault();
     const p = tray[i], cell = view.cell;
     view.rect = view.board.getBoundingClientRect();
@@ -3655,7 +3948,7 @@ document.addEventListener('visibilitychange', () => {
 const PALETTE = [...new Set(SHAPES.map(sh => sh.color))];
 const mp = {
   match: false, ended: false, result: null, role: null, seed: 0, oppName: 'Friend',
-  me: { over: false, final: 0 }, opp: { score: 0, combo: 0, rows: null, over: false, final: 0 }, rm: { me: false, opp: false }
+  me: { over: false, final: 0 }, opp: { score: 0, combo: 0, rows: null, over: false, final: 0, sp: {} }, rm: { me: false, opp: false }
 };
 const net = { pc: null, ch: null, open: false, lostTimer: 0, state: 'idle', rtt: 0, samples: [], pings: new Map(), pingId: 0, route: '', gen: 0, code: null, es: null, downAt: 0, lastRx: 0, hole: false };
 const NET = { GRACE_MS: 60000, PING_MS: 2000, RTO_MS: 2500, ACK_MS: 400, RESTART_MS: 8000, DEAD_MS: 12000, OUTBOX_MAX: 400 };
@@ -3974,42 +4267,49 @@ const EMPTY_ROWS = Array(N).fill('.'.repeat(N));
 function hashRows(rows) { let h = 2166136261; const t = rows.join(''); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 const boardRows = () => grid.map(row => row.map(c => c ? String.fromCharCode(48 + Math.max(0, PALETTE.indexOf(c))) : '.').join(''));
 const cellsOk = (a, max) => Array.isArray(a) && a.length <= max && a.every(i => Number.isInteger(i) && i >= 0 && i < N * N);
-function netEv(t, cells, k) {
+function netEv(t, cells, k, q) {
   if (!mp.match) return;
-  const m = { t, s: score, o: combo, h: hashRows(boardRows()) }; if (cells) m.c = cells; if (k !== undefined) m.k = k;
+  const m = { t, s: score, o: combo, h: hashRows(boardRows()) }; if (cells) m.c = cells; if (k !== undefined) m.k = k; if (q && q.length) m.sx = q;
   sendEv(m);
 }
 function netPlaced(p, gx, gy) {
   if (p.bomb) netEv('b', [gy * N + gx]);
-  else netEv('p', p.cells.map(([x, y]) => (gy + y) * N + gx + x), Math.max(0, PALETTE.indexOf(p.color)));
+  else netEv('p', p.cells.map(([x, y]) => (gy + y) * N + gx + x), Math.max(0, PALETTE.indexOf(p.color)), p.spI >= 0 ? [((gy + p.cells[p.spI][1]) * N + gx + p.cells[p.spI][0]) * 4 + p.spK] : null);
 }
-function sendSnapshot() { if (mp.match) sendEv({ t: 'sn', r: boardRows(), s: score, o: combo }); }
+function sendSnapshot() { if (mp.match) { const m = { t: 'sn', r: boardRows(), s: score, o: combo }, q = spList(); if (q.length) m.sx = q; sendEv(m); } }
 function requestSnap() { const now = performance.now(); if (now - proto.rqAt > 3000) { proto.rqAt = now; sendRaw({ t: 'rq' }); } }
 let specFxId = 0;
 function oppEvent(m) {
   const o = mp.opp, cells = Array.isArray(m.c) ? m.c : [];
   if (!cellsOk(cells, m.t === 'pr' ? 16 : 12)) { requestSnap(); return; }
-  let g = (o.rows || EMPTY_ROWS).map(r => r.split('')), ok = true;
-  const gone = [], at = i => [i / N | 0, i % N], wipe = (y, x) => { if (y >= 0 && x >= 0 && y < N && x < N) { if (g[y][x] !== '.') gone.push([y * N + x, g[y][x]]); g[y][x] = '.'; } };
+  let g = (o.rows || EMPTY_ROWS).map(r => r.split('')), ok = true, acts = [];
+  if (m.sx !== undefined && !qOk(m.sx)) { requestSnap(); return; }
+  const sps = o.sp || (o.sp = {});
+  const gone = [], at = i => [i / N | 0, i % N], wipe = (y, x) => { if (y >= 0 && x >= 0 && y < N && x < N) { if (g[y][x] !== '.') gone.push([y * N + x, g[y][x]]); g[y][x] = '.'; delete sps[y * N + x]; } };
   if (m.t === 'p') {
     const k = Number(m.k); if (!(k >= 0 && k < PALETTE.length)) ok = false;
-    o.prev = o.rows; cells.forEach(i => { const [y, x] = at(i); if (g[y][x] !== '.') ok = false; g[y][x] = String.fromCharCode(48 + (k | 0)); });
+    o.prev = o.rows; o.prevSp = Object.assign({}, sps); cells.forEach(i => { const [y, x] = at(i); if (g[y][x] !== '.') ok = false; g[y][x] = String.fromCharCode(48 + (k | 0)); });
+    (m.sx || []).forEach(v => { const i = v >> 2; if (cells.includes(i)) sps[i] = v & 3; });
     const rows = [], cols = [];
     for (let y = 0; y < N; y++) if (g[y].every(c => c !== '.')) rows.push(y);
     for (let x = 0; x < N; x++) if (g.every(r => r[x] !== '.')) cols.push(x);
+    const plan = (rows.length || cols.length) ? specialPlan((x, y) => g[y][x] !== '.', (x, y) => sps[y * N + x] | 0, rows, cols) : { extra: new Set(), acts: [] };
+    acts = plan.acts;
     rows.forEach(y => { for (let x = 0; x < N; x++) wipe(y, x); }); cols.forEach(x => { for (let y = 0; y < N; y++) wipe(y, x); });
+    plan.extra.forEach(k2 => wipe((k2 / N) | 0, k2 % N));
   } else if (m.t === 'b' || m.t === 'pb') {
     if (m.t === 'b') o.prev = o.rows; else o.prev = null;
     const [cy, cx] = at(cells[0] | 0); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) wipe(cy + dy, cx + dx);
   } else if (m.t === 'pr') { o.prev = null; cells.forEach(i => { const [y, x] = at(i); wipe(y, x); }); }
-  else if (m.t === 'pu') { if (o.prev) g = o.prev.map(r => r.split('')); else ok = false; o.prev = null; }
+  else if (m.t === 'pu') { if (o.prev) { g = o.prev.map(r => r.split('')); o.sp = o.prevSp || {}; } else ok = false; o.prev = null; }
   o.rows = g.map(r => r.join('')); o.score = clampN(m.s, 1e7); o.combo = clampN(m.o, 100);
   o.fx = { id: ++specFxId, placed: m.t === 'p' ? cells.slice() : [], gone };
   if (!ok || hashRows(o.rows) !== m.h) requestSnap();                       // shadow disagrees with the sender: ask for a snapshot
-  updateOpp(); drawOpp();
+  updateOpp(); drawOpp(); if (acts.length) oppSpecialFx(acts);
 }
 function oppSnapshot(m) {
   if (!Array.isArray(m.r) || m.r.length !== N || !m.r.every(r => typeof r === 'string' && r.length === N && /^[.0-9:;<=>?@A-Za-z]*$/.test(r))) return;
+  mp.opp.sp = {}; if (qOk(m.sx || [])) (m.sx || []).forEach(v => { mp.opp.sp[v >> 2] = v & 3; });
   mp.opp.rows = m.r.slice(); mp.opp.prev = null; mp.opp.score = clampN(m.s, 1e7); mp.opp.combo = clampN(m.o, 100); updateOpp(); drawOpp();
 }
 
@@ -4071,7 +4371,7 @@ function renderNet() {
 /* ---------- match flow ---------- */
 function startMatch(seed) {
   mp.match = true; mp.ended = false; mp.result = null; mp.seed = seed;
-  mp.me = { over: false, final: 0 }; mp.opp = { score: 0, combo: 0, rows: null, over: false, final: 0, gone: false }; mp.rm = { me: false, opp: false };
+  mp.me = { over: false, final: 0 }; mp.opp = { score: 0, combo: 0, rows: null, over: false, final: 0, gone: false, sp: {} }; mp.rm = { me: false, opp: false };
   closeModal('versus'); $('menu').hidden = true; $('over').hidden = true; hideSpectate();
   state = 'count'; resetBoardState(); updateOpp(); drawOpp();
   const token = ++cdToken;
@@ -4190,7 +4490,16 @@ function drawOpp() {
     const ch = rows ? rows[y][x] : '.';
     c.fillStyle = ch === '.' ? '#1c2129' : (PALETTE[ch.charCodeAt(0) - 48] || '#888');
     c.fillRect(x * s + 0.6, y * s + 0.6, s - 1.2, s - 1.2);
+    const k = ch === '.' ? 0 : (mp.opp.sp || {})[y * N + x];
+    if (k) { c.fillStyle = k === 1 ? '#ff7a2e' : '#9ff0ff'; c.beginPath(); c.arc((x + 0.5) * s, (y + 0.5) * s, s * 0.22, 0, 7); c.fill(); }
   }
+}
+/** The friend's special block went off: a quick matching flash on their board (the result itself is already in their shadow board). */
+let oppZapT = 0;
+function oppSpecialFx(acts) {
+  const cv = $('oppCv'), cls = acts.some(a => a.k === 2) ? 'zapL' : 'zapB';
+  cv.classList.add(cls); clearTimeout(oppZapT); oppZapT = setTimeout(() => cv.classList.remove('zapL', 'zapB'), 450);
+  toast(mp.oppName + (cls === 'zapL' ? ' struck with a Lightning Block' : ' blew up a Bomb Block'));
 }
 
 /* ---------- versus dialog ---------- */
@@ -4372,6 +4681,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.8.1', t: 'Special blocks', items: ['Rare Bomb Blocks: when their line clears they blast the 3 x 3 area around them for +500', 'Rare Lightning Blocks: when their line clears they strike the whole row and column for +1000, with a short cinematic scene', 'In versus both players are dealt the same specials, and a special that fires is replayed on the friend\'s board and shown with a short flash']},
   { v: '2.8.0', t: 'Skin identity', items: ['Every skin now has its own signature line-clear animation, placement effect, idle shimmer and sound set', 'Eclipse: a moon slides over a bright light, the corona blooms, flares rise and a burst of light ends it', 'Bombs take on the skin\'s colours and detonate with the skin\'s effect', 'Preview button on every skin shows its animation and sound on demand', 'Sound effects are now level-limited so busy moments stay comfortable'] },
   { v: '2.7.7', t: 'Settings and About redesign', items: ['Settings are grouped into Audio, Gameplay, Appearance and Accessibility', 'New: effects volume, screen shake switch and effects intensity (Low, Normal, High)', 'Mute-everything button and a saved confirmation', 'A clearer About page with game modes, special blocks and credits'] },
   { v: '2.7.5', t: 'New scoring and a sorcery skin', items: ['Scoring now pays 10 per block, 100/300/500/800 for 1-4 lines (+200 per extra line), a growing combo bonus and +1000 for a perfect clear', 'PERFECT CLEAR animation', 'Score challenge targets were rescaled to the new point values', 'New Mythic skin: Iron Sorcerer, with arcane lightning bolts and spinning sigils (unlock: empty the board 3 times in one game without a bomb)'] },
