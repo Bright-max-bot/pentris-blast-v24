@@ -1,54 +1,175 @@
-# Pentris Blast v2.5.0
+Pentris Blast v2.8.0
 
-Files (all at the project root):
+Project files
 
-    index.html        the whole game (single file)
-    api/turn.js       Vercel serverless function: POST /api/turn -> temporary Metered TURN credentials
-    vercel.json       function settings + security headers
-    .env.example      names of the environment variables (no secrets)
-    .gitignore
+All project files should be organized like this:
 
-## Environment variables (Vercel -> Project -> Settings -> Environment Variables)
+Pentris Blast/
+├── index.html
+├── api/
+│   └── turn.js
+├── vercel.json
+├── .env.example
+└── .gitignore
 
-| Name | Required | Example |
-|---|---|---|
-| METERED_DOMAIN | yes | `my-app.metered.live` (domain only: no https://, no slash) |
-| METERED_SECRET_KEY | yes | Metered dashboard -> Developers -> Secret Key |
-| METERED_RELAY_HOST | no | default `global.relay.metered.ca`; use `standard.relay.metered.ca` if your plan only includes the standard region |
+- "index.html" - The entire game. Everything is inside one HTML file.
+- "api/turn.js" - Vercel serverless function that handles Metered TURN credentials.
+- "vercel.json" - Vercel function settings and security headers.
+- ".env.example" - List of required environment variables. No actual secrets here.
+- ".gitignore" - Files Git should ignore.
 
-Add them for Production (and Preview if you test preview deployments). Variables only apply to deployments built after you save them, so redeploy.
-The secret key lives only in Vercel. It is never in `index.html`, never sent to the browser, never logged. Do not commit a `.env` file.
+1. Set up your environment variables
 
-## Upload to GitHub
+Go to:
 
-1. Create an empty repository on github.com (private is fine).
-2. Either use the web page: **Add file -> Upload files**, drag in `index.html`, `vercel.json`, `.gitignore`, `.env.example`, `README.md` and the `api` folder (the folder must keep `api/turn.js`), then **Commit changes**.
-3. Or from a terminal inside the project folder:
+Vercel → Your Project → Settings → Environment Variables
 
-       git init
-       git add .
-       git commit -m "Pentris Blast v2.5.0"
-       git branch -M main
-       git remote add origin https://github.com/<you>/<repo>.git
-       git push -u origin main
+Add these variables:
 
-## Redeploy on Vercel
+Variable| Required| Example
+"METERED_DOMAIN"| Yes| "my-app.metered.live"
+"METERED_SECRET_KEY"| Yes| Your Metered Secret Key
+"METERED_RELAY_HOST"| No| "global.relay.metered.ca"
 
-* Already connected to the repository: pushing to `main` redeploys automatically. After changing environment variables, open **Deployments -> latest -> Redeploy**.
-* New project: **Add New -> Project -> import the repository**, framework preset **Other**, no build command, no output directory, then add the two environment variables and **Deploy**.
-* Open the deployed game -> **Settings -> Multiplayer network**. The TURN row should say *Credentials ready*. Press **Check**: it asks the relay for a real address and reports *Relay works* or why not.
-  A brand-new Metered credential can take up to two minutes to become usable; if Check fails right after the first deploy, wait and press it again.
-* For a public game also enable Vercel Firewall rate limiting on `POST /api/turn` and watch your Metered usage. The function has its own best-effort limit (12 requests per minute per IP per instance) and reuses one credential instead of creating one per player.
+A few things to remember:
 
-## What `/api/turn` does
+- "METERED_DOMAIN" should only contain your domain. Don't include "https://" or a trailing slash.
+- Get your secret key from Metered Dashboard → Developers → Secret Key.
+- If your plan only supports the standard region, use "standard.relay.metered.ca" for "METERED_RELAY_HOST".
+- Add the variables to Production. Also add them to Preview if you're testing preview deployments.
 
-POST only (GET returns 405). Same-origin only. Calls `POST https://<METERED_DOMAIN>/api/v1/turn/credential?secretKey=...` with `{expiryInSeconds, label}`, keeps the credential in memory for reuse (48 h lifetime, a replacement is created at 24 h and handed out once it is 3 minutes old, matching Metered's propagation note) and returns only `{ iceServers: [stun, turn(+username/credential)], expiryInSeconds }`.
+Important: After adding or changing environment variables, redeploy your project. They only apply to new deployments.
 
-## Known limitations
+Your Metered secret key stays on Vercel. It should never appear in "index.html", be sent to players' browsers, or be written to logs.
 
-* Metered itself, a real deployed Vercel function, different networks, mobile data and international play were **not** testable from the build environment. See the test report.
-* Credentials are cached per serverless instance; each cold instance creates one new credential at Metered.
-* A live match cannot survive closing the browser (WebRTC connections are not persistent). Each player's solo game does survive a reload.
-* The 60 s reconnect grace period and 12 s silence detection are fixed values.
-* Scores from older versions stay as they are; the point values are close to v2.4 (same n squared curve) so old high scores remain comparable.
-* Android hides its own "exit full screen" notice only in the browser, not from web code.
+Never upload your actual ".env" file to GitHub.
+
+2. Upload the project to GitHub
+
+First, create a new repository at "GitHub" (https://github.com). You can make it private if you want.
+
+You have two ways to upload the project.
+
+Option A: Upload through GitHub
+
+1. Open your new repository.
+2. Click Add file → Upload files.
+3. Upload "index.html", "vercel.json", ".gitignore", ".env.example", "README.md", and the "api" folder.
+4. Make sure "api/turn.js" stays inside the "api" folder.
+5. Click Commit changes.
+
+Option B: Use the terminal
+
+Open your terminal inside the project folder and run:
+
+git init
+git add .
+git commit -m "Pentris Blast v2.8.0"
+git branch -M main
+git remote add origin https://github.com/<you>/<repo>.git
+git push -u origin main
+
+Replace "<you>" and "<repo>" with your GitHub username and repository name.
+
+3. Deploy the game on Vercel
+
+If your GitHub repository is already connected to Vercel, pushing changes to "main" will automatically trigger a new deployment.
+
+If you just changed your environment variables:
+
+1. Open Vercel → Deployments.
+2. Select your latest deployment.
+3. Click Redeploy.
+
+If this is your first deployment:
+
+1. Open Vercel.
+2. Click Add New → Project.
+3. Import your GitHub repository.
+4. Set the Framework Preset to Other.
+5. Leave the Build Command empty.
+6. Leave the Output Directory empty.
+7. Add your two required Metered environment variables.
+8. Click Deploy.
+
+Once deployment is complete, open your game.
+
+4. Check if multiplayer networking works
+
+Inside Pentris Blast:
+
+1. Open Settings.
+2. Find Multiplayer Network.
+3. Check the TURN status.
+
+The TURN row should display:
+
+"Credentials ready"
+
+Press Check to test the relay connection.
+
+It should report either:
+
+- "Relay works" - The relay successfully returned a working address.
+- An error message explaining what went wrong.
+
+A newly created Metered credential can take up to two minutes before it becomes usable. If the test fails immediately after deployment, wait a little and try again.
+
+For public deployments: It's also a good idea to enable Vercel Firewall rate limiting for "POST /api/turn" and keep an eye on your Metered usage.
+
+The function also has its own best-effort rate limit of 12 requests per minute per IP per serverless instance. It reuses credentials instead of creating a new one for every player.
+
+5. How the TURN API works
+
+The "/api/turn" endpoint accepts POST requests only. GET requests return "405 Method Not Allowed".
+
+Here's what happens behind the scenes:
+
+1. The endpoint checks that the request comes from the same origin.
+2. It contacts Metered using your secret key.
+3. Metered creates temporary TURN credentials.
+4. The function keeps the credentials in memory for reuse.
+5. The browser receives the ICE server configuration.
+
+The Metered request looks like this:
+
+POST https://<METERED_DOMAIN>/api/v1/turn/credential?secretKey=...
+
+It sends:
+
+{
+  "expiryInSeconds": "...",
+  "label": "..."
+}
+
+The function then returns only the required connection information:
+
+{
+  "iceServers": [
+    "STUN and TURN server configuration"
+  ],
+  "expiryInSeconds": "..."
+}
+
+The credential is cached for a 48-hour lifetime. A replacement is created after 24 hours and is only handed out once it is at least 3 minutes old, following Metered's propagation note.
+
+The secret key itself is never returned to the browser.
+
+6. Current limitations
+
+There are still a few things to keep in mind:
+
+- Real network testing: Metered, a live Vercel deployment, different internet connections, mobile data, and international multiplayer were not testable from the build environment. Check the actual test report before considering these verified.
+- Credential caching: Credentials are cached separately for each serverless instance. A new instance may create another credential.
+- Live match recovery: A multiplayer match cannot survive closing the browser because WebRTC connections aren't persistent. However, each player's solo game can survive a reload.
+- Reconnect settings: The 60-second reconnect grace period and 12-second silence detection are currently fixed values.
+- Older high scores: Scores from previous versions are preserved. The scoring formula uses a similar n-squared curve to v2.4, so older high scores remain comparable.
+- Fullscreen notice: Android may still show its own exit-fullscreen notification. Web code cannot completely hide that browser-level notice.
+
+---
+
+Pentris Blast v2.8.0
+
+Developed by Kian of PixelStudio.
+
+Thanks for playing and supporting the project!
