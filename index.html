@@ -573,6 +573,16 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 .calm .modal.open .about .blk, .calm .saved { animation: none !important; transition: none; }
 @media (max-width: 380px) { .ab-list li, .ab-modes > div { grid-template-columns: 1fr; gap: 2px; } .ab-title strong { font-size: 19px; } }
 @media (prefers-reduced-motion: reduce) { .modal.open .about .blk { animation: none; } .saved { transition: none; } }
+
+/* ---- skin preview (2.8.0) ---- */
+.pv-btn { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; background: none; border: 0; color: var(--accent); font: 600 12.5px inherit; }
+.pv-btn .ico { width: 13px; height: 13px; }
+.pvpanel { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+.pv-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+.pv-stage { width: min(100%, 340px, calc(100dvh - 300px)); min-width: 200px; aspect-ratio: 1; margin: 0 auto; border-radius: 12px; overflow: hidden; background: #12151b; border: 1px solid var(--line); }
+.pv-stage canvas { width: 100%; height: 100%; display: block; }
+.pv-note { min-height: 18px; margin: 10px 2px 0; font-size: 12px; line-height: 1.45; color: var(--muted); text-align: center; }
+.pv-actions { display: flex; gap: 10px; margin-top: 12px; } .pv-actions .btn { flex: 1; }
 </style>
 </head>
 <body>
@@ -841,6 +851,16 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
   </div>
 </section>
 
+<section id="skPreview" class="modal" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+  <div class="panel pvpanel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Close preview"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="pvTitle">Preview</h2></header>
+    <p class="pv-sub" id="pvSub"></p>
+    <div class="pv-stage"><canvas id="pvCv"></canvas></div>
+    <p class="pv-note" id="pvNote"></p>
+    <div class="pv-actions"><button class="btn" id="pvReplay"><svg class="ico"><use href="#i-restart"/></svg>Replay</button><button class="btn primary" id="pvEquip">Equip</button></div>
+  </div>
+</section>
+
 <!-- Settings -->
 <section id="settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-set">
   <div class="panel setpanel">
@@ -947,7 +967,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
     <h3 class="sec-title blk">Credits</h3>
     <div class="kv blk">
       <div><span>Design and development</span><span id="aDev"></span></div>
-      <div><span>Art, effects and sound</span><span>Kian Navarro</span></div>
+      <div><span>Art, effects and sound</span><span>Original, generated in code</span></div>
     </div>
     <p class="ab-fine blk">Acknowledgements: multiplayer relay connectivity is provided by the Metered TURN service. The game uses only standard web technologies (Canvas, Web Audio and WebRTC) and no third-party code libraries.</p>
 
@@ -968,7 +988,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.7.7', build: '2026-11-15' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.0', build: '2026-11-15' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -1474,8 +1494,11 @@ function initAudio() {
   try {
     audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
     audio.music = audio.ctx.createGain(); audio.sfx = audio.ctx.createGain();
-    audio.music.connect(audio.ctx.destination); audio.sfx.connect(audio.ctx.destination);
-    audio.sfx.gain.value = 0.9; applyVolume();
+    const comp = audio.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.001; comp.release.value = 0.2;   // keeps stacked effects from getting loud
+    audio.music.connect(audio.ctx.destination); audio.sfx.connect(comp); comp.connect(audio.ctx.destination);
+    audio.sfx.gain.value = 0.9;
+    audio.skin = audio.ctx.createGain();   // skin voices skip the compressor (its makeup gain re-inflates quiet sounds); levels are set by sndTrim + the voice budget
+    audio.skin.connect(audio.ctx.destination); applyVolume();
   } catch (e) { audio.ctx = null; }
 }
 function applyVolume() {
@@ -1483,6 +1506,7 @@ function applyVolume() {
   audio.music.gain.cancelScheduledValues(0);
   audio.music.gain.value = settings.volume * 0.7;
   if (audio.sfx) audio.sfx.gain.value = settings.sfxVol;
+  if (audio.skin) audio.skin.gain.value = settings.sfxVol * 0.9;
 }
 function tone(freq, t, dur, type, vol, dest) {
   const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
@@ -1548,13 +1572,15 @@ function catVoice(lines, cx, cy) {
 }
 const sfx = {
   pick()  { if (sfxReady()) tone(620, audio.ctx.currentTime, 0.05, 'sine', 0.12, audio.sfx); },
-  place() { if (!sfxReady()) return; const t = audio.ctx.currentTime; tone(220, t, 0.09, 'triangle', 0.3, audio.sfx); tone(330, t + 0.03, 0.08, 'sine', 0.18, audio.sfx); },
+  place() { if (!sfxReady() || SND.play('place')) return; const t = audio.ctx.currentTime; tone(220, t, 0.09, 'triangle', 0.3, audio.sfx); tone(330, t + 0.03, 0.08, 'sine', 0.18, audio.sfx); },
   clear(n) {
-    if (!sfxReady()) return; const t = audio.ctx.currentTime, notes = [72, 74, 76, 79, 81, 84, 88];
+    if (!sfxReady() || SND.play('clear', n)) return; const t = audio.ctx.currentTime, notes = [72, 74, 76, 79, 81, 84, 88];
     for (let i = 0; i < Math.min(n + 3, 7); i++) tone(midiToHz(notes[i]), t + i * 0.06, 0.22, 'triangle', 0.24, audio.sfx);
   },
+  perfect() { if (sfxReady() && !SND.play('perfect')) this.clear(6); },
+  combo(c) { if (sfxReady() && !SND.play('combo', c)) this.clear(6); },
   bomb() {
-    if (!sfxReady()) return;
+    if (!sfxReady() || SND.play('special')) return;
     const c = audio.ctx, t = c.currentTime, len = c.sampleRate * 0.45, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     const src = c.createBufferSource(); src.buffer = buf;
@@ -2487,14 +2513,15 @@ const SKIN_PAINTERS = {
   },
 };
 function paintSkin(id, g, s, c) { (SKIN_PAINTERS[id] || SKIN_PAINTERS.classic)(g, s, c); }
-function paintBomb(g, s) {
+function paintBomb(g, s, fx) {
+  const acc = fx && fx.c ? fx.c[0] : '#e8604c', spark = fx && fx.c ? (fx.c[1] || '#f2b441') : '#f2b441';      // the bomb takes the skin's accent colours
   roundRect(g, 1, 1, s - 2, s - 2, s * 0.16); g.fillStyle = '#262b34'; g.fill();
-  g.strokeStyle = '#e8604c'; g.lineWidth = Math.max(1.5, s * 0.05); g.stroke();
+  g.strokeStyle = acc; g.lineWidth = Math.max(1.5, s * 0.05); g.stroke();
   g.fillStyle = '#0b0d10'; g.beginPath(); g.arc(s * 0.48, s * 0.57, s * 0.24, 0, 7); g.fill();
   g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(s * 0.4, s * 0.49, s * 0.06, 0, 7); g.fill();
   g.strokeStyle = '#c9a46a'; g.lineWidth = Math.max(1.5, s * 0.05); g.lineCap = 'round';
   g.beginPath(); g.moveTo(s * 0.58, s * 0.4); g.quadraticCurveTo(s * 0.66, s * 0.3, s * 0.74, s * 0.3); g.stroke();
-  g.fillStyle = '#f2b441'; g.beginPath(); g.arc(s * 0.76, s * 0.3, s * 0.06, 0, 7); g.fill();
+  g.fillStyle = spark; g.beginPath(); g.arc(s * 0.76, s * 0.3, s * 0.06, 0, 7); g.fill();
 }
 function paintBadge(g, s, v) {
   g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(s / 2, s / 2, s * 0.31, 0, 7); g.fill();
@@ -2507,7 +2534,7 @@ function sprite(kind, s) {
   let c = sprites.get(key); if (c) return c;
   c = document.createElement('canvas'); c.width = c.height = px;
   const g = c.getContext('2d'); g.setTransform(px / s, 0, 0, px / s, 0, 0);
-  if (kind === 'bomb') paintBomb(g, s);
+  if (kind === 'bomb') paintBomb(g, s, SKIN_FX[skin]);
   else if (kind.charAt(0) === 'n') paintBadge(g, s, +kind.slice(1));
   else paintSkin(skin, g, s, kind);
   sprites.set(key, c); return c;
@@ -2560,9 +2587,9 @@ const streakTier = c => { let t = 0; STREAK_TIERS.forEach((x, i) => { if (c >= x
 const FX_CACHE = {};
 /** The equipped skin's effect settings (see SKIN_FX), with its rarity. */
 function curFx() {
-  let f = FX_CACHE[skin]; if (f) return f;
-  const d = SKIN_FX[skin] || {}, sk = SKINS.find(k => k.id === skin);
-  return (FX_CACHE[skin] = { c: d.c || null, k: d.k || 'sq', g: d.g === undefined ? 1 : d.g, big: d.big || 1, inward: !!d.inward, ch: d.ch || ['!'], spd: d.spd || 1, words: d.words || null, meow: d.meow || '', sig: d.sig || 0, rar: sk ? skinRarity(sk) : 0 });
+  const id = fxId || skin; let f = FX_CACHE[id]; if (f) return f;
+  const d = SKIN_FX[id] || {}, sk = SKINS.find(k => k.id === id);
+  return (FX_CACHE[id] = { c: d.c || null, k: d.k || 'sq', g: d.g === undefined ? 1 : d.g, big: d.big || 1, inward: !!d.inward, ch: d.ch || ['!'], spd: d.spd || 1, words: d.words || null, meow: d.meow || '', sig: d.sig || 0, rar: sk ? skinRarity(sk) : 0 });
 }
 /** Board glow: a hot streak colours it, otherwise Epic and better skins keep a soft aura in their own colour. */
 function setGlow(t) {
@@ -2613,7 +2640,7 @@ function perfectFx() {
   ringFx(c, c, S * 0.55, '#ffd36a'); ringFx(c, c, S * 0.36, '#ffffff', true);
   for (let k = 0; k < 14; k++) burst(Math.random() * N, Math.random() * N, '#ffd36a', 3);
   view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash');
-  sfx.clear(5); vibrate([40, 30, 80, 30, 120]);
+  famClear(c, c, 7, [], true); sfx.perfect(); vibrate([40, 30, 80, 30, 120]);
 }
 const MILESTONES = { 3: 'GREAT', 5: 'AMAZING', 8: 'INCREDIBLE', 12: 'UNSTOPPABLE', 16: 'GODLIKE', 20: 'LEGENDARY' };
 /** Announces the combo; milestones get extra particles, a board flash and a louder chime. */
@@ -2626,7 +2653,7 @@ function comboFx(cx, cy) {
   for (let i = 0; i < 4; i++) burst(Math.random() * N, Math.random() * N, hue, 8);
   ringFx(view.size / 2, view.size / 2, view.size * 0.6, hue);
   if (!calm()) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
-  sfx.clear(6); vibrate([20, 30, 20, 30, 60]);
+  sfx.combo(combo); vibrate([20, 30, 20, 30, 60]);
 }
 function animateTrayIn() {
   view.slots.forEach(s => { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); });
@@ -2639,6 +2666,7 @@ function shakeBoard() {
 function drawBoard(t) {
   const c = bctx, s = view.cell, size = view.size;
   c.clearRect(0, 0, size, size);
+  const fam = famOf(), idle = IDLE_FAMS.has(fam) && settings.fx > 0 && state === 'play' && !calm(), breathe = (fam === 'soft' || fam === 'cat') && settings.fx > 0 && state === 'play' && !calm(), ic = idle ? (curFx().c || ['#fff'])[0] : '#fff';
   const pl = 0.5 + 0.5 * Math.sin(t / 110), hr = drag && drag.valid && !drag.p.bomb ? drag.fr : null, hc = hr ? drag.fc : null;
   if (view.bg) c.drawImage(view.bg, 0, 0, size, size);
   if (drag && drag.valid) {
@@ -2665,7 +2693,8 @@ function drawBoard(t) {
     const col = grid[y][x]; if (!col) continue;
     let sc = 1, glow = 0; const pt = pops[y * N + x];
     if (pt) { const u = (t - pt) / 230; if (u < 1) { const e = Math.max(u, 0); sc = 1 + 0.24 * (1 - easeOut(e)) - 0.05 * Math.sin(e * Math.PI * 2) * (1 - e); glow = 0.5 * (1 - e) * (1 - e); } else pops[y * N + x] = 0; }
-    drawBlock(c, x * s, y * s, s, col, 1, sc);
+    drawBlock(c, x * s, y * s, s, col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
+    if (idle) idleCell(c, fam, x, y, s, t, CELL_H[y * N + x], ic);
     if (glow > 0.01) { c.globalAlpha = glow; c.fillStyle = '#fff'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); c.globalAlpha = 1; }
     if (hr && (hr.includes(y) || hc.includes(x))) { c.fillStyle = 'rgba(255,240,180,' + (0.2 + 0.2 * pl) + ')'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); }
     if (nums[y][x]) drawBadge(c, x * s, y * s, s, nums[y][x]);
@@ -2704,6 +2733,7 @@ function drawBoard(t) {
     });
     c.globalAlpha = 1; waves = waves.filter(w => t - w.t0 < 340);
   }
+  if (fxAnims.length) fxAnims = fxAnims.filter(a => drawSig(c, a, t, particles));
   particles.forEach(p => drawParticle(c, p));
   c.globalAlpha = 1;
   texts.forEach(tx => {
@@ -2714,7 +2744,7 @@ function drawBoard(t) {
   });
   c.globalAlpha = 1;
 }
-let lastT = 0, twT = 0;
+let lastT = 0, twT = 0, idleT = 0;
 function frame(t) {
   const dt = Math.min(50, t - (lastT || t)); lastT = t;
   const f = dt / 16.67;
@@ -2739,7 +2769,8 @@ function frame(t) {
     $('score').textContent = Math.round(shown);
   }
   if (state === 'play' && t - twT > 900) { twT = t; const fx = curFx(); if (fx.rar >= 3 && fx.c && !calm() && particles.length < 30) twinkle(fx); }
-  if (grid && (dirty || drag || clears.length || waves.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
+  if (state === 'play' && t - idleT > 80 && settings.fx > 0 && (IDLE_FAMS.has(famOf()) || famOf() === 'soft' || famOf() === 'cat') && !calm()) { idleT = t; dirty = true; }
+  if (grid && (dirty || drag || fxAnims.length || clears.length || waves.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
   requestAnimationFrame(frame);
 }
 function ringFx(px, py, R, color, inward, into) {
@@ -2753,15 +2784,6 @@ function boltParticle(arr, x, y, ang, len, color, sz) {
   const pts = [[0, 0]], seg = 4; let px = 0, py = 0;
   for (let i = 1; i <= seg; i++) { const a = ang + (Math.random() - 0.5) * 1.1, l = len / seg; px += Math.cos(a) * l; py += Math.sin(a) * l; pts.push([px, py]); }
   arr.push({ x, y, vx: 0, vy: 0, g: 0, d: 3.2, r: 0, vr: 0, life: 1, color, sz, k: 'bolt', pts });
-}
-/** Signature clear effect for skins that define one: a sigil and bolts radiating from the cleared lines. */
-function skinSignature(cx, cy, lines, into, cellPx) {
-  const f = curFx(); if (!f.sig || calm()) return;
-  const arr = into || particles, cell = cellPx || view.cell;
-  if (arr.length > CFG.MAX_PARTICLES) return;
-  arr.push({ x: cx, y: cy, vx: 0, vy: 0, g: 0, d: 1.3, r: Math.random() * 6, vr: 0.12, life: 1, color: f.c[0], sz: cell * (0.7 + lines * 0.25), k: 'rune' });
-  const n = Math.min(12, 4 + lines * 2);
-  for (let i = 0; i < n; i++) boltParticle(arr, cx, cy, i / n * 6.283 + Math.random() * 0.5, cell * (1.6 + Math.random() * 1.8 + lines * 0.3), f.c[i % 3], cell * 0.16);
 }
 /** Line-clear and placement particles in the equipped skin's own shapes and colours; Legendary and Mythic skins throw more. */
 function burst(x, y, color, n = 6, soft, into, cellPx) {
@@ -2788,6 +2810,7 @@ function placeFx(p, gx, gy) {
   const f = curFx(), chance = f.rar >= 3 ? 0.9 : f.rar >= 1 ? 0.5 : 0.25;
   p.cells.forEach(([x, y]) => { if (Math.random() < chance) burst(gx + x, gy + y, p.color, f.rar >= 2 ? 2 : 1, true); });
   if (f.rar >= 2) ringFx((gx + p.w / 2) * view.cell, (gy + p.h / 2) * view.cell, view.cell * (1.5 + p.w * 0.4), f.c ? f.c[0] : p.color, f.inward);
+  famPlace(p.cells.map(([x, y]) => [gx + x, gy + y]));
 }
 function drawParticle(c, p) {
   c.globalAlpha = Math.max(0, Math.min(1, p.life * (p.k === 'star' ? 1.3 : 1)));
@@ -2802,6 +2825,11 @@ function drawParticle(c, p) {
       c.globalAlpha = a; c.lineWidth = w; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = w * 0.4; c.stroke(); c.restore(); break; }
     case 'rune': { const r = p.sz * 2.4; c.save(); c.translate(p.x, p.y); c.rotate(p.r * 0.35); c.lineWidth = Math.max(1.2, p.sz * 0.28); c.beginPath(); c.arc(0, 0, r, 0, 6.3);
       for (let t = 0; t < 2; t++) for (let i = 0; i < 3; i++) { const a = i * 2.0944 + t * Math.PI, x = Math.cos(a) * r, y = Math.sin(a) * r; if (!i) c.moveTo(x, y); else c.lineTo(x, y); if (i === 2) c.closePath(); } c.stroke(); c.restore(); break; }
+    case 'glow': { const r = p.sz * (0.55 + 0.7 * (1 - p.life)), g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, p.color); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'lighter'; c.globalAlpha = p.life * 0.55; c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, 6.3); c.fill(); c.globalCompositeOperation = 'source-over'; break; }
+    case 'ecl': { const u = 1 - p.life; c.globalAlpha = p.life * 0.85; c.fillStyle = '#04040a'; c.beginPath(); c.arc(p.x, p.y, p.sz * 0.5 * (1 - 0.25 * u), 0, 6.3); c.fill(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = p.life; c.strokeStyle = p.color; c.lineWidth = 2.5 * p.life + 0.5; c.beginPath(); c.arc(p.x, p.y, p.sz * (0.52 + 0.45 * u), 0, 6.3); c.stroke(); c.globalCompositeOperation = 'source-over'; break; }
+    case 'glitch': { const w = p.sz, o = Math.sin(p.r * 9) * w * 0.3; c.globalCompositeOperation = 'lighter'; c.fillStyle = p.color; c.fillRect(p.x - w / 2 + o, p.y - w * 0.3, w, w * 0.16); c.fillStyle = '#ff2bd6'; c.fillRect(p.x - w / 2 - o, p.y + w * 0.08, w, w * 0.14); c.fillStyle = '#ffffff'; c.fillRect(p.x - w * 0.2 + o, p.y - w * 0.04, w * 0.4, w * 0.08); c.globalCompositeOperation = 'source-over'; break; }
+    case 'flake': { const L = p.sz * (0.3 + 0.5 * (1 - p.life)); c.lineWidth = 1.3; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < 3; i++) { const a = i * 1.0472 + p.r; c.moveTo(p.x - Math.cos(a) * L, p.y - Math.sin(a) * L); c.lineTo(p.x + Math.cos(a) * L, p.y + Math.sin(a) * L); } c.stroke(); break; }
+    case 'glint': { const k = Math.sin((1 - p.life) * Math.PI), L = p.sz * 0.7 * k; c.globalCompositeOperation = 'lighter'; c.globalAlpha = k; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x - L, p.y); c.lineTo(p.x + L, p.y); c.moveTo(p.x, p.y - L); c.lineTo(p.x, p.y + L); c.stroke(); c.globalCompositeOperation = 'source-over'; break; }
     case 'dot': c.beginPath(); c.arc(p.x, p.y, p.sz * 0.65, 0, 6.3); c.fill(); break;
     case 'star': { const r = p.sz * 1.7 * (0.55 + 0.45 * Math.abs(Math.sin(p.life * 8 + p.r))); c.beginPath(); for (let i = 0; i < 8; i++) { const a = p.r + i * Math.PI / 4, rr = i % 2 ? r * 0.28 : r; c.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); } c.closePath(); c.fill(); break; }
     case 'shard': c.beginPath(); for (let i = 0; i < 3; i++) { const a = p.r + i * 2.1, rr = p.sz * (i ? 1 : 1.5); c.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); } c.closePath(); c.fill(); break;
@@ -2824,6 +2852,365 @@ function toast(msg) {
   const e = $('toast'); e.textContent = msg; e.style.opacity = 1;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { e.style.opacity = 0; }, 1700);
 }
+
+/* ==========================================================================
+   Skin identity. Every skin belongs to an effect family (signature clear animation, placement effect, idle
+   animation and sound set) and adds its own colours, particles and pitch. All of it is cosmetic: nothing here
+   touches the board, the score, the dealer or the network.
+   ========================================================================== */
+const FAMILY_OF = {};
+[['eclipse', 'eclipse'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
+ ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void'],
+ ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
+ ['cat', 'loaf catbox judgy spooked zoomies']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
+let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin
+const curId = () => fxId || skin, famOf = id => FAMILY_OF[id || curId()] || 'classic';
+const withSkin = (id, fn) => { const o = fxId; fxId = id; try { return fn(); } finally { fxId = o; } };
+const CELL_H = Array.from({ length: N * N }, (_, i) => ((((i % N) * 73856093) ^ (((i / N) | 0) * 19349663)) >>> 0) % 997 / 997);
+const easeIO = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+let fxAnims = [];                                              // board-level signature animations in progress
+
+/* ---------- signature clear animations ---------- */
+const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop' };
+const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620 };
+/** Pushes a plain particle (respecting the particle cap and the effects-intensity setting). */
+function pPush(arr, o) { if (arr.length > CFG.MAX_PARTICLES + 30) return; arr.push(Object.assign({ vx: 0, vy: 0, g: 0, d: 1.8, r: 0, vr: 0, life: 1, sz: 3, k: 'dot' }, o)); }
+const fxN = n => Math.max(1, Math.round(n * FX_MUL[settings.fx]));
+function famClear(cx, cy, lines, cells, perfect, stage) {
+  const id = curId(), ov = OVERLAY[famOf(id)]; if (!ov || calm()) return;
+  const arr = stage ? stage.anims : fxAnims, cell = stage ? stage.cell : view.cell, size = stage ? stage.size : view.size, parts = stage ? stage.parts : particles;
+  if (arr.length >= 3) arr.shift();
+  const f = curFx(), R = perfect ? size * 0.44 : cell * (1.5 + 0.45 * Math.min(lines, 4));
+  const a = { ov, id, x: cx, y: cy, t0: performance.now() + 40, dur: SIG_DUR[ov] * (perfect ? 1.15 : 1), lines, perfect: !!perfect, cell, size, R, c0: f.c ? f.c[0] : '#fff', c1: f.c ? (f.c[1] || '#fff') : '#fff', c2: f.c ? (f.c[2] || '#fff') : '#fff', seed: Math.random() * 100, spawned: 0, cells: (cells || []).slice(0, 8), inward: f.inward };
+  const rj = () => (Math.random() - 0.5);
+  if (ov === 'fire') {
+    a.cracks = []; const n = perfect ? 9 : 5 + Math.min(lines, 3);
+    for (let k = 0; k < n; k++) { let ang = k / n * 6.283 + rj() * 0.6, px = 0, py = 0; const pts = [[0, 0]], L = R * (1.3 + Math.random() * 0.7) / 5; for (let i = 0; i < 5; i++) { ang += rj() * 0.9; px += Math.cos(ang) * L; py += Math.sin(ang) * L; pts.push([px, py]); } a.cracks.push(pts); }
+  } else if (ov === 'frost') {
+    a.arms = []; for (let k = 0; k < 6; k++) { const ang = k * Math.PI / 3 + rj() * 0.15, L = R * 1.7, br = []; [0.35, 0.6, 0.8].forEach(p => { const l = L * 0.3 * (1 - p * 0.45); br.push([p, ang + 1.05, l], [p, ang - 1.05, l]); }); a.arms.push({ ang, L, br }); }
+  } else if (ov === 'arcane') {
+    a.runes = []; for (let k = 0; k < 6; k++) { const pts = [[0, -1], [0, 1]]; for (let i = 0; i < 2; i++) { const y = Math.random() * 1.6 - 0.8, s = Math.random() < 0.5 ? -1 : 1; pts.push([0, y], [s * (0.5 + Math.random() * 0.5), y + (Math.random() - 0.3) * 0.8]); } a.runes.push({ ang: k / 6 * 6.283, pts }); }
+    pPush(parts, { x: cx, y: cy, d: 1.3, r: Math.random() * 6, vr: 0.12, color: f.c[0], sz: cell * (0.7 + lines * 0.25), k: 'rune' });
+    const nb = Math.min(12, 4 + lines * 2); for (let i = 0; i < fxN(nb); i++) boltParticle(parts, cx, cy, i / nb * 6.283 + Math.random() * 0.5, cell * (1.6 + Math.random() * 1.8 + lines * 0.3), f.c[i % 3], cell * 0.16);
+  }
+  arr.push(a);
+}
+const SIG = {
+  eclipse(c, a, u, parts) {
+    const R = a.R, x = a.x, y = a.y, fade = u > 0.82 ? 1 - (u - 0.82) / 0.18 : 1, cover = u < 0.5 ? easeIO(u / 0.5) : 1, bloom = clamp01((u - 0.44) / 0.14);
+    const off = (1 - cover) * R * 1.8, mx = x - off * 0.86, my = y - off * 0.5;
+    c.globalAlpha = clamp01(u / 0.1) * fade;                                       // the bright light source
+    let g = c.createRadialGradient(x, y, 0, x, y, R * 1.05); g.addColorStop(0, '#fffbe8'); g.addColorStop(0.7, '#ffe49a'); g.addColorStop(1, 'rgba(255,200,90,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, R * 1.05, 0, 6.3); c.fill();
+    c.globalAlpha = 0.97 * fade; c.fillStyle = '#04040a'; c.beginPath(); c.arc(mx, my, R, 0, 6.3); c.fill();   // the moon slides over it
+    c.globalCompositeOperation = 'lighter';
+    if (bloom > 0) {                                                               // corona around the dark disc
+      c.globalAlpha = bloom * fade; g = c.createRadialGradient(mx, my, R * 0.96, mx, my, R * 2.15); g.addColorStop(0, 'rgba(255,238,196,.9)'); g.addColorStop(0.22, 'rgba(255,192,104,.4)'); g.addColorStop(1, 'rgba(255,150,60,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(mx, my, R * 2.15, 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(255,232,170,.55)'; c.lineWidth = 1.2; c.beginPath();
+      for (let i = 0; i < 26; i++) { const ang = i / 26 * 6.283 + a.seed, len = R * (1.14 + 0.5 * (0.5 + 0.5 * Math.sin(i * 12.9 + a.seed + u * 6))); c.moveTo(mx + Math.cos(ang) * R * 1.02, my + Math.sin(ang) * R * 1.02); c.lineTo(mx + Math.cos(ang) * len, my + Math.sin(ang) * len); }
+      c.stroke();
+      const gr = clamp01((u - 0.5) / 0.26) * fade; c.globalAlpha = gr; c.strokeStyle = 'rgba(255,140,60,.85)'; c.lineWidth = 2.4; c.lineCap = 'round';      // solar flares
+      for (let k = 0; k < 4; k++) { const ang = a.seed + k * 1.6, r0 = R * 1.02, r1 = R * (1.05 + 0.5 * gr * (0.6 + 0.4 * Math.sin(k * 3 + u * 5))); c.beginPath(); c.moveTo(mx + Math.cos(ang - 0.13) * r0, my + Math.sin(ang - 0.13) * r0); c.quadraticCurveTo(mx + Math.cos(ang) * r1, my + Math.sin(ang) * r1, mx + Math.cos(ang + 0.13) * r0, my + Math.sin(ang + 0.13) * r0); c.stroke(); }
+    }
+    const bead = Math.max(0, 1 - Math.abs(u - 0.5) / 0.06) + 0.8 * Math.max(0, 1 - Math.abs(u - 0.8) / 0.05);       // diamond ring at both contacts
+    if (bead > 0) { const th = -0.85 + u * 0.5, bx = mx + Math.cos(th) * R, by = my + Math.sin(th) * R; c.globalAlpha = Math.min(1, bead) * fade; g = c.createRadialGradient(bx, by, 0, bx, by, R * 0.45); g.addColorStop(0, '#fff'); g.addColorStop(0.3, 'rgba(255,230,160,.6)'); g.addColorStop(1, 'rgba(255,200,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(bx, by, R * 0.45, 0, 6.3); c.fill(); }
+    if (u > 0.78) {                                                                // controlled burst of light
+      const b = (u - 0.78) / 0.22; c.globalAlpha = (1 - b) * 0.9; c.strokeStyle = '#fff3d0'; c.lineWidth = 1 + 3 * (1 - b); c.beginPath(); c.arc(x, y, R * (1.05 + 1.7 * easeOut(b)), 0, 6.3); c.stroke();
+      c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 14; i++) { const ang = i / 14 * 6.283 + a.seed, r0 = R * (1.1 + 1.6 * easeOut(b)), r1 = r0 + R * 0.35 * (1 - b); c.moveTo(x + Math.cos(ang) * r0, y + Math.sin(ang) * r0); c.lineTo(x + Math.cos(ang) * r1, y + Math.sin(ang) * r1); } c.stroke();
+      if (!a.spawned) { a.spawned = 1; for (let i = 0; i < fxN(a.perfect ? 26 : 14); i++) { const ang = Math.random() * 6.283, sp = a.cell * (0.1 + Math.random() * 0.22); pPush(parts, { x: x + Math.cos(ang) * R, y: y + Math.sin(ang) * R, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, d: 1.5, color: i % 3 ? a.c0 : '#fff', sz: a.cell * (0.07 + Math.random() * 0.08), k: i % 4 ? 'dot' : 'streak' }); } }
+    }
+  },
+  arcane(c, a, u, parts) {
+    const r1 = a.R * (0.5 + 0.9 * easeOut(u)), al = 1 - u * u; c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    c.globalAlpha = al * 0.9; c.strokeStyle = a.c0; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, r1, 0, 6.3); c.stroke();
+    c.globalAlpha = al * 0.7; c.strokeStyle = a.c1; c.lineWidth = 1.2; c.beginPath(); c.arc(a.x, a.y, r1 * 0.72, 0, 6.3); c.stroke();
+    c.beginPath(); for (let i = 0; i < 18; i++) { const ang = i / 18 * 6.283 + u * 3; c.moveTo(a.x + Math.cos(ang) * (r1 - 5), a.y + Math.sin(ang) * (r1 - 5)); c.lineTo(a.x + Math.cos(ang) * (r1 + 3), a.y + Math.sin(ang) * (r1 + 3)); } c.stroke();
+    c.globalAlpha = al * 0.8; c.strokeStyle = a.c0; c.beginPath();
+    for (let t = 0; t < 2; t++) for (let i = 0; i < 3; i++) { const ang = i * 2.0944 + t * Math.PI - u * 2.2, x = a.x + Math.cos(ang) * r1 * 0.72, y = a.y + Math.sin(ang) * r1 * 0.72; if (!i) c.moveTo(x, y); else c.lineTo(x, y); if (i === 2) c.closePath(); }
+    c.stroke(); c.globalAlpha = al * clamp01(u * 4); c.lineWidth = 1.6; c.strokeStyle = a.c2;
+    const sc = a.cell * 0.2; a.runes.forEach(r => { const ang = r.ang + u * 0.8, px = a.x + Math.cos(ang) * r1 * 1.12, py = a.y + Math.sin(ang) * r1 * 1.12; c.beginPath(); for (let i = 0; i < r.pts.length; i += 2) { c.moveTo(px + r.pts[i][0] * sc, py + r.pts[i][1] * sc); c.lineTo(px + r.pts[i + 1][0] * sc, py + r.pts[i + 1][1] * sc); } c.stroke(); });
+  },
+  fire(c, a, u, parts) {
+    const g = easeOut(clamp01(u / 0.45)), fade = u > 0.6 ? clamp01((1 - u) / 0.4) : 1; c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
+    [[7, 0.28, a.c0], [2.4, 0.95, '#ffe08a']].forEach(([w, al, col]) => {
+      c.lineWidth = w; c.strokeStyle = col; c.globalAlpha = al * fade; c.beginPath();
+      a.cracks.forEach(pts => { const n = pts.length - 1, upto = g * n; c.moveTo(a.x + pts[0][0], a.y + pts[0][1]); for (let i = 1; i <= n; i++) { const k = Math.min(1, upto - (i - 1)); if (k <= 0) break; const px = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, py = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k; c.lineTo(a.x + px, a.y + py); } });
+      c.stroke();
+    });
+    if (u > 0.3 && u < 0.88) { const k = (u - 0.3) / 0.58, r = a.R * (0.4 + 0.9 * easeOut(k)), gr = c.createRadialGradient(a.x, a.y, 0, a.x, a.y, r); gr.addColorStop(0, 'rgba(255,240,180,.85)'); gr.addColorStop(0.45, a.c0); gr.addColorStop(1, 'rgba(255,80,20,0)'); c.globalAlpha = 0.6 * (1 - k); c.fillStyle = gr; c.beginPath(); c.arc(a.x, a.y, r, 0, 6.3); c.fill(); }
+    if (u > 0.32 && !a.spawned) { a.spawned = 1; for (let i = 0; i < fxN(12 + a.lines * 2); i++) pPush(parts, { x: a.x + (Math.random() - 0.5) * a.R, y: a.y + (Math.random() - 0.5) * a.R * 0.6, vx: (Math.random() - 0.5) * a.cell * 0.09, vy: -(0.05 + Math.random() * 0.14) * a.cell, g: -0.05, d: 1.1 + Math.random() * 0.5, color: i % 2 ? a.c0 : a.c1, sz: a.cell * (0.06 + Math.random() * 0.07) }); }
+  },
+  cyber(c, a, u, parts) {
+    const W = a.perfect || a.lines >= 3 ? a.size : Math.min(a.size, a.R * 3.4), H = Math.min(a.size, a.cell * 3.4), rx = Math.max(0, Math.min(a.size - W, a.x - W / 2)), ry = Math.max(0, Math.min(a.size - H, a.y - H / 2));
+    const fade = u > 0.7 ? clamp01((1 - u) / 0.3) : 1; c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = 0.09 * fade; c.fillStyle = a.c0; for (let yy = ry; yy < ry + H; yy += 4) c.fillRect(rx, yy, W, 1.2);
+    c.globalAlpha = 0.85 * fade; c.strokeStyle = a.c0; c.lineWidth = 2; const L = a.cell * 0.5;
+    c.beginPath(); [[rx, ry, 1, 1], [rx + W, ry, -1, 1], [rx, ry + H, 1, -1], [rx + W, ry + H, -1, -1]].forEach(([px, py, dx, dy]) => { c.moveTo(px + dx * L, py); c.lineTo(px, py); c.lineTo(px, py + dy * L); }); c.stroke();
+    if (u < 0.6) { const bx = rx + W * easeIO(u / 0.6), bw = a.cell * 1.1, gr = c.createLinearGradient(bx - bw, 0, bx + 3, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.85, a.c0); gr.addColorStop(1, '#fff'); c.globalAlpha = 0.85 * fade; c.fillStyle = gr; c.fillRect(bx - bw, ry, bw + 3, H); }
+    if (u > 0.4 && u < 0.64) {                                                    // glitch: shifted slices of the board itself
+      const k = c.canvas.width / a.size, step = Math.floor(u * 40); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.9;
+      for (let i = 0; i < 3; i++) { const h = ((Math.sin(step * 7.3 + i * 3.1 + a.seed) * 0.5 + 0.5)), sy = ry + h * (H - a.cell * 0.5), sh = a.cell * (0.25 + 0.15 * i), dx = (h - 0.5) * a.cell * 1.1; c.drawImage(c.canvas, rx * k, sy * k, W * k, sh * k, rx + dx, sy, W, sh); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.18; c.fillStyle = i % 2 ? '#ff2bd6' : a.c0; c.fillRect(rx + dx, sy, W, sh); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.9; }
+    }
+    if (u > 0.5 && !a.spawned) { a.spawned = 1; const src = a.cells.length ? a.cells : [[a.x / a.cell | 0, a.y / a.cell | 0]]; src.forEach(([cx, cy]) => { for (let i = 0; i < fxN(4); i++) pPush(parts, { x: (cx + Math.random()) * a.cell, y: (cy + Math.random()) * a.cell, vx: (Math.random() - 0.5) * a.cell * 0.12, vy: (Math.random() - 0.7) * a.cell * 0.1, g: 0.3, d: 2.2, color: i % 2 ? a.c0 : a.c1, sz: a.cell * 0.1, k: 'sq' }); }); }
+  },
+  frost(c, a, u, parts) {
+    const g = easeOut(clamp01(u / 0.5)), fade = u > 0.62 ? clamp01(1 - (u - 0.62) / 0.16) : 1;
+    c.globalCompositeOperation = 'lighter'; const vg = c.createRadialGradient(a.x, a.y, 0, a.x, a.y, a.R * (0.5 + 1.4 * g)); vg.addColorStop(0, 'rgba(200,238,255,.32)'); vg.addColorStop(1, 'rgba(160,215,255,0)');
+    c.globalAlpha = fade; c.fillStyle = vg; c.beginPath(); c.arc(a.x, a.y, a.R * (0.5 + 1.4 * g), 0, 6.3); c.fill();
+    c.lineCap = 'round'; [[4.5, 0.2], [1.5, 0.95]].forEach(([w, al]) => {
+      c.lineWidth = w; c.strokeStyle = w > 2 ? a.c0 : '#f2fbff'; c.globalAlpha = al * fade; c.beginPath();
+      a.arms.forEach(m => { const L = m.L * g, ex = a.x + Math.cos(m.ang) * L, ey = a.y + Math.sin(m.ang) * L; c.moveTo(a.x, a.y); c.lineTo(ex, ey); m.br.forEach(([p, ang, l]) => { if (g < p / 1.1) return; const bx = a.x + Math.cos(m.ang) * m.L * p * g, by = a.y + Math.sin(m.ang) * m.L * p * g, k = clamp01((g - p / 1.1) * 3); c.moveTo(bx, by); c.lineTo(bx + Math.cos(ang) * l * k, by + Math.sin(ang) * l * k); }); });
+      c.stroke();
+    });
+    if (u >= 0.62 && !a.spawned) { a.spawned = 1; for (let i = 0; i < fxN(a.perfect ? 30 : 16); i++) { const ang = Math.random() * 6.283, sp = a.cell * (0.05 + Math.random() * 0.18); pPush(parts, { x: a.x + Math.cos(ang) * a.R * Math.random() * 1.2, y: a.y + Math.sin(ang) * a.R * Math.random() * 1.2, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - a.cell * 0.04, g: 0.9, d: 1.4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, color: i % 3 ? a.c0 : '#ffffff', sz: a.cell * (0.1 + Math.random() * 0.1), k: 'shard' }); } }
+    if (u > 0.6 && u < 0.72) { c.globalAlpha = 0.35 * (1 - (u - 0.6) / 0.12); c.fillStyle = '#e8f8ff'; c.beginPath(); c.arc(a.x, a.y, a.R * 1.2, 0, 6.3); c.fill(); }
+  },
+  cosmic(c, a, u) {
+    const r = a.inward ? a.R * (0.2 + 1.6 * (1 - easeOut(u))) : a.R * (0.3 + 1.5 * easeOut(u)), al = a.inward ? Math.sin(u * Math.PI) : 1 - u; c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    c.globalAlpha = al * 0.85; c.strokeStyle = a.c0; c.lineWidth = 1 + 4 * al; c.beginPath(); c.arc(a.x, a.y, r, 0, 6.3); c.stroke();
+    c.globalAlpha = al * 0.5; c.strokeStyle = a.c1; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, r * 0.68, 0, 6.3); c.stroke();
+    c.globalAlpha = al * 0.7; c.strokeStyle = a.c2; c.lineWidth = 1.4; c.beginPath();
+    for (let i = 0; i < 16; i++) { const ang = i / 16 * 6.283 + a.seed, r0 = r * 0.8, r1 = r * (a.inward ? 1.35 : 1.18); c.moveTo(a.x + Math.cos(ang) * r0, a.y + Math.sin(ang) * r0); c.lineTo(a.x + Math.cos(ang) * r1, a.y + Math.sin(ang) * r1); }
+    c.stroke();
+  },
+  gem(c, a, u) {
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    const src = a.cells.length ? a.cells.map(([x, y]) => [(x + 0.5) * a.cell, (y + 0.5) * a.cell]) : [[a.x - a.R, a.y], [a.x, a.y - a.R * 0.4], [a.x + a.R, a.y], [a.x, a.y + a.R * 0.5]];
+    src.forEach(([px, py], i) => { const g = (u - (i % 4) * 0.08) / 0.38; if (g < 0 || g > 1) return; const k = Math.sin(g * Math.PI), L = a.cell * 0.95 * k; c.globalAlpha = k; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(px - L, py); c.lineTo(px + L, py); c.moveTo(px, py - L); c.lineTo(px, py + L); c.stroke(); c.globalAlpha = k * 0.5; c.fillStyle = a.c0; c.beginPath(); c.arc(px, py, a.cell * 0.2 * k, 0, 6.3); c.fill(); });
+    const pos = a.x - a.R * 1.6 + u * a.R * 3.2, gr = c.createLinearGradient(pos - a.R * 0.5, a.y - a.R * 0.5, pos + a.R * 0.5, a.y + a.R * 0.5); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.globalAlpha = Math.sin(u * Math.PI) * 0.6; c.fillStyle = gr; c.fillRect(a.x - a.R * 1.8, a.y - a.R, a.R * 3.6, a.R * 2);
+  },
+  puff(c, a, u) {
+    const r = a.R * (0.5 + 1.1 * easeOut(u)), g = c.createRadialGradient(a.x, a.y, r * 0.2, a.x, a.y, r); g.addColorStop(0, a.c0); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalAlpha = 0.3 * (1 - u); c.fillStyle = g; c.beginPath(); c.arc(a.x, a.y, r, 0, 6.3); c.fill();
+  },
+  pop(c, a, u) {
+    for (let j = 0; j < 4; j++) { const p = (u - j * 0.12) / 0.5; if (p < 0 || p > 1) continue; const ang = a.seed + j * 1.9, px = a.x + Math.cos(ang) * a.R * 0.8 * (j % 2 ? 1 : 0.5), py = a.y + Math.sin(ang) * a.R * 0.6; c.globalAlpha = 1 - p; c.strokeStyle = j % 2 ? a.c0 : a.c1; c.lineWidth = 2.5 * (1 - p) + 0.8; c.beginPath(); c.arc(px, py, a.cell * (0.15 + 0.75 * easeOut(p)), 0, 6.3); c.stroke(); c.fillStyle = '#fff'; c.globalAlpha = (1 - p) * 0.8; c.beginPath(); c.arc(px - a.cell * 0.1, py - a.cell * 0.1, a.cell * 0.05, 0, 6.3); c.fill(); }
+  }
+};
+/** Draws one signature animation; returns false when it has finished. */
+function drawSig(c, a, t, parts) {
+  const u = (t - a.t0) / a.dur; if (u < 0) return true; if (u >= 1) return false;
+  c.save(); withSkin(a.id, () => SIG[a.ov](c, a, u, parts)); c.restore(); return true;
+}
+/** A bomb or similar special block going off: the skin's clear animation, centred on the blast. */
+function famBomb(gx, gy, stage) {
+  const cell = stage ? stage.cell : view.cell, cells = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) cells.push([gx + dx, gy + dy]);
+  famClear((gx + 0.5) * cell, (gy + 0.5) * cell, 3, cells, false, stage);
+}
+/** Placement animation per family; small, quick and only on the cells that were just filled. */
+function famPlace(cells, stage) {
+  if (calm()) return; const fam = famOf(), parts = stage ? stage.parts : particles, cell = stage ? stage.cell : view.cell, f = curFx(), fc = f.c || ['#fff', '#fff', '#fff'], col = fc[0];
+  const kind = { eclipse: 'ecl', arcane: 'rune', fire: 'glow', cyber: 'glitch', frost: 'flake', cosmic: 'glow', gem: 'glint', stone: 'glow', soft: 'ring' }[fam]; if (!kind) return;
+  cells.forEach(([x, y]) => {
+    if (settings.fx === 0 && Math.random() < 0.5) return;
+    const o = { x: (x + 0.5) * cell, y: (y + 0.5) * cell, color: col, sz: cell, k: kind, d: 2.4 };
+    if (kind === 'rune') { o.sz = cell * 0.2; o.r = Math.random() * 6; o.vr = 0.15; o.d = 2.2; }
+    else if (kind === 'glow') { o.color = fam === 'stone' ? '#d9c3a0' : fam === 'cosmic' ? (fc[2] || col) : (fc[1] || col); o.d = fam === 'stone' ? 3.4 : 2.8; }
+    else if (kind === 'glitch') { o.d = 4.2; o.r = Math.random() * 6; o.color = col; }
+    else if (kind === 'flake') { o.d = 2.1; o.r = Math.random(); }
+    else if (kind === 'glint') { o.d = 2.4; o.color = '#ffffff'; }
+    else if (kind === 'ring') { o.R = cell * 0.7; o.sz = 2; o.d = 2.6; o.inward = false; }
+    pPush(parts, o);
+  });
+}
+/** Subtle always-on animation per family, drawn over occupied cells a few times a second. */
+function idleCell(c, fam, x, y, s, t, h, ic) {
+  const px = x * s, py = y * s;
+  switch (fam) {
+    case 'eclipse': { const p = ((t / 2800 + h) % 1) * 4, side = p | 0, q = p - side, ex = side === 0 ? q : side === 1 ? 1 : side === 2 ? 1 - q : 0, ey = side === 0 ? 0 : side === 1 ? q : side === 2 ? 1 : 1 - q, bx = px + 2 + ex * (s - 4), by = py + 2 + ey * (s - 4);
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.28; c.fillStyle = '#ffb45a'; c.beginPath(); c.arc(bx, by, s * 0.17, 0, 6.3); c.fill(); c.globalAlpha = 0.8; c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(bx, by, s * 0.07, 0, 6.3); c.fill(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; break; }
+    case 'arcane': { const k = 0.5 + 0.5 * Math.sin(t / 700 + h * 6.28); c.globalAlpha = 0.05 + 0.11 * k; c.fillStyle = ic; c.beginPath(); c.arc(px + s / 2, py + s / 2, s * 0.27, 0, 6.3); c.fill(); c.globalAlpha = 1; break; }
+    case 'fire': { const k = 0.5 + 0.5 * Math.sin(t / 85 + h * 40) * Math.sin(t / 230 + h * 9); c.globalAlpha = 0.04 + 0.13 * k; c.fillStyle = ic; c.fillRect(px + 3, py + s * 0.5, s - 6, s * 0.42); c.globalAlpha = 1; break; }
+    case 'cyber': { const row = ((t / 1500) % 1) * N * s, d = Math.abs(py + s / 2 - row); if (d < s * 0.6) { c.globalAlpha = 0.55 * (1 - d / (s * 0.6)); c.fillStyle = ic; c.fillRect(px + 1, Math.max(py + 1, Math.min(py + s - 3, row)), s - 2, 2); c.globalAlpha = 1; } break; }
+    case 'frost': { const ph = (t / 2400 + h) % 1; if (ph < 0.14) { const k = Math.sin(ph / 0.14 * Math.PI), sx = px + s * (0.22 + 0.56 * ((h * 7) % 1)), sy = py + s * (0.22 + 0.56 * ((h * 13) % 1)), L = s * 0.17 * k; c.globalAlpha = k; c.fillStyle = '#ffffff'; c.fillRect(sx - L, sy - 0.7, L * 2, 1.4); c.fillRect(sx - 0.7, sy - L, 1.4, L * 2); c.globalAlpha = 1; } break; }
+    case 'cosmic': { if (h < 0.6) { const k = 0.5 + 0.5 * Math.sin(t / 420 + h * 40); c.globalAlpha = 0.1 + 0.6 * k; c.fillStyle = '#fff'; c.beginPath(); c.arc(px + s * (0.2 + 0.6 * ((h * 9) % 1)), py + s * (0.2 + 0.6 * ((h * 17) % 1)), s * 0.035, 0, 6.3); c.fill(); c.globalAlpha = 1; } break; }
+    case 'gem': case 'stone': { const bc = ((t / (fam === 'gem' ? 5200 : 8000)) % 1.7 - 0.3) * N * s * 2, d = Math.abs(px + py + s - bc), w = s * 1.6; if (d < w) { c.globalAlpha = (1 - d / w) * (fam === 'gem' ? 0.32 : 0.14); c.fillStyle = fam === 'gem' ? '#fff' : ic; c.fillRect(px + 2, py + 2, s - 4, s - 4); c.globalAlpha = 1; } break; }
+  }
+}
+const IDLE_FAMS = new Set(['eclipse', 'arcane', 'fire', 'cyber', 'frost', 'cosmic', 'gem', 'stone']);
+
+/* ---------- sound identity: eleven synthesized sound sets, tuned per skin by root note and scale ---------- */
+const SCALES = { maj: [0, 2, 4, 7, 9, 12, 16], min: [0, 3, 5, 7, 10, 12, 15], pent: [0, 2, 4, 7, 9, 12, 14], whole: [0, 2, 4, 6, 8, 10, 12], phr: [0, 1, 5, 7, 8, 12, 13], dor: [0, 2, 3, 7, 9, 12, 14] };
+const SND_BASE = { eclipse: [38, ['phr', 'dor']], arcane: [62, ['pent', 'maj']], fire: [36, ['min', 'phr']], cyber: [60, ['min', 'pent']], frost: [72, ['maj', 'whole']], cosmic: [45, ['whole', 'dor']], gem: [60, ['maj', 'pent']], stone: [46, ['pent', 'min']], soft: [64, ['pent', 'maj']], cat: [67, ['pent']] };
+const sndCache = {};
+function sndProfile(id) {
+  if (sndCache[id]) return sndCache[id];
+  const fam = famOf(id), b = SND_BASE[fam] || SND_BASE.soft, h = [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  return (sndCache[id] = { fam, root: id === 'eclipse' ? 38 : b[0] + (h % 9) - 4, sc: SCALES[b[1][h % b[1].length]], v: (h >> 3) % 3 });
+}
+let sndVoices = 0, sndLastPlace = -1, noiseBuf = null, sndTrim = 0.8;      // per-family loudness balance: bright chimes read louder than low thuds
+function vc(f, t, dur, type, vol, o) {
+  o = o || {}; const a = audio.ctx, os = a.createOscillator(), g = a.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+  if (o.to) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
+  let n = os; if (o.lp || o.hp) { const b = a.createBiquadFilter(); b.type = o.lp ? 'lowpass' : 'highpass'; b.frequency.value = o.lp || o.hp; os.connect(b); n = b; }
+  g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * sndTrim, t + (o.att || 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(g); g.connect(audio.skin || audio.sfx); os.start(t); os.stop(t + dur + 0.05); sndVoices++; os.onended = () => { sndVoices--; };
+}
+function nz(t, dur, vol, o) {
+  o = o || {}; const a = audio.ctx;
+  if (!noiseBuf || noiseBuf.sampleRate !== a.sampleRate) { noiseBuf = a.createBuffer(1, Math.floor(a.sampleRate * 1.6), a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = noiseBuf; b.type = o.type || 'bandpass'; b.Q.value = o.q || 1; b.frequency.setValueAtTime(o.f0 || 1000, t);
+  if (o.f1) b.frequency.exponentialRampToValueAtTime(o.f1, t + dur);
+  g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * sndTrim, t + (o.att || 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(b); b.connect(g); g.connect(audio.skin || audio.sfx); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.05); sndVoices++; s.onended = () => { sndVoices--; };
+}
+const SND = (() => {
+  let P = null, t0 = 0;
+  const hz = d => midiToHz(P.root + P.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7));
+  const T = (d, dt, dur, type, vol, o) => vc(hz(d), t0 + dt, dur, type, vol, o), N = (dt, dur, vol, o) => nz(t0 + dt, dur, vol, o);
+  const R = {
+    eclipse: {
+      place() { T(0, 0, .6, 'sine', .2, { lp: 420 }); T(7, .02, .3, 'sine', .05); N(0, .2, .035, { type: 'lowpass', f0: 700, f1: 140 }); },
+      clear(n) { N(0, .55, .07, { type: 'bandpass', f0: 160, f1: 2200, q: .9, att: .4 }); T(0, 0, .95, 'sine', .18, { att: .3, lp: 500 }); T(4, .05, .85, 'sine', .09, { att: .3 }); T(14, .55, .7, 'sine', .13); T(18, .56, .6, 'triangle', .07, { lp: 2500 }); N(.55, .22, .05, { type: 'highpass', f0: 3500, f1: 7000 });
+        if (n > 1) { T(-7, .52, .8, 'sine', .2, { lp: 260 }); T(21, .64, .7, 'sine', .08); } if (n > 2) { T(25, .7, .6, 'sine', .07); N(.6, .5, .04, { type: 'highpass', f0: 2500, f1: 9000 }); } },
+      special() { T(-7, 0, .8, 'sine', .3, { to: hz(-7) * .5, lp: 300 }); N(0, .5, .08, { type: 'bandpass', f0: 2000, f1: 140, q: .8 }); T(7, .06, .5, 'sine', .08); },
+      perfect() { N(0, .9, .08, { type: 'bandpass', f0: 120, f1: 3500, q: .7, att: .6 }); T(0, 0, 1.3, 'sine', .18, { att: .4, lp: 600 }); T(-7, .85, 1.2, 'sine', .22, { lp: 240 }); [0, 2, 4, 7].forEach((d, i) => T(7 + d, .85 + i * .05, 1, 'sine', .1)); for (let i = 0; i < 6; i++) T(14 + i, .95 + i * .07, .5, 'sine', .06); },
+      combo() { T(14, 0, .8, 'sine', .12); T(18, .09, .7, 'sine', .09); }
+    },
+    arcane: {
+      place() { T(7, 0, .35, 'sine', .13); T(14, 0, .25, 'sine', .05); },
+      clear(n) { for (let i = 0; i < Math.min(n + 3, 6); i++) { T(7 + i, i * .06, .4, 'sine', .12); T(14 + i, i * .06, .28, 'sine', .045); } N(0, .35, .03, { type: 'highpass', f0: 5000, f1: 9000 }); T(0, 0, .35, 'triangle', .14, { to: hz(0) * .7, lp: 600 }); if (n > 1) T(-7, .0, .5, 'sawtooth', .06, { lp: 400 }); },
+      special() { T(0, 0, .55, 'sawtooth', .07, { lp: 300, att: .25 }); T(14, .3, .5, 'sine', .14); T(21, .34, .4, 'sine', .07); N(.28, .3, .05, { type: 'highpass', f0: 4000 }); },
+      perfect() { for (let i = 0; i < 9; i++) { T(7 + i, i * .07, .55, 'sine', .11); T(14 + i, i * .07, .35, 'sine', .04); } T(0, 0, 1, 'sawtooth', .05, { lp: 500, att: .5 }); N(.5, .6, .04, { type: 'highpass', f0: 4000, f1: 10000 }); },
+      combo() { T(14, 0, .4, 'sine', .12); T(18, .07, .45, 'sine', .1); }
+    },
+    fire: {
+      place() { N(0, .12, .11, { type: 'lowpass', f0: 900, f1: 200 }); T(0, 0, .12, 'sine', .22, { to: hz(0) * .6 }); },
+      clear(n) { [0, .05, .11].forEach(d => N(d, .03, .12, { type: 'highpass', f0: 2500 })); N(.05, .5, .15, { type: 'lowpass', f0: 2000, f1: 300 }); T(-7, 0, .4, 'sine', .26, { to: hz(-7) * .5 }); if (n > 1) { N(.14, .45, .12, { type: 'bandpass', f0: 1200, f1: 250, q: .7 }); T(-14, .1, .5, 'sine', .24, { to: hz(-14) * .6 }); } },
+      special() { N(0, .6, .2, { type: 'lowpass', f0: 2400, f1: 90 }); T(-14, 0, .6, 'sine', .34, { to: hz(-14) * .45 }); N(.05, .03, .12, { type: 'highpass', f0: 3000 }); },
+      perfect() { N(0, 1, .12, { type: 'bandpass', f0: 200, f1: 2500, q: .6, att: .6 }); [0, 4].forEach(d => T(d, .0, 1.1, 'sawtooth', .06, { lp: 700, att: .5 })); T(-14, .75, .9, 'sine', .3, { to: hz(-14) * .5 }); [.8, .86, .94].forEach(d => N(d, .03, .12, { type: 'highpass', f0: 2500 })); },
+      combo() { N(0, .03, .12, { type: 'highpass', f0: 3000 }); T(7, .03, .22, 'triangle', .12, { to: hz(14) }); }
+    },
+    cyber: {
+      place() { T(7, 0, .04, 'square', .09, { lp: 3500 }); T(14, .03, .04, 'square', .06, { lp: 3500 }); N(0, .015, .06, { type: 'highpass', f0: 6000 }); },
+      clear(n) { for (let i = 0; i < n + 3; i++) T(7 + (i * 2) % 7, i * .045, .07, 'square', .08, { lp: 3500 }); T(0, 0, .25, 'sawtooth', .045, { lp: 1200, to: hz(0) * 4 }); for (let k = 0; k < 4; k++) T(Math.floor(Math.random() * 14), .22 + k * .03, .025, 'sawtooth', .06, { lp: 4000 }); if (n > 1) N(.2, .12, .05, { type: 'bandpass', f0: 3000, q: 4 }); },
+      special() { N(0, .3, .11, { type: 'bandpass', f0: 4000, f1: 200, q: 2 }); T(-7, 0, .3, 'square', .14, { to: hz(-7) * .4, lp: 900 }); for (let k = 0; k < 3; k++) T(14 + k, .05 + k * .03, .03, 'square', .07); },
+      perfect() { for (let i = 0; i < 12; i++) T(7 + (i % 7) + Math.floor(i / 7) * 7, i * .05, .08, 'square', .08, { lp: 4000 }); for (let k = 0; k < 6; k++) T(Math.floor(Math.random() * 14), .65 + k * .03, .025, 'sawtooth', .06, { lp: 4000 }); T(0, .7, .5, 'sawtooth', .07, { lp: 1500, to: hz(7) }); },
+      combo() { T(7, 0, .06, 'square', .09, { lp: 3500 }); T(14, .06, .08, 'square', .09, { lp: 3500 }); }
+    },
+    frost: {
+      place() { T(7, 0, .3, 'sine', .1); T(14, 0, .2, 'sine', .06); N(0, .02, .05, { type: 'highpass', f0: 7000 }); },
+      clear(n) { for (let i = 0; i < Math.min(n + 3, 6); i++) { T(7 + i, i * .05, .45, 'sine', .1); T(14 + i, i * .05, .3, 'triangle', .045); } N(.28, .03, .11, { type: 'highpass', f0: 4000 }); N(.33, .03, .09, { type: 'highpass', f0: 5000 }); N(.4, .35, .08, { type: 'highpass', f0: 3500, f1: 9000 }); for (let k = 0; k < 4 + n; k++) T(21 + (k % 4), .42 + k * .04, .12, 'sine', .035); },
+      special() { N(0, .03, .14, { type: 'highpass', f0: 3500 }); N(.05, .5, .12, { type: 'highpass', f0: 2500, f1: 9000 }); T(-7, 0, .35, 'sine', .22, { to: hz(-7) * .6 }); T(14, .1, .4, 'sine', .08); },
+      perfect() { for (let i = 0; i < 10; i++) { T(7 + i, i * .06, .5, 'sine', .09); T(14 + i, i * .06, .3, 'triangle', .035); } N(.6, .03, .12, { type: 'highpass', f0: 4500 }); N(.66, .7, .09, { type: 'highpass', f0: 3000, f1: 10000 }); },
+      combo() { T(14, 0, .5, 'sine', .1); T(21, .06, .45, 'sine', .08); }
+    },
+    cosmic: {
+      place() { T(7, 0, .25, 'sine', .12, { to: hz(7) * 1.2 }); T(0, 0, .4, 'sine', .07, { lp: 500 }); },
+      clear(n) { T(0, 0, .7, 'sine', .14, { att: .2 }); T(4, 0, .7, 'sine', .1, { att: .2 }); T(7, .05, .7, 'triangle', .05, { lp: 1200, att: .2 }); for (let i = 0; i < n + 3; i++) T(14 + (i * 2) % 7, .25 + i * .06, .3, 'sine', .06); },
+      special() { N(0, .5, .09, { type: 'bandpass', f0: 2500, f1: 200, q: .8 }); T(-7, 0, .6, 'sine', .22, { to: hz(-7) * .6 }); T(7, .1, .6, 'sine', .07, { att: .2 }); },
+      perfect() { [0, 4, 7, 11].forEach((d, i) => T(d, i * .03, 1.4, 'sine', .11, { att: .35 })); for (let i = 0; i < 10; i++) T(14 + (i * 3) % 7, .5 + i * .06, .35, 'sine', .055); N(0, .9, .05, { type: 'bandpass', f0: 300, f1: 3000, q: .7, att: .5 }); },
+      combo() { T(14, 0, .5, 'sine', .09); T(21, .08, .5, 'sine', .07); }
+    },
+    gem: {
+      place() { T(14, 0, .18, 'triangle', .1); T(21, 0, .18, 'sine', .04); },
+      clear(n) { for (let i = 0; i < Math.min(n + 2, 5); i++) { T(7 + i * 2, i * .07, .3, 'triangle', .12); T(14 + i * 2, i * .07, .22, 'sine', .05); } T(28, .3, .5, 'sine', .06); },
+      special() { T(0, 0, .4, 'triangle', .2, { to: hz(0) * .7 }); N(0, .3, .1, { type: 'bandpass', f0: 1500, f1: 300 }); T(14, .08, .4, 'sine', .09); },
+      perfect() { [0, 2, 4, 7, 9, 11].forEach((d, i) => { T(7 + d, i * .08, .5, 'triangle', .11); T(14 + d, i * .08, .35, 'sine', .05); }); T(0, 0, .8, 'triangle', .1, { lp: 700 }); T(28, .6, .8, 'sine', .07); },
+      combo() { T(14, 0, .3, 'triangle', .11); T(18, .08, .35, 'triangle', .1); }
+    },
+    stone: {
+      place() { T(0, 0, .1, 'sine', .2, { to: hz(0) * .6 }); N(0, .05, .12, { type: 'bandpass', f0: 700 + P.v * 400, q: 2 }); },
+      clear(n) { for (let i = 0; i < n + 2; i++) { T(7 - i, i * .06, .1, 'sine', .14, { to: hz(7 - i) * .6 }); N(i * .06, .05, .09, { type: 'bandpass', f0: 900 + P.v * 500, q: 2 }); } N(0, .4, .07, { type: 'lowpass', f0: 1800, f1: 300 }); if (P.v === 2) T(14, .1, .4, 'sine', .05); },
+      special() { T(-7, 0, .4, 'sine', .32, { to: hz(-7) * .5 }); N(0, .35, .16, { type: 'lowpass', f0: 1600, f1: 120 }); },
+      perfect() { for (let i = 0; i < 8; i++) { T(7 - (i % 4), i * .06, .1, 'sine', .13, { to: hz(7) * .6 }); N(i * .06, .05, .08, { type: 'bandpass', f0: 1000, q: 2 }); } T(0, .5, .8, 'sine', .14, { lp: 600 }); T(4, .5, .8, 'sine', .08, { lp: 600 }); },
+      combo() { T(7, 0, .09, 'sine', .14, { to: hz(7) * .6 }); T(4, .07, .09, 'sine', .14, { to: hz(4) * .6 }); }
+    },
+    soft: {
+      place() { T(7, 0, .08, 'sine', .16, { to: hz(7) * 1.8 }); },
+      clear(n) { for (let i = 0; i < n + 3; i++) T(7 + i, i * .05, .09, 'sine', .14, { to: hz(7 + i) * 1.6 }); N(0, .1, .04, { type: 'bandpass', f0: 2500, q: 2 }); },
+      special() { T(0, 0, .2, 'sine', .22, { to: hz(0) * 2.4 }); N(0, .25, .09, { type: 'bandpass', f0: 1200, f1: 400, q: 1 }); T(7, .1, .1, 'sine', .1, { to: hz(7) * 1.8 }); },
+      perfect() { for (let i = 0; i < 10; i++) T(7 + i, i * .055, .1, 'sine', .12, { to: hz(7 + i) * 1.6 }); T(21, .6, .6, 'sine', .08); },
+      combo() { T(7, 0, .08, 'sine', .14, { to: hz(7) * 1.7 }); T(11, .06, .1, 'sine', .14, { to: hz(11) * 1.7 }); }
+    },
+    cat: {
+      place() { T(7, 0, .06, 'sine', .1, { to: hz(7) * 1.3 }); },
+      clear(n) { for (let i = 0; i < 2 + Math.min(n, 3); i++) T(7 + i * 2, i * .07, .08, 'sine', .11, { to: hz(7 + i * 2) * 1.4 }); },
+      special() { T(-7, 0, .3, 'sine', .22, { to: hz(-7) * .5 }); N(0, .25, .08, { type: 'lowpass', f0: 1400, f1: 150 }); },
+      perfect() { for (let i = 0; i < 8; i++) T(7 + i, i * .07, .1, 'sine', .1, { to: hz(7 + i) * 1.4 }); },
+      combo() { T(11, 0, .08, 'sine', .1, { to: hz(11) * 1.4 }); T(14, .07, .1, 'sine', .1, { to: hz(14) * 1.4 }); }
+    }
+  };
+  return {
+    /** Plays one sound event in the given (or equipped) skin's sound set. Returns false when the skin uses the classic sounds. */
+    play(ev, arg, id) {
+      id = id || curId(); const pr = sndProfile(id), r = R[pr.fam]; if (!r || !r[ev] || !audio.ctx) return false;
+      const now = audio.ctx.currentTime;
+      if (ev === 'place') { if (now - sndLastPlace < 0.04 || sndVoices > 12) return true; sndLastPlace = now; } else if (sndVoices > 24) return true;       // too busy: skip instead of piling up
+      P = pr; sndTrim = pr.fam === 'frost' ? 0.7 : pr.fam === 'arcane' || pr.fam === 'gem' ? 0.75 : 1; t0 = now + 0.01; r[ev](arg); return true;
+    },
+    families: () => Object.keys(R)
+  };
+})();
+
+/* ---------- skin preview: a short demonstration of the skin's animations and sounds, only when asked for ---------- */
+const pv = { id: null, raf: 0, t0: 0, last: 0, parts: [], anims: [], clr: [], pop: new Float32Array(N * N), rows: [], beat: 0, cell: 0, size: 0, spr: {} };
+const PV_COL = ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'];
+function pvSprite(id, col, px) {
+  const k = id + col + px; if (pv.spr[k]) return pv.spr[k];
+  const cv = document.createElement('canvas'); cv.width = cv.height = px; const g = cv.getContext('2d'); g.setTransform(px / 56, 0, 0, px / 56, 0, 0); paintSkin(id, g, 56, col); return (pv.spr[k] = cv);
+}
+const pvSet = (x, y, ci) => { pv.rows[y][x] = ci; pv.pop[y * N + x] = 1; };
+function pvReset() {
+  pv.rows = Array.from({ length: N }, () => new Array(N).fill(-1)); pv.parts = []; pv.anims = []; pv.clr = []; pv.pop.fill(0); pv.beat = 0;
+  for (let x = 0; x < 6; x++) pv.rows[7][x] = x % 4; [1, 2, 3].forEach(x => { pv.rows[6][x] = (x + 1) % 4; }); pv.rows[5][2] = 2;
+}
+/** The three beats: place a block and clear a line, clear two lines, set off a bomb. */
+const PV_BEATS = [
+  [450, () => { pvSet(6, 7, 0); pvSet(7, 7, 0); withSkin(pv.id, () => { famPlace([[6, 7], [7, 7]], pv); sfx.place(); }); }],
+  [900, () => pvClear([[0, 7], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7]], 1)],
+  [2300, () => { for (let x = 0; x < 6; x++) { pv.rows[6][x] = (x + 2) % 4; pv.rows[5][x] = (x + 1) % 4; } }],
+  [2700, () => { pvSet(6, 5, 1); pvSet(7, 5, 1); pvSet(6, 6, 1); pvSet(7, 6, 1); withSkin(pv.id, () => { famPlace([[6, 5], [7, 5], [6, 6], [7, 6]], pv); sfx.place(); }); }],
+  [3150, () => pvClear([...Array(8).keys()].flatMap(x => [[x, 5], [x, 6]]), 2)],
+  [4300, () => { for (let y = 2; y < 5; y++) for (let x = 2; x < 6; x++) pvSet(x, y, (x + y) % 4); }],
+  [4800, () => { const cells = []; for (let y = 2; y < 5; y++) for (let x = 3; x < 6; x++) cells.push([x, y]); cells.forEach(([x, y]) => { pv.clr.push({ x, y, col: pv.rows[y][x], t0: performance.now() }); pv.rows[y][x] = -1; });
+                 withSkin(pv.id, () => { famBomb(4, 3, pv); sfx.bomb(); burst(4, 3, '#ffffff', 10, false, pv.parts, pv.cell); }); }]
+];
+function pvClear(cells, lines) {
+  const now = performance.now(); let sx = 0, sy = 0, n = 0;
+  cells.forEach(([x, y]) => { if (pv.rows[y][x] >= 0) { pv.clr.push({ x, y, col: pv.rows[y][x], t0: now + (x + y) * 14 }); pv.rows[y][x] = -1; sx += x + 0.5; sy += y + 0.5; n++; } });
+  if (!n) return;
+  withSkin(pv.id, () => { famClear(sx / n * pv.cell, sy / n * pv.cell, lines, cells.filter(([x, y]) => pv.clr.some(q => q.x === x && q.y === y)), false, pv); sfx.clear(lines); });
+  pv.clr.forEach(q => withSkin(pv.id, () => burst(q.x, q.y, PV_COL[q.col] || '#fff', 3, false, pv.parts, pv.cell)));
+}
+function pvStep(t) {
+  pv.raf = 0; if (!$('skPreview').classList.contains('open')) return;
+  const cv = $('pvCv'), W = cv.clientWidth; if (!W) { pv.raf = requestAnimationFrame(pvStep); return; }
+  const dt = Math.min(50, t - (pv.last || t)); pv.last = t; const f = dt / 16.67, el = t - pv.t0;
+  pv.size = W; pv.cell = W / N;
+  while (pv.beat < PV_BEATS.length && el >= PV_BEATS[pv.beat][0]) PV_BEATS[pv.beat++][1]();
+  pv.parts.forEach(p => { p.x += p.vx * f; p.y += p.vy * f; p.vy += pv.cell * 0.012 * f * (p.g === undefined ? 1 : p.g); p.r += (p.vr || 0) * f; p.life -= dt / 1000 * (p.d || 1.8); });
+  pv.parts = pv.parts.filter(p => p.life > 0);
+  const { c } = fitCanvas(cv), s = pv.cell, px = Math.max(1, Math.round(s * (window.devicePixelRatio || 1)));
+  c.clearRect(0, 0, W, W);
+  withSkin(pv.id, () => {
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      c.fillStyle = '#1a1f27'; roundRect(c, x * s + 1, y * s + 1, s - 2, s - 2, s * 0.16); c.fill();
+      const ci = pv.rows[y][x]; if (ci < 0) continue;
+      const pp = pv.pop[y * N + x]; if (pp > 0) pv.pop[y * N + x] = Math.max(0, pp - dt / 260);
+      const sc = 1 + 0.24 * pp, d = s * sc; c.drawImage(pvSprite(pv.id, PV_COL[ci], px), x * s + (s - d) / 2, y * s + (s - d) / 2, d, d);
+    }
+    pv.clr.forEach(q => { const u = el === 0 ? 0 : (performance.now() - q.t0) / 280; if (u < 0) { c.drawImage(pvSprite(pv.id, PV_COL[q.col], px), q.x * s, q.y * s, s, s); return; } if (u >= 1) return; const k = Math.min(u, 1), d = s * Math.max(0, 1 - k * k); c.globalAlpha = 1 - k * 0.3; c.drawImage(pvSprite(pv.id, PV_COL[q.col], px), q.x * s + (s - d) / 2, q.y * s + (s - d) / 2, d, d); c.globalAlpha = 1; });
+    pv.clr = pv.clr.filter(q => performance.now() - q.t0 < 300);
+    if (!calm()) { pv.anims = pv.anims.filter(a => drawSig(c, a, performance.now(), pv.parts)); pv.parts.forEach(p => drawParticle(c, p)); c.globalAlpha = 1; }
+  });
+  if (el < 6200) pv.raf = requestAnimationFrame(pvStep);
+}
+function startPreview() { cancelAnimationFrame(pv.raf); pvReset(); pv.t0 = performance.now(); pv.last = 0; pv.raf = requestAnimationFrame(pvStep); }
+function pvButtons() {
+  const sk = SKINS.find(k => k.id === pv.id), open = !!prog.unlocked[pv.id], on = skin === pv.id, b = $('pvEquip');
+  b.disabled = !open || on; b.textContent = !open ? 'Locked' : on ? 'Equipped' : 'Equip';
+  $('pvNote').textContent = (calm() ? 'Reduced motion is on, so the animation is hidden. ' : '') + (!settings.sfx ? 'Sound effects are off in Settings.' : '');
+  $('pvTitle').textContent = sk.name; $('pvSub').textContent = RARITIES[skinRarity(sk)] + ' skin' + (open ? '' : ' - ' + skinReq(sk).task);
+}
+function openPreview(id) {
+  pv.id = id; pvButtons(); openModal('skPreview'); initAudio();
+  (audio.ctx && audio.ctx.state !== 'running' ? audio.ctx.resume().catch(() => {}) : Promise.resolve()).then(startPreview);
+}
+$('pvReplay').onclick = () => { initAudio(); startPreview(); };
+$('pvEquip').onclick = () => { if (prog.unlocked[pv.id]) { setSkin(pv.id); renderSkins(); pvButtons(); } };
 
 /* ==========================================================================
    Game flow
@@ -2853,7 +3240,7 @@ function placePiece(i, gx, gy) {
       }
     }
     burst(gx, gy, '#ffffff', 14); burst(gx, gy, '#e8604c', 10);
-    prog.stats.bombs++; movesSinceClear = 0; noteMove(true); cleared = true; vibrate([40, 30, 80]); shakeBoard(); sfx.bomb();
+    prog.stats.bombs++; movesSinceClear = 0; noteMove(true); cleared = true; vibrate([40, 30, 80]); shakeBoard(); sfx.bomb(); famBomb(gx, gy);
     parts = [{ label: 'Bomb blast (' + n + ' cells)', v: n * SC.BOMB_CELL }];
     if (numSum) parts.push({ label: 'Number bonus', v: numSum * SC.NUM });
     if (n && grid.every(r => r.every(v => !v))) { parts.push({ label: 'Perfect clear', v: SC.BOARD }); G.sweeps++; perfect = true; }
@@ -2890,7 +3277,7 @@ function placePiece(i, gx, gy) {
       if (!mp.match && !G.shield && (combo === 4 || combo === 8 || combo === 12 || combo === 16)) { G.shield = 1; floatText('Shield ready', cx, cy + view.cell * 2.3, '#7be3ff', 20); }
       if (parts.some(q => q.label === 'Perfect clear')) { G.sweeps++; perfect = true; }
       if (combo > 1) comboFx(cx, cy + view.cell * 1.15);
-      vibrate(lines >= 3 ? [30, 20, 60, 20, 90] : lines > 1 ? [30, 20, 60] : 40); sfx.clear(lines); catVoice(lines, cx, cy); skinSignature(cx, cy, lines);
+      vibrate(lines >= 3 ? [30, 20, 60, 20, 90] : lines > 1 ? [30, 20, 60] : 40); sfx.clear(lines); catVoice(lines, cx, cy); famClear(cx, cy, lines, [...doomed.keys()].map(k => [k % N, (k / N) | 0]));
       if (lines > 1) shakeBoard();
       if (lines >= 3 && !calm()) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
       for (let b = 0; b < lines - 1; b++) burst(Math.random() * N, Math.random() * N, p.color, 6);
@@ -3001,7 +3388,7 @@ function resetBoardState() {
   score = 0; shown = 0; combo = 0; gameLines = 0; gameBestCombo = 0; bestAtStart = best;
   gameCounted = false; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG();
   pw = Object.assign({}, PW_LIMITS[mp.match ? 'versus' : 'solo']); snap = null; aim = null; clearTimeout(overTimer); renderPw();
-  particles = []; texts = []; clears = []; bd = null; pops.fill(0);
+  particles = []; fxAnims = []; texts = []; clears = []; bd = null; pops.fill(0);
   $('score').textContent = 0; resetPace();
   tray = dealSet(false, 0); nextSet = dealSet(true, 1);
   layout(); updateHud(); animateTrayIn(); kick();
@@ -3071,7 +3458,7 @@ function undoMove() {
   grid = o.grid; nums = o.nums; tray = o.tray; nextSet = o.next; score = o.score; combo = o.combo; gameLines = o.gl; gameBestCombo = o.gc; G = o.G;
   movesSinceClear = o.msc; trayRound = o.round; recentClears = o.rc; best = o.best; Store.touch();
   STAT_KEYS.forEach((k, i) => { prog.stats[k] = o.st[i]; });
-  clears = []; particles = []; texts = []; bd = null; pops.fill(0);
+  clears = []; particles = []; fxAnims = []; texts = []; bd = null; pops.fill(0);
   netEv('pu'); drawNext(); toast('Move undone'); sfx.pick(); vibrate(20);
   pw.undo--; prog.stats.pw.undo++; saveProgress(); renderPw(); syncAfterPw();
 }
@@ -3120,7 +3507,7 @@ function detonate(gx, gy) {
   if (!n) { toast('Nothing to clear there'); aim.set = false; kick(); return; }
   aim = null; snap = null; G.bombs++; prog.stats.bombs++;
   addScore(n * 5 + bonus); netEv('pb', [gy * N + gx]);
-  burst(gx, gy, '#ffffff', 14); burst(gx, gy, '#e8604c', 10); shakeBoard(); sfx.bomb(); vibrate([40, 30, 80]);
+  burst(gx, gy, '#ffffff', 14); burst(gx, gy, '#e8604c', 10); shakeBoard(); sfx.bomb(); famBomb(gx, gy); vibrate([40, 30, 80]);
   floatText('BOMB CLEAR', (gx + 0.5) * view.cell, (gy + 0.5) * view.cell, '#e8604c', 24);
   spend('bomb');
 }
@@ -3985,6 +4372,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.8.0', t: 'Skin identity', items: ['Every skin now has its own signature line-clear animation, placement effect, idle shimmer and sound set', 'Eclipse: a moon slides over a bright light, the corona blooms, flares rise and a burst of light ends it', 'Bombs take on the skin\'s colours and detonate with the skin\'s effect', 'Preview button on every skin shows its animation and sound on demand', 'Sound effects are now level-limited so busy moments stay comfortable'] },
   { v: '2.7.7', t: 'Settings and About redesign', items: ['Settings are grouped into Audio, Gameplay, Appearance and Accessibility', 'New: effects volume, screen shake switch and effects intensity (Low, Normal, High)', 'Mute-everything button and a saved confirmation', 'A clearer About page with game modes, special blocks and credits'] },
   { v: '2.7.5', t: 'New scoring and a sorcery skin', items: ['Scoring now pays 10 per block, 100/300/500/800 for 1-4 lines (+200 per extra line), a growing combo bonus and +1000 for a perfect clear', 'PERFECT CLEAR animation', 'Score challenge targets were rescaled to the new point values', 'New Mythic skin: Iron Sorcerer, with arcane lightning bolts and spinning sigils (unlock: empty the board 3 times in one game without a bomb)'] },
   { v: '2.7.4', t: 'Verdant Regent skin', items: ['New Mythic skin: dark steel plates with emerald arcane energy, runic sparks, summoning rings and green lightning streaks', 'Unlock it by scoring 6000 points in one game'] },
@@ -4098,6 +4486,7 @@ function renderSkins() {
       const fill = document.createElement('i'); fill.style.width = (pct * 100) + '%'; bar.appendChild(fill); info.appendChild(bar);
       const prog2 = document.createElement('small'); prog2.textContent = Math.min(cur, rq.need) + ' / ' + rq.need; info.appendChild(prog2);
     }
+    const pb = document.createElement('button'); pb.className = 'pv-btn'; pb.innerHTML = '<svg class="ico"><use href="#i-play"/></svg>Preview'; pb.setAttribute('aria-label', 'Preview ' + sk.name); pb.onclick = () => openPreview(sk.id); info.appendChild(pb);
     row.appendChild(info);
     const b = document.createElement('button'); b.className = 'btn sm';
     const icon = (name) => '<svg class="ico"><use href="#i-' + name + '"/></svg>';
@@ -4358,7 +4747,7 @@ function renderAbout() {
   $('aSkins').textContent = SKINS.length + ' skins to unlock, many with their own particle effects and sounds. Rarer skins are harder to earn.';
   $('aDev').textContent = ABOUT.developer;
   const yr = Math.max(ABOUT.since, +String(APP.build).slice(0, 4) || ABOUT.since);
-  $('aCopy').textContent = '© ' + (yr > ABOUT.since ? ABOUT.since + '-' + yr : ABOUT.since) + ' ' + ABOUT.developer + '. All rights reserved. PixelStudio and its original artwork, sounds and code are owned by their creator.';
+  $('aCopy').textContent = '© ' + (yr > ABOUT.since ? ABOUT.since + '-' + yr : ABOUT.since) + ' ' + ABOUT.developer + '. All rights reserved. Pentris Blast and its original artwork, sounds and code are owned by their creator.';
   $('aDisplay').textContent = innerWidth + ' x ' + innerHeight + ' @' + (window.devicePixelRatio || 1).toFixed(1) + 'x';
   $('aHaptics').textContent = canVibrate ? 'Supported' : 'Not supported';
   document.querySelectorAll('#about .blk').forEach((el, i) => el.style.setProperty('--i', i));
