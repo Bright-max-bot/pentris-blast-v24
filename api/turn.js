@@ -1,16 +1,26 @@
 
 'use strict';
 
-const LIFETIME_S = 172800;
+/**
+ * PENTRIS BLAST - METERED TURN BACKEND
+ * Vercel serverless endpoint: POST /api/turn
+ *
+ * PRIMARY:
+ * METERED_DOMAIN + METERED_SECRET_KEY
+ *
+ * FALLBACK:
+ * METERED_TURN_USERNAME + METERED_TURN_PASSWORD
+ *
+ * Secret keys and TURN passwords remain server-side.
+ */
+
+const LIFETIME_S = 172800; // 48 hours
 const ROTATE_AFTER_MS = 24 * 60 * 60 * 1000;
 const SETTLE_MS = 2 * 60 * 1000;
 const MIN_SERVE_S = 60 * 60;
 const UPSTREAM_TIMEOUT_MS = 10000;
 const RATE_WINDOW_MS = 60000;
 const RATE_MAX = 20;
-const MAX_RETRIES = 3;
-const RETRY_BASE_MS = 400;
-const MAX_RATE_ENTRIES = 2000;
 
 const state = {
   current: null,
@@ -26,9 +36,17 @@ function getConfig() {
     .replace(/\/+$/, '')
     .toLowerCase();
 
-  const secretKey = String(process.env.METERED_SECRET_KEY || '').trim();
-  const username = String(process.env.METERED_TURN_USERNAME || '').trim();
-  const password = String(process.env.METERED_TURN_PASSWORD || '').trim();
+  const secretKey = String(
+    process.env.METERED_SECRET_KEY || ''
+  ).trim();
+
+  const username = String(
+    process.env.METERED_TURN_USERNAME || ''
+  ).trim();
+
+  const password = String(
+    process.env.METERED_TURN_PASSWORD || ''
+  ).trim();
 
   const validDomain =
     /^[a-z0-9-]+\.metered\.live$/.test(domain);
@@ -90,145 +108,54 @@ function safeDetail(value, cfg) {
   );
 }
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
 async function requestJSON(url, options, cfg, stage) {
-  let lastError;
+  let response;
 
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      const response = await fetch(url, {
-        ...options,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
-      });
-
-      let data;
-
-      try {
-        data = await response.json();
-      } catch (_) {
-        data = null;
-      }
-
-      if (!response.ok) {
-        const error = new Error(
-          safeDetail(
-            data && (data.message || data.error),
-            cfg
-          ) || 'Metered returned HTTP ' + response.status
-        );
-
-        error.kind = response.status === 429
-          ? 'limited'
-          : 'upstream';
-
-        error.status = response.status;
-        error.stage = stage;
-
-        const retryable =
-          response.status === 429 ||
-          response.status >= 500;
-
-        if (!retryable || attempt === MAX_RETRIES) {
-          throw error;
-        }
-
-        lastError = error;
-
-        const retryAfter = Number(
-          response.headers.get('retry-after')
-        );
-
-        const delay = Number.isFinite(retryAfter) && retryAfter > 0
-          ? Math.min(retryAfter * 1000, 5000)
-          : RETRY_BASE_MS * Math.pow(2, attempt);
-
-        await sleep(delay);
-        continue;
-      }
-
-      return data;
-
-    } catch (error) {
-      if (error.kind) throw error;
-
-      lastError = new Error('Could not connect to Metered.');
-      lastError.kind = 'network';
-      lastError.stage = stage;
-
-      if (attempt === MAX_RETRIES) {
-        throw lastError;
-      }
-
-      await sleep(
-        RETRY_BASE_MS * Math.pow(2, attempt)
-      );
-    }
+  try {
+    response = await fetch(url, {
+      ...options,
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+    });
+  } catch (_) {
+    const error = new Error('Could not connect to Metered.');
+    error.kind = 'network';
+    error.stage = stage;
+    throw error;
   }
 
-  throw lastError || new Error('Metered request failed.');
-}
+  let data;
 
-function normalizeIceServers(input) {
-  if (!Array.isArray(input)) return [];
-
-  const output = [];
-  const seen = new Set();
-
-  for (const server of input) {
-    if (!server || typeof server !== 'object') continue;
-
-    const urls = Array.isArray(server.urls)
-      ? server.urls
-      : [server.urls];
-
-    const validUrls = urls.filter(url =>
-      typeof url === 'string' &&
-      /^(stun|stuns|turn|turns):/i.test(url.trim())
-    );
-
-    if (!validUrls.length) continue;
-
-    const normalized = {
-      urls: validUrls.length === 1
-        ? validUrls[0]
-        : validUrls
-    };
-
-    const hasTurn = validUrls.some(url =>
-      /^turns?:/i.test(url)
-    );
-
-    if (hasTurn) {
-      if (
-        typeof server.username !== 'string' ||
-        typeof server.credential !== 'string' ||
-        !server.username ||
-        !server.credential
-      ) {
-        continue;
-      }
-
-      normalized.username = server.username;
-      normalized.credential = server.credential;
-    }
-
-    const key = JSON.stringify(normalized);
-
-    if (!seen.has(key)) {
-      seen.add(key);
-      output.push(normalized);
-    }
+  try {
+    data = await response.json();
+  } catch (_) {
+    data = null;
   }
 
-  return output;
+  if (!response.ok) {
+    const detail = safeDetail(
+      data && (data.message || data.error),
+      cfg
+    );
+
+    const error = new Error(
+      detail || 'Metered returned HTTP ' + response.status
+    );
+
+    error.kind = response.status === 429
+      ? 'limited'
+      : 'upstream';
+
+    error.status = response.status;
+    error.stage = stage;
+
+    throw error;
+  }
+
+  return data;
 }
 
 /**
- * Creates a temporary Metered credential
- * and obtains its ICE server configuration.
+ * Creates a credential and obtains its Metered ICE server array.
  */
 async function mint(cfg) {
   const createURL =
@@ -265,7 +192,6 @@ async function mint(cfg) {
     const error = new Error(
       'Metered did not return complete credential information.'
     );
-
     error.kind = 'invalid-response';
     error.stage = 'create-credential';
     throw error;
@@ -276,7 +202,7 @@ async function mint(cfg) {
     '/api/v1/turn/credentials?apiKey=' +
     encodeURIComponent(created.apiKey);
 
-  const response = await requestJSON(
+  const servers = await requestJSON(
     getURL,
     {
       method: 'GET',
@@ -286,21 +212,21 @@ async function mint(cfg) {
     'get-ice-servers'
   );
 
-  const servers = normalizeIceServers(response);
+  const hasTurn = Array.isArray(servers) &&
+    servers.some(server => {
+      if (!server || !server.urls) return false;
 
-  const hasTurn = servers.some(server => {
-    const urls = Array.isArray(server.urls)
-      ? server.urls
-      : [server.urls];
+      const urls = Array.isArray(server.urls)
+        ? server.urls
+        : [server.urls];
 
-    return urls.some(url => /^turns?:/i.test(url));
-  });
+      return urls.some(url => /^turns?:/i.test(url));
+    });
 
   if (!hasTurn) {
     const error = new Error(
       'Metered did not return usable TURN server URLs.'
     );
-
     error.kind = 'invalid-response';
     error.stage = 'get-ice-servers';
     throw error;
@@ -322,7 +248,7 @@ async function mint(cfg) {
 }
 
 /**
- * Prevents simultaneous credential-generation requests.
+ * Starts automatic credential creation only once per instance.
  */
 function startMint(cfg) {
   if (state.pending) return state.pending;
@@ -339,7 +265,9 @@ function startMint(cfg) {
   return state.pending;
 }
 
-function promoteNext(now = Date.now()) {
+async function getAutomaticServers(cfg) {
+  const now = Date.now();
+
   if (
     state.next &&
     now - state.next.born >= SETTLE_MS
@@ -347,44 +275,29 @@ function promoteNext(now = Date.now()) {
     state.current = state.next;
     state.next = null;
   }
-}
 
-function isUsable(credential, now = Date.now()) {
-  return !!(
+  const usable = credential =>
     credential &&
-    credential.expires - now > MIN_SERVE_S * 1000
-  );
-}
+    credential.expires - now > MIN_SERVE_S * 1000;
 
-function formatAutomatic(credential) {
-  return {
-    iceServers: credential.iceServers,
-    expiryInSeconds: Math.max(
-      0,
-      Math.floor(
-        (credential.expires - Date.now()) / 1000
-      )
-    ),
-    provider: 'Metered',
-    mode: 'automatic'
-  };
-}
-
-async function getAutomaticServers(cfg) {
-  promoteNext();
-
-  let now = Date.now();
-
-  if (isUsable(state.current, now)) {
-    if (
-      now - state.current.born >= ROTATE_AFTER_MS &&
-      !state.pending &&
-      !state.next
-    ) {
-      startMint(cfg).catch(() => {});
+  if (usable(state.current)) {
+    if (now - state.current.born >= ROTATE_AFTER_MS) {
+      if (!state.pending && !state.next) {
+        startMint(cfg).catch(() => {});
+      }
     }
 
-    return formatAutomatic(state.current);
+    return {
+      iceServers: state.current.iceServers,
+      expiryInSeconds: Math.max(
+        0,
+        Math.floor(
+          (state.current.expires - Date.now()) / 1000
+        )
+      ),
+      provider: 'Metered',
+      mode: 'automatic'
+    };
   }
 
   if (!state.pending && !state.next) {
@@ -395,31 +308,37 @@ async function getAutomaticServers(cfg) {
     await state.pending;
   }
 
-  now = Date.now();
-  promoteNext(now);
+  const latest = state.next || state.current;
 
-  if (isUsable(state.current, now)) {
-    return formatAutomatic(state.current);
+  if (!latest || !usable(latest)) {
+    throw new Error('No usable automatic TURN credential.');
   }
 
-  if (isUsable(state.next, now)) {
-    if (now - state.next.born < SETTLE_MS) {
-      const error = new Error(
-        'New automatic TURN credential is propagating.'
-      );
+  if (Date.now() - latest.born < SETTLE_MS) {
+    const error = new Error(
+      'New automatic TURN credential is propagating.'
+    );
+    error.kind = 'warming';
+    error.stage = 'propagation';
+    throw error;
+  }
 
-      error.kind = 'warming';
-      error.stage = 'propagation';
-      throw error;
-    }
-
+  if (latest === state.next) {
     state.current = state.next;
     state.next = null;
-
-    return formatAutomatic(state.current);
   }
 
-  throw new Error('No usable automatic TURN credential.');
+  return {
+    iceServers: state.current.iceServers,
+    expiryInSeconds: Math.max(
+      0,
+      Math.floor(
+        (state.current.expires - Date.now()) / 1000
+      )
+    ),
+    provider: 'Metered',
+    mode: 'automatic'
+  };
 }
 
 function rateLimit(ip, now) {
@@ -429,18 +348,15 @@ function rateLimit(ip, now) {
   if (hits.length >= RATE_MAX) {
     state.hits.set(ip, hits);
 
-    return Math.max(
-      1,
-      Math.ceil(
-        (RATE_WINDOW_MS - (now - hits[0])) / 1000
-      )
+    return Math.ceil(
+      (RATE_WINDOW_MS - (now - hits[0])) / 1000
     );
   }
 
   hits.push(now);
   state.hits.set(ip, hits);
 
-  if (state.hits.size > MAX_RATE_ENTRIES) {
+  if (state.hits.size > 2000) {
     for (const [key, values] of state.hits) {
       if (
         !values.length ||
@@ -491,12 +407,9 @@ async function handler(req, res) {
 
   if (origin) {
     try {
-      const parsed = new URL(origin);
+      const originHost = new URL(origin).host.toLowerCase();
 
-      if (
-        !['https:', 'http:'].includes(parsed.protocol) ||
-        parsed.host.toLowerCase() !== host
-      ) {
+      if (originHost !== host) {
         return send(res, 403, {
           error: 'Origin not allowed.'
         });
@@ -546,24 +459,25 @@ async function handler(req, res) {
     });
   }
 
+  const now = Date.now();
+
   const ip =
     String(req.headers['x-forwarded-for'] || '')
       .split(',')[0].trim() ||
     (req.socket && req.socket.remoteAddress) ||
     'unknown';
 
-  const wait = rateLimit(ip, Date.now());
+  const wait = rateLimit(ip, now);
 
   if (wait) {
     return send(res, 429, {
       error: 'Too many requests. Try again shortly.'
-    }, {
-      'Retry-After': String(wait)
-    });
+    }, { 'Retry-After': String(wait) });
   }
 
   let automaticError = null;
 
+  // PRIMARY: Automatically generated Metered credentials.
   if (cfg.automaticEnabled) {
     try {
       const result = await getAutomaticServers(cfg);
@@ -586,6 +500,7 @@ async function handler(req, res) {
     }
   }
 
+  // FALLBACK: Manually generated dashboard credentials.
   if (cfg.fallbackEnabled) {
     return send(res, 200, {
       iceServers: fallbackServers(cfg),
@@ -593,7 +508,6 @@ async function handler(req, res) {
       provider: 'Metered',
       mode: 'manual-fallback',
       relayReady: true,
-      fallbackAvailable: true,
       automaticError: automaticError
         ? {
             stage: automaticError.stage || 'unknown',
