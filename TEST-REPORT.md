@@ -169,3 +169,16 @@ Passed:
 Found and fixed during testing: the special-cell list field collided with the protocol's sequence number (renamed `sx`); a negative-radius gradient when a frame timestamp preceded the event time.
 
 Not tested / limits: real phones, real two-network P2P and TURN relay, reconnection mid-scene (reconnect uses the existing snapshot path, which now includes specials, but was only exercised through the snapshot message); spectator view does not draw special markers; the friend's special effect is a flash plus toast, not the full scene.
+
+## 2.8.2 - Animation polish
+
+Desktop Chromium via Playwright only; not a physical phone, and no real two-network online match.
+
+Passed:
+- Landing animation present for every placement and settles back to the exact resting size; the soft skin (Candy) moves more than the stone skin (Brick), measured by screenshot differences.
+- Line clear: impact flash created, glow/twist/dissolve and neighbour ripple confirmed in screenshots.
+- Tray flags special pieces; game-over score counts up to the exact score; reduced motion skips the count-up and the new effects.
+- 6x CPU-throttled run of a triple clear for all 48 skins on Normal effects plus 8 on High: average frame 17-20 ms, 95th percentile at most 33 ms, worst single frame 67 ms; no page errors.
+- Regression: special-block tests (15), two-player sync tests (14), scoring, streaks, cat skins, PB.dev, UI, spectator, persistence and the random-play soak all pass; the skin-coverage suite still reports only the intentional Classic exception.
+
+Not tested: real Android devices, real online play, and a human judgement of how the motion feels. Per-skin tuning is by family (11 families), not individually per skin. The friend's board in versus uses the existing simple effects.
