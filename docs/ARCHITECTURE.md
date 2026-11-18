@@ -23,6 +23,7 @@ Pentris-Blast/
   src/template.html          page shell with /*@@CSS@@*/ and /*@@JS@@*/ markers
   src/css/01..12-*.css       styles, one concern per file
   src/js/01..32-*.js         game code, one subsystem per file (see MODULES.md)
+  public/                    static files copied into dist/: manifest, sw.js, icons, .well-known
   api/turn.js                POST /api/turn  (Metered TURN credentials, server-side secret)
   vercel.json  .env.example  deployment config
   build.js                   assembles dist/index.html  (--check fails if dist is stale)

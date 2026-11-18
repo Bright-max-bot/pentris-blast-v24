@@ -17,3 +17,9 @@ Files needed: `index.html` (from `dist/`), `api/turn.js`, `vercel.json`. The Dep
 5. First credential after a cold start is held back ~2 minutes (Metered propagation); until then the endpoint serves the manual fallback if configured, otherwise the game falls back to STUN-only.
 
 `vercel.json` sets `maxDuration: 10` for the function and security headers (nosniff, no-referrer, permissions policy). Offline play needs no server at all; any static host works for it.
+
+## Vercel settings used by this repo
+`vercel.json` contains `"outputDirectory": "dist"`; Vercel runs `npm run build` (which writes `dist/index.html` and copies `public/`). `api/turn.js` stays at the repo root. If you see `No Output Directory named "public"`, that setting is missing.
+
+## PWA and Play Store (TWA)
+The site is an installable PWA. For a Play Store app, package it with PWABuilder, then put the generated `assetlinks.json` in `public/.well-known/` (replace the `[]` placeholder), rebuild and deploy. Keep the manifest `id` as `/` forever. The signing key is yours to keep safe.

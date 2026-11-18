@@ -41,5 +41,8 @@ http.createServer((req, res) => {
   }
   if (u.pathname === '/index.html' || u.pathname === '/') { res.setHeader('Content-Type', 'text/html'); res.end(fs.readFileSync(SRC)); return; }
   if (u.pathname === '/t.html') { res.setHeader('Content-Type', 'text/html'); res.end(hooked()); return; }
+  if (u.pathname === '/_vercel/insights/script.js') { res.setHeader('Content-Type', 'text/javascript'); res.end('/* Vercel Analytics only exists on Vercel; empty stand-in for tests */'); return; }
+  const rel = decodeURIComponent(u.pathname).replace(/^\/+/, ''), file = path.join(ROOT, 'dist', rel), TYPES = { '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
+  if (rel && file.startsWith(path.join(ROOT, 'dist') + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) { res.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream'); res.end(fs.readFileSync(file)); return; }
   res.statusCode = 404; res.end('nf');
 }).listen(PORT, () => console.log('test server on ' + PORT + ' serving ' + SRC));

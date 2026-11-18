@@ -1,5 +1,15 @@
 # Changelog
 
+## PWA + analytics (post-reconstruction, game version still 2.8.2)
+Deliberate, small additions after the reconstruction. Gameplay code is untouched; `dist/index.html` is no longer byte-identical to `original/index.html` because the page `<head>` gained these lines.
+- Installable web app: `public/manifest.webmanifest` (name "Pentris Blast", short name "Pentris", standalone, portrait, colours `#0e1013`, id/start/scope `/`), original icons drawn by `tools/make-icons.py` (any + maskable, 192/512, apple-touch, favicon), and a service worker `public/sw.js` (page network-first with offline fallback; icons cache-first; `/api/*`, `/_vercel/*` and `/.well-known/*` never cached).
+- Vercel Analytics script (the plain-HTML "Other" snippet, no npm package).
+- `build.js` now copies `public/` into `dist/`; `vercel.json` sets `outputDirectory: "dist"` and header rules for `sw.js` and `assetlinks.json`.
+- `public/.well-known/assetlinks.json` is an empty placeholder (`[]`); it must be replaced with the file PWABuilder/Play gives you before a Play Store (TWA) release.
+- Replaced the PWABuilder-generated manifest, which had a white theme/background, the wrong name, an over-long short name, `orientation: any`, an invalid empty `share_target` and no icons.
+- Tests: new `t_pwa.py` (17 checks: manifest, icon sizes, worker registers, page controlled, cache contents, no API/analytics cached, starts and plays offline) PASS; the rest of the suite and 15 unit tests unchanged. `syntax-check` now parses every inline script.
+- Not verified: install prompt on a real phone, Play Store packaging, Digital Asset Links, Vercel Analytics data (needs the deployed site).
+
 ## Architectural reconstruction (game version unchanged: 2.8.2)
 
 The uploaded `index.html` is v2.8.2 (the brief calls the baseline v2.8.0; the game version was **not** changed and not labelled 2.9.0).
