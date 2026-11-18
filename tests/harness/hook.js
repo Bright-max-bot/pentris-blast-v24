@@ -1,0 +1,13 @@
+window.__t = { net, proto, NET, mp, settings, prog, Store, pace, PROFILES, SHAPES, SC, hashRows, boardRows, onWire, linkDown, linkUp, renderNet, netInfo, enterReconnecting, deliver, oppEvent, sendEv, sendRaw,
+  scoreMove, boardCost, simulate, fitsOn, makeBomb, dealSet, analyzeSet, isSolvable, placements, fillRatio, canFitAnywhere, quickVet, levelBounds, anchorLevel, diffName, profileOf, updateRating, resetPace, updatePace, startGame, resetBoardState, showMenu,
+  getTurnServers, validateIceServers, testRelay, iceConfig, refreshRelayFor, captureSession, restoreSession, countGame, checkUnlocks, grantEarned, completeChallenge, CHALLENGES, SKINS, initAudio, catSound, paintSkin, audio, setSkin, curFx, renderGoal, streakTier, get particles() { return particles; }, get waves() { return waves; },
+  get turnState() { return { status: turnStatus, n: turnIceServers.length, exp: turnExpiresAt, note: turnNote, servers: turnIceServers }; }, forceTurnExpire() { turnExpiresAt = Date.now() + 30000; try { sessionStorage.setItem(TURN_CACHE_KEY, JSON.stringify({ servers: turnIceServers, until: turnExpiresAt })); } catch (e) {} },
+  get state() { return state; }, set state(v) { state = v; }, get score() { return score; }, setScore(v) { score = v; }, get combo() { return combo; }, setCombo(v) { combo = v; }, gameOver, get tray() { return tray; }, get nextSet() { return nextSet; }, fits, placePiece,
+  get grid() { return grid; }, get nums() { return nums; }, get occ() { return occ; }, get G() { return G; }, get bd() { return lastMove; }, get gameLines() { return gameLines; }, get best() { return best; }, undoMove, rescueBoard, get pw() { return pw; }, syncOccupancy,
+  get dealAvg() { return dealAvg; }, get recentFam() { return recentFam; }, setMovesSinceClear(v) { movesSinceClear = v; }, setRecentClears(a) { recentClears = a; },
+  setGrid(rows) { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { grid[y][x] = rows[y] && rows[y][x] === '#' ? PALETTE[0] : 0; nums[y][x] = 0; } syncOccupancy(); kick(); },
+  setTray(shapes) { tray = shapes.map(sh => { if (sh === null || sh === undefined) return null; const p = makePiece(SHAPES[sh]); p.numI = -1; return p; }); refreshTray(); } };
+
+window.__s = { burst, shakeBoard, showSpectate, hideSpectate, updateSpec, spec, renderOver, startMatch, checkMatch, fitMenu, endMatch, leaveMatch };
+
+window.__s2 = { famOf, famClear, famBomb, famPlace, SND, openPreview, pv, getAnims: () => fxAnims, sndProfile, FAMILY_OF, sfx, SIG, perfectFx, getParts: () => particles, nz, vc, setTrim: v => { sndTrim = v; }, SPECIAL, spawn, cine, specialPlan, applySpecials, getSp: () => sp, setSp: v => { sp = v; }, flashes, oppEvent, cineStop, spList, setTrim2: v => { sndTrim = v; } };

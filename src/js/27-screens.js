@@ -1,0 +1,94 @@
+//# 27-screens.js - Changelog data, menu, modals, game-over screen wiring
+/* ==========================================================================
+   Screens and dialogs
+   ========================================================================== */
+const CHANGELOG = [
+  { v: '2.8.2', t: 'Animation polish', items: ['Blocks land with a squash, rebound and settle; each skin family lands differently (soft skins jiggle, stone and cyber skins snap)', 'Completed lines glow, then twist and dissolve, with an impact flash and a ripple through the neighbouring blocks', 'Combo counter bounces harder at higher tiers and each new tier gets its own flash, ring and banner', 'Special blocks in the tray pulse; menu, game over, skin and achievement screens animate in', 'All of it follows Effects (Low/Normal/High) and reduced motion']},
+  { v: '2.8.1', t: 'Special blocks', items: ['Rare Bomb Blocks: when their line clears they blast the 3 x 3 area around them for +500', 'Rare Lightning Blocks: when their line clears they strike the whole row and column for +1000, with a short cinematic scene', 'In versus both players are dealt the same specials, and a special that fires is replayed on the friend\'s board and shown with a short flash']},
+  { v: '2.8.0', t: 'Skin identity', items: ['Every skin now has its own signature line-clear animation, placement effect, idle shimmer and sound set', 'Eclipse: a moon slides over a bright light, the corona blooms, flares rise and a burst of light ends it', 'Bombs take on the skin\'s colours and detonate with the skin\'s effect', 'Preview button on every skin shows its animation and sound on demand', 'Sound effects are now level-limited so busy moments stay comfortable'] },
+  { v: '2.7.7', t: 'Settings and About redesign', items: ['Settings are grouped into Audio, Gameplay, Appearance and Accessibility', 'New: effects volume, screen shake switch and effects intensity (Low, Normal, High)', 'Mute-everything button and a saved confirmation', 'A clearer About page with game modes, special blocks and credits'] },
+  { v: '2.7.5', t: 'New scoring and a sorcery skin', items: ['Scoring now pays 10 per block, 100/300/500/800 for 1-4 lines (+200 per extra line), a growing combo bonus and +1000 for a perfect clear', 'PERFECT CLEAR animation', 'Score challenge targets were rescaled to the new point values', 'New Mythic skin: Iron Sorcerer, with arcane lightning bolts and spinning sigils (unlock: empty the board 3 times in one game without a bomb)'] },
+  { v: '2.7.4', t: 'Verdant Regent skin', items: ['New Mythic skin: dark steel plates with emerald arcane energy, runic sparks, summoning rings and green lightning streaks', 'Unlock it by scoring 6000 points in one game'] },
+  { v: '2.7.3', t: 'Spectator mode', items: ['When you are out in a versus match you now watch your friend play live, with their score, streak and effects', 'Tap Play again while you wait to queue a rematch; it starts when both of you agree', 'The main menu no longer scrolls; it scales to fit the screen'] },
+  { v: '2.7.2', t: 'Cat skins', items: ['5 cartoon cat skins: Loaf, Box, Side-Eye, Spooked and Zoomies, each with its own effects, captions and a meow', 'Unlock them with 5 new challenges'] },
+  { v: '2.7.1', t: 'Streaks and effects', items: ['Streak meter with tiers, board glow and a streak shield that saves a streak once', 'Every skin now has its own effects when you place blocks and clear lines', 'Brighter highlights for lines you are about to clear, and a sweep when they clear', 'New Mythic tier: 5 very hard challenges for 5 new skins, plus 8 more skins (41 in total)', 'Main menu shows the skin you are closest to unlocking'] },
+  { v: '2.7.0', t: 'More to unlock', items: ['16 new challenges, up to Extremely hard (34 in total)', '12 new skins, each unlocked by a challenge', 'Skins now have rarities, and rarer ones sparkle in their own colours when you clear lines', 'Earned skins from before are unlocked automatically'] },
+  { v: '2.6.0', t: 'Fresh look', items: ['Bright new main menu with glossy buttons and a puzzle logo made of real game blocks', 'Redesigned Multiplayer screen', 'Box blocks (2x2, 3x2, 3x3) show up more often', 'NEXT now always matches the blocks you get', 'Relay always on for multiplayer'] },
+  { v: '2.5.0', t: 'Fairer game', items: ['Blocks adapt gently to how you play', 'Block Blast style score pop-ups and combos', 'Pick Beginner to Expert in Settings', 'Better relay setup and connection quality display'] },
+  { v: 'Earlier', t: '', items: ['Bombs, numbered cells, skins, challenges, statistics, versus mode and saved progress'] }
+];
+function changelogHtml(n) {
+  return CHANGELOG.slice(0, n).map(c => '<div class="news"><h4>' + (c.t || 'Earlier versions') + (c.t ? ' <span>v' + c.v + '</span>' : '') + '</h4><ul>' + c.items.map(i => '<li>' + i + '</li>').join('') + '</ul></div>').join('');
+}
+const artCache = new Map();
+/** Paints every [data-block] element with the game's block sprite in that colour and the equipped skin. */
+function refreshBlockArt() {
+  document.querySelectorAll('[data-block]').forEach(el => {
+    const size = +el.dataset.size || 20, key = el.dataset.block + '|' + size + '|' + skin + '|' + view.dpr;
+    let url = artCache.get(key); if (!url) { url = 'url(' + sprite(el.dataset.block, size).toDataURL() + ')'; artCache.set(key, url); }
+    el.style.backgroundImage = url;
+  });
+}
+/** Scales the menu to fit the screen instead of letting it scroll. */
+function fitMenu() {
+  const m = $('menu'), b = m.querySelector('.menu-body'); if (!b || m.hidden) return;
+  b.style.setProperty('--ms', 1);
+  const cs = getComputedStyle(m), avail = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (m.querySelector('.menu-foot').offsetHeight + 18);
+  const need = b.offsetHeight; b.style.setProperty('--ms', need > avail && need > 0 ? Math.max(0.5, avail / need).toFixed(3) : 1);
+}
+window.addEventListener('resize', () => requestAnimationFrame(fitMenu));
+window.addEventListener('orientationchange', () => setTimeout(fitMenu, 200));
+function showMenu() {
+  refreshBlockArt();
+  const paused = state === 'paused';
+  $('playLabel').textContent = paused ? 'Continue' : 'Play';
+  $('newBtn').hidden = !paused;
+  $('mBest').textContent = best; 
+  const li = levelInfo(prog.xp);
+  $('pfLv').textContent = 'Lv ' + li.lv; $('pfName').textContent = playerName();
+  $('pfXpTxt').textContent = li.cur + ' / ' + li.need + ' XP'; $('pfSkinName').textContent = SKINS.find(k => k.id === skin).name + ' skin';
+  $('pfXp').style.width = (li.cur / li.need * 100) + '%'; $('pfDiff').textContent = 'Difficulty: ' + diffName();
+  const pg = $('pfSkin').getContext('2d'); pg.clearRect(0, 0, 108, 108);
+  ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => { pg.save(); pg.translate(4 + (i % 2) * 50, 4 + (i >> 1) * 50); paintSkin(skin, pg, 50, col); pg.restore(); });
+  renderGoal();
+  $('menu').hidden = false; fitMenu(); requestAnimationFrame(fitMenu);
+}
+/** The unfinished skin challenge you are closest to, shown on the main menu. */
+function renderGoal() {
+  let pick = null, pr = -1;
+  CHALLENGES.forEach(c => { if (prog.chal[c.id] || !c.reward) return; const r = chalProgress(c) / c.need; if (r > pr || (r === pr && c.tier < pick.tier)) { pick = c; pr = r; } });
+  const card = $('goalCard'); card.hidden = !pick; if (!pick) return;
+  const sk = SKINS.find(k => k.id === pick.reward), cur = chalProgress(pick);
+  $('goalEye').textContent = 'Next skin: ' + sk.name + ' (' + RARITIES[skinRarity(sk)] + ')'; $('goalTitle').textContent = pick.title; $('goalText').textContent = pick.goal;
+  $('goalBar').style.width = (cur / pick.need * 100) + '%'; $('goalNum').textContent = cur + ' / ' + pick.need;
+  const g = $('goalSkin').getContext('2d'); g.clearRect(0, 0, 104, 104);
+  ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => { g.save(); g.translate(4 + (i % 2) * 50, 4 + (i >> 1) * 50); paintSkin(pick.reward, g, 48, col); g.restore(); });
+}
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); if (id !== 'versus') showMenuStatsIfVisible(); }
+function showMenuStatsIfVisible() { if (!$('menu').hidden) showMenu(); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModal(m.id); }));
+document.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) closeModal(b.closest('.modal').id); });
+
+$('playBtn').onclick = () => {
+  if (state === 'paused') { state = 'play'; $('menu').hidden = true; initAudio(); startMusic(); }
+  else startGame();
+};
+$('newBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('overMenuBtn').onclick = () => { if (mp.match) { leaveMatch(); return; } $('over').hidden = true; state = 'menu'; showMenu(); };
+$('menuBtn').onclick = () => {
+  if (mp.match) { confirmLeave(); return; }
+  if (state === 'play') { state = 'paused'; stopMusic(); Store.touch(true); showMenu(); }
+};
+let restartArmed = false, restartTimer;
+$('restartBtn').onclick = () => {
+  if (mp.match) { toast('Restart is not available in a versus match'); return; }
+  if (state !== 'play') return;
+  if (!restartArmed) { restartArmed = true; toast('Tap restart again to confirm'); restartTimer = setTimeout(() => { restartArmed = false; }, 2000); }
+  else { clearTimeout(restartTimer); restartArmed = false; startGame(); }
+};
+['skinBtn', 'mSkinBtn'].forEach(id => { $(id).onclick = () => { renderSkins(); openModal('skins'); }; });
+['setBtn', 'mSetBtn'].forEach(id => { $(id).onclick = () => { syncSettingsUi(); renderSave(); openModal('settings'); }; });
+$('mAboutBtn').onclick = () => { renderAbout(); openModal('about'); };
+

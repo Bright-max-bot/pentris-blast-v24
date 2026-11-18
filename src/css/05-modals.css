@@ -1,0 +1,26 @@
+/*# 05-modals.css - Modal sheets: settings, skins, about */
+/* ==========================================================================
+   Modal sheets: settings, skins, about
+   ========================================================================== */
+.modal { position: fixed; inset: 0; z-index: 90; display: none; align-items: flex-end; justify-content: center; background: rgba(6,8,10,.72); }
+.modal.open { display: flex; }
+.panel { width: min(480px, 100%); max-height: 90%; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+        background: var(--s1); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
+        padding: 0 18px max(18px, env(safe-area-inset-bottom)); }
+@media (min-width: 700px), (max-height: 520px) { .modal { align-items: center; } .panel { border-radius: 16px; border-bottom: 1px solid var(--line); max-height: 92%; } }
+.panel-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; background: var(--s1); }
+.panel-head h2 { font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row .lbl { font-size: 15px; } .row small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+input[type=range] { width: 150px; accent-color: var(--accent); touch-action: pan-x; }
+.switch { flex: none; position: relative; width: 46px; height: 26px; border-radius: 13px; background: var(--line); transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); transition: transform .15s, background .15s; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--accent-ink); }
+.switch:disabled { opacity: .4; pointer-events: none; }
+
+
+.about .ident { padding: 4px 0 6px; }
+.about .ident strong { display: block; font-size: 20px; letter-spacing: .06em; }
+.about .ident span { font: 400 12px var(--mono); color: var(--muted); }
+

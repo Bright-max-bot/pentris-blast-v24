@@ -1,0 +1,1260 @@
+{
+ "parts": {
+  "01-config": {
+   "functions": [],
+   "vars": [
+    "APP",
+    "CFG",
+    "KEYS",
+    "N",
+    "FULL"
+   ],
+   "classes": []
+  },
+  "02-utils": {
+   "functions": [
+    "mulberry32"
+   ],
+   "vars": [
+    "$",
+    "easeOut",
+    "storage",
+    "popcount",
+    "clamp01",
+    "seedFor",
+    "rnd"
+   ],
+   "classes": []
+  },
+  "03-state": {
+   "functions": [],
+   "vars": [
+    "DEFAULT_SETTINGS",
+    "PROFILES",
+    "THEMES",
+    "defaultProgress"
+   ],
+   "classes": []
+  },
+  "04-storage": {
+   "functions": [
+    "migrate",
+    "mergeSaves",
+    "readMirror",
+    "captureSession",
+    "validateSession"
+   ],
+   "vars": [
+    "TURN_RE",
+    "SCHEMA",
+    "LS_SAVE",
+    "ID_RE",
+    "nn",
+    "flags",
+    "newest",
+    "idbReq",
+    "Store",
+    "snapshot",
+    "boot0",
+    "settings",
+    "prog",
+    "saveSettings",
+    "saveProgress",
+    "best",
+    "skin"
+   ],
+   "classes": []
+  },
+  "05-skins-tasks": {
+   "functions": [
+    "skinRarity",
+    "grantEarned",
+    "checkUnlocks"
+   ],
+   "vars": [
+    "SKINS",
+    "RARITIES",
+    "SKIN_FX"
+   ],
+   "classes": []
+  },
+  "06-challenges": {
+   "functions": [
+    "trackGame",
+    "checkChallenges",
+    "completeChallenge",
+    "nextReward"
+   ],
+   "vars": [
+    "TIERS",
+    "newG",
+    "G",
+    "CHALLENGES",
+    "CH",
+    "chalProgress",
+    "rewardQueue",
+    "rewardBusy"
+   ],
+   "classes": []
+  },
+  "07-shapes": {
+   "functions": [
+    "shapeTough",
+    "addShape",
+    "makePiece"
+   ],
+   "vars": [
+    "rect",
+    "parseShape",
+    "normalize",
+    "rotate90",
+    "mirror",
+    "shapeKey",
+    "SHAPES",
+    "famCount",
+    "L_SHAPE",
+    "Z_SHAPE",
+    "makeBomb"
+   ],
+   "classes": []
+  },
+  "08-audio": {
+   "functions": [
+    "initAudio",
+    "applyVolume",
+    "tone",
+    "scheduleMusic",
+    "startMusic",
+    "stopMusic",
+    "catSound",
+    "catVoice",
+    "sfxNoise",
+    "sfxOsc",
+    "vibrate"
+   ],
+   "vars": [
+    "audio",
+    "midiToHz",
+    "CHORDS",
+    "ARPEGGIO",
+    "sfxReady",
+    "catT",
+    "sfx",
+    "canVibrate"
+   ],
+   "classes": []
+  },
+  "09-board-dealer": {
+   "functions": [
+    "newBoard",
+    "syncOccupancy",
+    "rowMasks",
+    "fitsOn",
+    "fits",
+    "canFitAnywhere",
+    "simulate",
+    "linesIf",
+    "solve",
+    "canClearNow",
+    "noteMove",
+    "levelBounds",
+    "anchorLevel",
+    "resetPace",
+    "updatePace",
+    "notePerf",
+    "updateRating",
+    "roominess",
+    "boardCost",
+    "deadCells",
+    "placements",
+    "analyzeSet",
+    "playability",
+    "passes",
+    "shapeWeight",
+    "pickShape",
+    "findClearers",
+    "dealFair",
+    "quickVet",
+    "dealSet"
+   ],
+   "vars": [
+    "grid",
+    "nums",
+    "sp",
+    "occ",
+    "hasSpecial",
+    "isSolvable",
+    "isDealable",
+    "fillRatio",
+    "movesSinceClear",
+    "recentClears",
+    "trayRound",
+    "recentFam",
+    "dealAvg",
+    "pace",
+    "lerp",
+    "stepTo",
+    "profileOf",
+    "parScore",
+    "diffName",
+    "PROBES",
+    "SEEN",
+    "STK"
+   ],
+   "classes": []
+  },
+  "10-sprites-skin-painters": {
+   "functions": [
+    "roundRect",
+    "shade",
+    "catHead",
+    "catNose",
+    "catWhiskers",
+    "paintSkin",
+    "paintBomb",
+    "paintBadge",
+    "sprite",
+    "drawBlock",
+    "drawPiece",
+    "fitCanvas",
+    "drawCentered"
+   ],
+   "vars": [
+    "view",
+    "bctx",
+    "sprites",
+    "dirty",
+    "animUntil",
+    "kick",
+    "SKIN_PAINTERS",
+    "drawBadge"
+   ],
+   "classes": []
+  },
+  "11-game-state-hud": {
+   "functions": [
+    "refreshTray",
+    "curFx",
+    "setGlow",
+    "updateHud",
+    "tierFx"
+   ],
+   "vars": [
+    "tray",
+    "nextSet",
+    "score",
+    "shown",
+    "combo",
+    "state",
+    "gameLines",
+    "gameBestCombo",
+    "bestAtStart",
+    "gameCounted",
+    "drag",
+    "particles",
+    "waves",
+    "texts",
+    "clears",
+    "flyers",
+    "bd",
+    "lastMove",
+    "pops",
+    "ripT",
+    "LAND",
+    "hexRgb",
+    "drawNext",
+    "comboMult",
+    "STREAK_TIERS",
+    "streakTier",
+    "FX_CACHE",
+    "lastTier",
+    "tierTimer"
+   ],
+   "classes": []
+  },
+  "12-scoring": {
+   "functions": [
+    "scoreMove"
+   ],
+   "vars": [
+    "SC",
+    "LINE_PTS",
+    "linePts",
+    "CLEAR_NAME"
+   ],
+   "classes": []
+  },
+  "13-board-render-effects": {
+   "functions": [
+    "perfectFx",
+    "comboFx",
+    "animateTrayIn",
+    "shakeBoard",
+    "drawBoard",
+    "frame",
+    "ringFx",
+    "boltParticle",
+    "burst",
+    "placeFx",
+    "drawParticle",
+    "twinkle",
+    "toast"
+   ],
+   "vars": [
+    "MILESTONES",
+    "calm",
+    "lastT",
+    "twT",
+    "idleT",
+    "spT",
+    "FX_MUL",
+    "floatText",
+    "toastTimer"
+   ],
+   "classes": []
+  },
+  "14-skin-identity": {
+   "functions": [
+    "pPush",
+    "famClear",
+    "drawSig",
+    "famBomb",
+    "famPlace",
+    "idleCell"
+   ],
+   "vars": [
+    "FAMILY_OF",
+    "fxId",
+    "curId",
+    "famOf",
+    "withSkin",
+    "CELL_H",
+    "easeIO",
+    "fxAnims",
+    "OVERLAY",
+    "SIG_DUR",
+    "fxN",
+    "SIG",
+    "IDLE_FAMS"
+   ],
+   "classes": []
+  },
+  "15-sound-identity": {
+   "functions": [
+    "sndProfile",
+    "vc",
+    "nz"
+   ],
+   "vars": [
+    "SCALES",
+    "SND_BASE",
+    "sndCache",
+    "sndVoices",
+    "sndLastPlace",
+    "noiseBuf",
+    "sndTrim",
+    "SND"
+   ],
+   "classes": []
+  },
+  "16-skin-preview": {
+   "functions": [
+    "pvSprite",
+    "pvReset",
+    "pvClear",
+    "pvStep",
+    "startPreview",
+    "pvButtons",
+    "openPreview"
+   ],
+   "vars": [
+    "pv",
+    "PV_COL",
+    "pvSet",
+    "PV_BEATS"
+   ],
+   "classes": []
+  },
+  "17-number-tiles": {
+   "functions": [
+    "tickNumbers"
+   ],
+   "vars": [],
+   "classes": []
+  },
+  "18-special-blocks": {
+   "functions": [
+    "applySpecials",
+    "specialPlan",
+    "paintSpecial",
+    "specialAnim",
+    "bombBlockFx",
+    "cineStart",
+    "cineStrike",
+    "cineTick",
+    "cineStop",
+    "cineArcs",
+    "drawCine",
+    "drawFlashes"
+   ],
+   "vars": [
+    "SPECIAL",
+    "spawn",
+    "spList",
+    "qOk",
+    "flashes",
+    "CINE_T",
+    "cine",
+    "cineVeil",
+    "clamp01q",
+    "cineAt",
+    "strokePts"
+   ],
+   "classes": []
+  },
+  "19-game-flow": {
+   "functions": [
+    "placePiece",
+    "afterMove",
+    "countGame",
+    "levelInfo",
+    "addXp",
+    "gameOver",
+    "countUp",
+    "renderOver",
+    "resetBoardState",
+    "startGame",
+    "restoreSession"
+   ],
+   "vars": [
+    "ovRaf"
+   ],
+   "classes": []
+  },
+  "20-powerups": {
+   "functions": [
+    "renderPw",
+    "gate",
+    "spend",
+    "syncAfterPw",
+    "scheduleDeadCheck",
+    "addScore",
+    "takeSnap",
+    "undoMove",
+    "shuffleTray",
+    "rescueBoard",
+    "cancelAim",
+    "armBomb",
+    "detonate"
+   ],
+   "vars": [
+    "PW_LIMITS",
+    "PW_BTN",
+    "RESCUE_CELLS",
+    "STAT_KEYS",
+    "pw",
+    "aim",
+    "snap",
+    "overTimer",
+    "aimCell",
+    "aimTo"
+   ],
+   "classes": []
+  },
+  "21-input": {
+   "functions": [
+    "moveDrag",
+    "endDrag"
+   ],
+   "vars": [],
+   "classes": []
+  },
+  "22-layout": {
+   "functions": [
+    "layout"
+   ],
+   "vars": [
+    "layoutRaf",
+    "queueLayout"
+   ],
+   "classes": []
+  },
+  "23-net-core": {
+   "functions": [
+    "pipeBytes",
+    "packCode",
+    "unpackCode",
+    "iceDone",
+    "validateIceServers",
+    "renderTurnStatus",
+    "getTurnServers",
+    "scheduleTurnRefresh",
+    "iceConfig",
+    "refreshRelayFor",
+    "testRelay",
+    "warmTurnCredentials",
+    "resetProto",
+    "stopTimers",
+    "closeNet",
+    "newPeer",
+    "bindChannel",
+    "linkUp",
+    "linkDown",
+    "enterReconnecting",
+    "onLinkLost",
+    "restartIce",
+    "sessionWatch"
+   ],
+   "vars": [
+    "PALETTE",
+    "mp",
+    "net",
+    "NET",
+    "proto",
+    "vsView",
+    "cdToken",
+    "connTimer",
+    "playerName",
+    "b64u",
+    "TURN_CACHE_KEY",
+    "ICE_URL_RE",
+    "STUN_SERVERS",
+    "turnIceServers",
+    "turnFetchPromise",
+    "turnStatus",
+    "turnExpiresAt",
+    "turnNote",
+    "turnRetryAt",
+    "turnRefreshTimer",
+    "turnTest",
+    "chOpen"
+   ],
+   "classes": []
+  },
+  "24-net-events": {
+   "functions": [
+    "sendRaw",
+    "sendEv",
+    "resendFrom",
+    "flushOutbox",
+    "scheduleAck",
+    "onWire",
+    "deliver",
+    "hashRows",
+    "netEv",
+    "netPlaced",
+    "sendSnapshot",
+    "requestSnap",
+    "oppEvent",
+    "oppSnapshot",
+    "startTimers",
+    "pingTick",
+    "rtoTick",
+    "gotPong",
+    "probeRoute",
+    "gradeLink",
+    "netInfo",
+    "renderNet"
+   ],
+   "vars": [
+    "ackTo",
+    "clampN",
+    "EMPTY_ROWS",
+    "boardRows",
+    "cellsOk",
+    "specFxId",
+    "stopTimersKeep"
+   ],
+   "classes": []
+  },
+  "25-match": {
+   "functions": [
+    "startMatch",
+    "checkMatch",
+    "endMatch",
+    "maybeRematch",
+    "leaveMatch",
+    "confirmLeave",
+    "showSpectate",
+    "hideSpectate",
+    "updateSpec",
+    "specBoardRows",
+    "kickSpec",
+    "specStep",
+    "updateOpp",
+    "drawOpp",
+    "oppSpecialFx",
+    "showVsView",
+    "renderReady",
+    "vsStatus",
+    "vsHostLong",
+    "vsHostConnect",
+    "vsJoinCreate"
+   ],
+   "vars": [
+    "leaveArmed",
+    "leaveTimer",
+    "spec",
+    "oppZapT"
+   ],
+   "classes": []
+  },
+  "26-matchmaking": {
+   "functions": [
+    "sigClose",
+    "sigOpen",
+    "sigPublish",
+    "watchConnection",
+    "vsHostPin",
+    "vsJoinPin",
+    "copyField",
+    "shareField",
+    "pasteInto"
+   ],
+   "vars": [
+    "SIGNAL",
+    "topicFor",
+    "sleep"
+   ],
+   "classes": []
+  },
+  "27-screens": {
+   "functions": [
+    "changelogHtml",
+    "refreshBlockArt",
+    "fitMenu",
+    "showMenu",
+    "renderGoal",
+    "openModal",
+    "closeModal",
+    "showMenuStatsIfVisible"
+   ],
+   "vars": [
+    "CHANGELOG",
+    "artCache",
+    "restartArmed",
+    "restartTimer"
+   ],
+   "classes": []
+  },
+  "28-dialogs": {
+   "functions": [
+    "setSkin",
+    "skinReq",
+    "renderSkins",
+    "renderChallenges",
+    "renderStats",
+    "syncSettingsUi",
+    "flashSaved"
+   ],
+   "vars": [
+    "statArmed",
+    "statTimer",
+    "savedTimer"
+   ],
+   "classes": []
+  },
+  "29-logo-save-about": {
+   "functions": [
+    "buildLogo",
+    "buildDrift",
+    "startLogo",
+    "applyLook",
+    "applySave",
+    "savedAgo",
+    "renderSave",
+    "confirmBox",
+    "renderAbout"
+   ],
+   "vars": [
+    "PUZZLE",
+    "SAVE_MSG",
+    "ABOUT"
+   ],
+   "classes": []
+  },
+  "30-boot": {
+   "functions": [],
+   "vars": [],
+   "classes": []
+  },
+  "31-dev-console": {
+   "functions": [],
+   "vars": [
+    "PBdev"
+   ],
+   "classes": []
+  },
+  "32-init": {
+   "functions": [],
+   "vars": [],
+   "classes": []
+  }
+ },
+ "dependencies": {
+  "01-config": [],
+  "02-utils": [],
+  "03-state": [],
+  "04-storage": [
+   "11-game-state-hud(17)",
+   "09-board-dealer(12)",
+   "01-config(7)",
+   "02-utils(6)",
+   "03-state(4)",
+   "23-net-core(2)",
+   "18-special-blocks(2)",
+   "06-challenges(1)",
+   "20-powerups(1)",
+   "19-game-flow(1)"
+  ],
+  "05-skins-tasks": [
+   "04-storage(15)",
+   "06-challenges(3)",
+   "13-board-render-effects(2)",
+   "08-audio(1)"
+  ],
+  "06-challenges": [
+   "11-game-state-hud(22)",
+   "04-storage(10)",
+   "02-utils(4)",
+   "08-audio(2)",
+   "09-board-dealer(1)",
+   "05-skins-tasks(1)",
+   "10-sprites-skin-painters(1)"
+  ],
+  "07-shapes": [
+   "02-utils(4)",
+   "01-config(1)"
+  ],
+  "08-audio": [
+   "15-sound-identity(10)",
+   "04-storage(6)",
+   "13-board-render-effects(3)",
+   "11-game-state-hud(1)",
+   "10-sprites-skin-painters(1)"
+  ],
+  "09-board-dealer": [
+   "01-config(66)",
+   "02-utils(31)",
+   "07-shapes(18)",
+   "04-storage(10)",
+   "23-net-core(7)",
+   "03-state(6)",
+   "11-game-state-hud(2)",
+   "06-challenges(1)",
+   "18-special-blocks(1)"
+  ],
+  "10-sprites-skin-painters": [
+   "02-utils(3)",
+   "04-storage(3)",
+   "20-powerups(3)",
+   "05-skins-tasks(1)",
+   "18-special-blocks(1)"
+  ],
+  "11-game-state-hud": [
+   "10-sprites-skin-painters(14)",
+   "02-utils(5)",
+   "01-config(4)",
+   "13-board-render-effects(4)",
+   "05-skins-tasks(3)",
+   "04-storage(2)",
+   "09-board-dealer(1)",
+   "14-skin-identity(1)",
+   "06-challenges(1)",
+   "18-special-blocks(1)"
+  ],
+  "12-scoring": [
+   "11-game-state-hud(8)",
+   "18-special-blocks(2)"
+  ],
+  "13-board-render-effects": [
+   "11-game-state-hud(107)",
+   "10-sprites-skin-painters(53)",
+   "01-config(22)",
+   "14-skin-identity(16)",
+   "09-board-dealer(12)",
+   "18-special-blocks(11)",
+   "04-storage(9)",
+   "20-powerups(5)",
+   "08-audio(4)",
+   "02-utils(3)",
+   "12-scoring(1)"
+  ],
+  "14-skin-identity": [
+   "02-utils(20)",
+   "01-config(7)",
+   "09-board-dealer(6)",
+   "13-board-render-effects(4)",
+   "10-sprites-skin-painters(4)",
+   "11-game-state-hud(4)",
+   "04-storage(3)"
+  ],
+  "15-sound-identity": [
+   "01-config(41)",
+   "08-audio(9)",
+   "14-skin-identity(2)"
+  ],
+  "16-skin-preview": [
+   "14-skin-identity(11)",
+   "01-config(10)",
+   "08-audio(9)",
+   "02-utils(8)",
+   "13-board-render-effects(5)",
+   "04-storage(4)",
+   "10-sprites-skin-painters(3)",
+   "05-skins-tasks(3)",
+   "28-dialogs(3)",
+   "27-screens(1)"
+  ],
+  "17-number-tiles": [
+   "01-config(3)",
+   "09-board-dealer(3)",
+   "13-board-render-effects(1)"
+  ],
+  "18-special-blocks": [
+   "01-config(23)",
+   "13-board-render-effects(18)",
+   "10-sprites-skin-painters(11)",
+   "11-game-state-hud(11)",
+   "04-storage(9)",
+   "08-audio(6)",
+   "02-utils(3)",
+   "09-board-dealer(2)",
+   "23-net-core(1)"
+  ],
+  "19-game-flow": [
+   "11-game-state-hud(94)",
+   "09-board-dealer(58)",
+   "23-net-core(41)",
+   "01-config(40)",
+   "04-storage(34)",
+   "13-board-render-effects(29)",
+   "02-utils(27)",
+   "10-sprites-skin-painters(25)",
+   "18-special-blocks(17)",
+   "20-powerups(15)",
+   "08-audio(15)",
+   "06-challenges(14)",
+   "25-match(7)",
+   "12-scoring(4)",
+   "14-skin-identity(3)",
+   "05-skins-tasks(2)",
+   "24-net-events(2)",
+   "22-layout(2)",
+   "17-number-tiles(1)",
+   "07-shapes(1)"
+  ],
+  "20-powerups": [
+   "11-game-state-hud(43)",
+   "09-board-dealer(31)",
+   "10-sprites-skin-painters(18)",
+   "04-storage(17)",
+   "13-board-render-effects(16)",
+   "01-config(10)",
+   "08-audio(8)",
+   "18-special-blocks(7)",
+   "02-utils(5)",
+   "06-challenges(4)",
+   "24-net-events(3)",
+   "23-net-core(2)",
+   "14-skin-identity(2)",
+   "05-skins-tasks(1)",
+   "25-match(1)",
+   "19-game-flow(1)"
+  ],
+  "21-input": [
+   "10-sprites-skin-painters(23)",
+   "11-game-state-hud(15)",
+   "09-board-dealer(4)",
+   "08-audio(2)",
+   "18-special-blocks(1)",
+   "20-powerups(1)",
+   "01-config(1)",
+   "19-game-flow(1)"
+  ],
+  "22-layout": [
+   "10-sprites-skin-painters(35)",
+   "08-audio(5)",
+   "23-net-core(4)",
+   "11-game-state-hud(4)",
+   "01-config(3)",
+   "02-utils(1)",
+   "25-match(1)",
+   "04-storage(1)"
+  ],
+  "23-net-core": [
+   "24-net-events(14)",
+   "13-board-render-effects(5)",
+   "26-matchmaking(5)",
+   "25-match(5)",
+   "04-storage(3)",
+   "02-utils(3)",
+   "19-game-flow(2)",
+   "07-shapes(1)"
+  ],
+  "24-net-events": [
+   "23-net-core(127)",
+   "01-config(22)",
+   "25-match(11)",
+   "02-utils(6)",
+   "11-game-state-hud(4)",
+   "18-special-blocks(4)",
+   "09-board-dealer(1)"
+  ],
+  "25-match": [
+   "23-net-core(79)",
+   "02-utils(40)",
+   "01-config(18)",
+   "11-game-state-hud(15)",
+   "08-audio(8)",
+   "13-board-render-effects(6)",
+   "24-net-events(5)",
+   "10-sprites-skin-painters(5)",
+   "19-game-flow(4)",
+   "27-screens(2)",
+   "04-storage(2)",
+   "05-skins-tasks(1)",
+   "22-layout(1)"
+  ],
+  "26-matchmaking": [
+   "23-net-core(31)",
+   "25-match(27)",
+   "02-utils(27)",
+   "13-board-render-effects(5)",
+   "24-net-events(4)",
+   "08-audio(3)",
+   "04-storage(3)",
+   "27-screens(2)",
+   "19-game-flow(1)"
+  ],
+  "27-screens": [
+   "02-utils(33)",
+   "04-storage(7)",
+   "11-game-state-hud(7)",
+   "19-game-flow(5)",
+   "10-sprites-skin-painters(4)",
+   "23-net-core(4)",
+   "05-skins-tasks(4)",
+   "06-challenges(3)",
+   "08-audio(3)",
+   "25-match(2)",
+   "13-board-render-effects(2)",
+   "28-dialogs(2)",
+   "29-logo-save-about(2)",
+   "09-board-dealer(1)"
+  ],
+  "28-dialogs": [
+   "04-storage(63)",
+   "02-utils(41)",
+   "08-audio(15)",
+   "23-net-core(13)",
+   "05-skins-tasks(11)",
+   "11-game-state-hud(10)",
+   "06-challenges(8)",
+   "16-skin-preview(8)",
+   "27-screens(5)",
+   "03-state(4)",
+   "13-board-render-effects(3)",
+   "10-sprites-skin-painters(2)",
+   "09-board-dealer(2)",
+   "29-logo-save-about(2)",
+   "22-layout(1)"
+  ],
+  "29-logo-save-about": [
+   "04-storage(41)",
+   "02-utils(28)",
+   "13-board-render-effects(10)",
+   "03-state(5)",
+   "27-screens(5)",
+   "01-config(3)",
+   "08-audio(2)",
+   "11-game-state-hud(2)",
+   "28-dialogs(1)",
+   "22-layout(1)",
+   "19-game-flow(1)",
+   "05-skins-tasks(1)"
+  ],
+  "30-boot": [
+   "09-board-dealer(3)",
+   "11-game-state-hud(2)",
+   "20-powerups(1)"
+  ],
+  "31-dev-console": [
+   "04-storage(39)",
+   "06-challenges(11)",
+   "05-skins-tasks(8)",
+   "11-game-state-hud(7)",
+   "28-dialogs(4)",
+   "23-net-core(3)",
+   "09-board-dealer(2)",
+   "27-screens(1)"
+  ],
+  "32-init": [
+   "04-storage(17)",
+   "02-utils(5)",
+   "29-logo-save-about(4)",
+   "23-net-core(3)",
+   "01-config(2)",
+   "27-screens(2)",
+   "05-skins-tasks(1)",
+   "22-layout(1)",
+   "11-game-state-hud(1)",
+   "28-dialogs(1)",
+   "13-board-render-effects(1)",
+   "19-game-flow(1)",
+   "24-net-events(1)"
+  ]
+ },
+ "domIdsDefinedInTemplate": 209,
+ "domIdsReferenced": 160,
+ "domIdsReferencedButNotStatic": [],
+ "storage": [
+  "key",
+  "'pentrisBlastDevice'",
+  "TURN_CACHE_KEY"
+ ],
+ "storageConsts": [
+  "TURN_CACHE_KEY = 'pb_metered_ice_v2'"
+ ],
+ "indexedDB": [
+  "'pentrisBlast'"
+ ],
+ "networkMessageTypes": {
+  "23-net-core": [
+   "a",
+   "hi",
+   "o"
+  ],
+  "24-net-events": [
+   "ack",
+   "b",
+   "bye",
+   "go",
+   "hi",
+   "nk",
+   "ov",
+   "p",
+   "pb",
+   "pi",
+   "po",
+   "pr",
+   "pu",
+   "rm",
+   "rq",
+   "sn"
+  ],
+  "25-match": [
+   "a",
+   "bye",
+   "go",
+   "o"
+  ],
+  "26-matchmaking": [
+   "a",
+   "bye",
+   "go",
+   "o",
+   "rm"
+  ]
+ },
+ "windowGlobals": [
+  "PB"
+ ],
+ "inlineHandlersInTemplate": 0,
+ "listeners": {
+  "01-config": 0,
+  "02-utils": 0,
+  "03-state": 0,
+  "04-storage": 11,
+  "05-skins-tasks": 0,
+  "06-challenges": 0,
+  "07-shapes": 0,
+  "08-audio": 0,
+  "09-board-dealer": 0,
+  "10-sprites-skin-painters": 0,
+  "11-game-state-hud": 0,
+  "12-scoring": 0,
+  "13-board-render-effects": 0,
+  "14-skin-identity": 0,
+  "15-sound-identity": 2,
+  "16-skin-preview": 2,
+  "17-number-tiles": 0,
+  "18-special-blocks": 0,
+  "19-game-flow": 0,
+  "20-powerups": 8,
+  "21-input": 7,
+  "22-layout": 4,
+  "23-net-core": 14,
+  "24-net-events": 0,
+  "25-match": 1,
+  "26-matchmaking": 22,
+  "27-screens": 13,
+  "28-dialogs": 18,
+  "29-logo-save-about": 7,
+  "30-boot": 0,
+  "31-dev-console": 0,
+  "32-init": 2
+ },
+ "timers": {
+  "01-config": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "02-utils": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "03-state": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "04-storage": {
+   "setTimeout": 3,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "05-skins-tasks": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "06-challenges": {
+   "setTimeout": 2,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "07-shapes": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "08-audio": {
+   "setTimeout": 0,
+   "setInterval": 1,
+   "raf": 0
+  },
+  "09-board-dealer": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "10-sprites-skin-painters": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "11-game-state-hud": {
+   "setTimeout": 1,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "12-scoring": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "13-board-render-effects": {
+   "setTimeout": 2,
+   "setInterval": 0,
+   "raf": 1
+  },
+  "14-skin-identity": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "15-sound-identity": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "16-skin-preview": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 3
+  },
+  "17-number-tiles": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "18-special-blocks": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "19-game-flow": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 2
+  },
+  "20-powerups": {
+   "setTimeout": 1,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "21-input": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "22-layout": {
+   "setTimeout": 1,
+   "setInterval": 0,
+   "raf": 1
+  },
+  "23-net-core": {
+   "setTimeout": 6,
+   "setInterval": 1,
+   "raf": 0
+  },
+  "24-net-events": {
+   "setTimeout": 1,
+   "setInterval": 3,
+   "raf": 0
+  },
+  "25-match": {
+   "setTimeout": 5,
+   "setInterval": 0,
+   "raf": 3
+  },
+  "26-matchmaking": {
+   "setTimeout": 6,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "27-screens": {
+   "setTimeout": 2,
+   "setInterval": 0,
+   "raf": 2
+  },
+  "28-dialogs": {
+   "setTimeout": 4,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "29-logo-save-about": {
+   "setTimeout": 1,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "30-boot": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "31-dev-console": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "32-init": {
+   "setTimeout": 1,
+   "setInterval": 0,
+   "raf": 1
+  }
+ }
+}

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1013">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pentris Blast</title>
+<style>
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+
+<!-- Icon sprite (stroke icons, 24px grid) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20" fill="currentColor" stroke="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5.6 15a8 8 0 1 0 1.9-8.3L4 10"/></symbol>
+  <symbol id="i-skins" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.2" cy="9" r="2.5"/><path d="M16.4 14.2c2.9.3 4.6 2.4 4.6 5.3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="M8.2 10.8l7.1-3.6M8.2 13.2l7.1 3.6"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></symbol>
+  <symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="10.5" cy="14" r="6.5"/><path d="M15 9.5 18 6.5M17 3.5l3.5 3.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5"/><path d="M4 10h9a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1 4-2.4M13.5 9.4C14.5 8 15.7 7 17.5 7H21"/><path d="M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></symbol>
+  <symbol id="i-rescue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M6 6l3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></symbol>
+</svg>
+
+<!-- Game -->
+<main id="app">
+  <div id="side">
+    <header id="hud" class="fit">
+      <div class="stat"><span class="k">Score</span><span class="v" id="score">0</span></div>
+      <div class="stat"><span class="k">Best</span><span class="v" id="best">0</span></div>
+      <div class="stat streak" id="streakBox" data-st="0"><span class="k" id="comboK">Streak</span><span class="v" id="combo">-</span><b class="shield" id="shield" hidden title="Streak shield: saves your streak once"></b><i class="sbar" aria-hidden="true"></i></div>
+    </header>
+    <div id="opp" class="fit" hidden>
+      <canvas id="oppCv"></canvas>
+      <div class="o-info"><span class="o-name" id="oName">Friend</span><span class="o-state" id="oState">Level</span><span class="o-net" id="oNet" data-q="off"><i></i><span id="oNetTxt">Disconnected</span></span></div>
+      <div class="o-score"><span class="eyebrow">Score</span><b id="oSc">0</b></div>
+    </div>
+    <div id="nextbar" class="fit" aria-label="Upcoming blocks">
+      <span class="eyebrow">Next</span>
+      <div class="nbox"><canvas></canvas></div>
+      <div class="nbox"><canvas></canvas></div>
+      <div class="nbox"><canvas></canvas></div>
+    </div>
+    <div id="tray" class="fit">
+      <div class="slot"><canvas></canvas></div>
+      <div class="slot"><canvas></canvas></div>
+      <div class="slot"><canvas></canvas></div>
+    </div>
+    <nav id="pw" class="fit" aria-label="Power-ups">
+      <button class="icon-btn pwb" id="pwBomb" aria-label="Bomb clear" title="Bomb clear: clears a 3 x 3 area"><svg class="ico"><use href="#i-bomb"/></svg><b>2</b></button>
+      <button class="icon-btn pwb" id="pwUndo" aria-label="Undo move" title="Undo your last move"><svg class="ico"><use href="#i-undo"/></svg><b>3</b></button>
+      <button class="icon-btn pwb" id="pwShuffle" aria-label="Shuffle blocks" title="Replace the blocks in your tray"><svg class="ico"><use href="#i-shuffle"/></svg><b>2</b></button>
+      <button class="icon-btn pwb" id="pwRescue" aria-label="Board rescue" title="Board rescue: removes 6 blocking cells"><svg class="ico"><use href="#i-rescue"/></svg><b>1</b></button>
+    </nav>
+    <nav id="btns" class="fit">
+      <button class="icon-btn" id="menuBtn" aria-label="Main menu" title="Main menu"><svg class="ico"><use href="#i-home"/></svg></button>
+      <button class="icon-btn" id="restartBtn" aria-label="Restart" title="Restart"><svg class="ico"><use href="#i-restart"/></svg></button>
+      <button class="icon-btn" id="skinBtn" aria-label="Skins" title="Skins"><svg class="ico"><use href="#i-skins"/></svg></button>
+      <button class="icon-btn" id="setBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-sliders"/></svg></button>
+    </nav>
+  </div>
+  <canvas id="board" aria-label="Game board"></canvas>
+</main>
+
+<div id="cineVeil" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Main menu -->
+<section id="menu" class="screen" aria-label="Main menu">
+  <div class="drift" id="drift" aria-hidden="true"></div>
+  <button class="round l" id="mAboutBtn" aria-label="About" title="About"><svg class="ico"><use href="#i-info"/></svg></button>
+  <button class="round r" id="mSetBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-gear"/></svg></button>
+  <div class="menu-body">
+    <div class="hero">
+      <div class="puzzle" id="puzzle" role="img" aria-label="Pentris Blast logo"></div>
+      <h1 class="wm" aria-label="Pentris Blast">
+        <span class="wm-a" aria-hidden="true"><i style="--l:#ff5a47;--n:0">P</i><i style="--l:#ffb62e;--n:1">E</i><i style="--l:#3fd6a6;--n:2">N</i><i style="--l:#45b7ff;--n:3">T</i><i style="--l:#8a7cff;--n:4">R</i><i style="--l:#ff6fb0;--n:5">I</i><i style="--l:#ff9a3d;--n:6">S</i></span>
+        <span class="wm-b" aria-hidden="true">BLAST</span>
+      </h1>
+    </div>
+    <div class="pcard">
+      <canvas id="pfSkin" width="108" height="108" aria-hidden="true"></canvas>
+      <div class="pf-main">
+        <div class="pf-top"><strong id="pfName">Player</strong><span id="pfLv">Lv 1</span></div>
+        <div class="xp" role="progressbar" aria-label="XP progress"><i id="pfXp"></i></div>
+        <div class="pf-sub"><span id="pfXpTxt"></span><span id="pfSkinName"></span><span id="pfDiff"></span></div>
+      </div>
+      <div class="pf-best"><span class="eyebrow">Best</span><b id="mBest">0</b></div>
+    </div>
+    <button class="goal" id="goalCard" type="button" aria-label="Next skin goal">
+      <canvas id="goalSkin" width="104" height="104" aria-hidden="true"></canvas>
+      <div class="goal-main"><span class="eyebrow" id="goalEye">Next skin</span><strong id="goalTitle"></strong><small id="goalText"></small><div class="xp" aria-hidden="true"><i id="goalBar"></i></div></div>
+      <em id="goalNum"></em>
+    </button>
+    <button class="cbtn play" id="playBtn" aria-label="Play"><svg class="ico"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
+    <button class="link" id="newBtn" hidden><svg class="ico"><use href="#i-restart"/></svg>New game</button>
+    <button class="cbtn vs" id="mVsBtn"><svg class="ico"><use href="#i-users"/></svg>Multiplayer</button>
+    <button class="cbtn ch" id="mChalBtn"><svg class="ico"><use href="#i-trophy"/></svg>Challenges</button>
+    <div class="duo">
+      <button class="cbtn sk" id="mSkinBtn"><svg class="ico"><use href="#i-skins"/></svg>Skins</button>
+      <button class="cbtn st" id="mStatBtn"><svg class="ico"><use href="#i-chart"/></svg>Stats</button>
+    </div>
+  </div>
+  <div class="menu-foot" id="mFoot"></div>
+</section>
+
+<!-- Game over -->
+<section id="over" class="screen" aria-label="Game over" hidden>
+  <div class="over-card">
+    <div class="eyebrow" id="oTitle">Game over</div>
+    <div class="over-score" id="oScore">0</div>
+    <div class="new-best" id="oNew" hidden>New best score</div>
+    <p id="oNote" hidden></p>
+    <dl class="rows">
+      <div id="oOppRow" hidden><dt id="oOppLabel">Friend</dt><dd id="oOpp">0</dd></div>
+      <div><dt>Best score</dt><dd id="oBest">0</dd></div>
+      <div><dt>Lines cleared</dt><dd id="oLines">0</dd></div>
+      <div><dt>Best combo</dt><dd id="oCombo">0</dd></div>
+      <div id="oDiffRow"><dt>Difficulty</dt><dd id="oDiff"></dd></div>
+    </dl>
+    <div class="over-actions">
+      <button class="btn primary" id="againBtn"><svg class="ico"><use href="#i-restart"/></svg>Play again</button>
+      <button class="btn primary" id="rematchBtn" hidden><svg class="ico"><use href="#i-restart"/></svg><span>Rematch</span></button>
+      <button class="btn" id="overMenuBtn"><svg class="ico"><use href="#i-home"/></svg>Menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- Spectate: shown after you are out while your friend is still playing -->
+<section id="spec" class="screen" aria-label="Watching your friend" hidden>
+  <div class="spec-top"><span class="live"><i></i>Watching live</span><span id="specNet"></span></div>
+  <div class="spec-scores">
+    <div><small>You (out)</small><b id="specMe">0</b></div>
+    <div class="mid" id="specDiff">Level</div>
+    <div><small id="specOppL">Friend</small><b id="specOpp">0</b></div>
+  </div>
+  <div class="spec-board"><canvas id="specCv"></canvas><span class="spec-chip" id="specChip" hidden></span></div>
+  <p id="specNote"></p>
+  <div class="spec-actions">
+    <button class="btn primary" id="specRematch"><svg class="ico"><use href="#i-restart"/></svg><span>Play again</span></button>
+    <button class="btn" id="specLeave"><svg class="ico"><use href="#i-home"/></svg>Leave</button>
+  </div>
+</section>
+
+<!-- Countdown -->
+<div id="count" class="count" hidden aria-live="assertive"><span id="countN">3</span></div>
+
+<!-- Versus -->
+<section id="versus" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-vs">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-vs">Multiplayer</h2></header>
+
+    <div class="vs-view" data-view="choose">
+      <div class="vs-hero" aria-hidden="true">
+        <div class="cluster"><i data-block="#e8604c" data-size="26"></i><i></i><i data-block="#e8604c" data-size="26"></i><i data-block="#e8604c" data-size="26"></i></div>
+        <span class="vs-vs">VS</span>
+        <div class="cluster"><i></i><i data-block="#3fb59a" data-size="26"></i><i data-block="#3fb59a" data-size="26"></i><i data-block="#3fb59a" data-size="26"></i></div>
+      </div>
+      <p class="vs-sub">Same blocks for both players. Highest score wins.</p>
+      <label class="field"><span class="eyebrow">Your name</span><input id="vsName" maxlength="14" autocomplete="off" placeholder="Player"></label>
+      <div class="vs-actions">
+        <button class="vs-card host" id="vsHost"><span class="vs-ic"><svg class="ico"><use href="#i-wifi"/></svg></span><span class="vs-tx"><b>Host a match</b><small>Get a 6-digit code to share</small></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+        <button class="vs-card" id="vsJoin"><span class="vs-ic"><svg class="ico"><use href="#i-users"/></svg></span><span class="vs-tx"><b>Join a match</b><small>Type your friend's code</small></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+      </div>
+      <p class="fine">Both phones need internet once to pair. After that the game is relayed between the phones for a steady connection.</p>
+      <details class="alt">
+        <summary>Pair without internet</summary>
+        <p class="fine">Works on the same Wi-Fi or hotspot. The two phones swap two long codes by Nearby Share, Bluetooth, SMS or copy and paste.</p>
+        <div class="vs-actions">
+          <button class="btn sm" id="vsHostLong">Host with a long code</button>
+          <button class="btn sm" id="vsJoinLong">Join with a long code</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="vs-view" data-view="hostnum" hidden>
+      <p class="lead">Tell your friend this code. They tap Join a match and type it in.</p>
+      <div class="pin" id="hostPin">------</div>
+      <p class="status" id="pinStatus"></p>
+      <button class="btn sm" data-vs-back>Cancel</button>
+    </div>
+
+    <div class="vs-view" data-view="joinnum" hidden>
+      <p class="lead">Type the 6-digit code shown on your friend's phone.</p>
+      <input class="pin-input" id="joinPin" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" placeholder="000 000" aria-label="6-digit match code">
+      <button class="btn primary" id="joinPinGo" style="width:100%">Join</button>
+      <p class="status" id="joinPinStatus"></p>
+      <button class="btn sm" data-vs-back><svg class="ico"><use href="#i-back"/></svg>Back</button>
+    </div>
+
+    <div class="vs-view" data-view="host" hidden>
+      <div class="step"><span class="n">1</span><div class="b"><h4>Send this code to your friend</h4>
+        <textarea class="code" id="hostCode" readonly placeholder="Creating code..."></textarea>
+        <div class="btn-row"><button class="btn sm" data-copy="hostCode"><svg class="ico"><use href="#i-copy"/></svg>Copy</button><button class="btn sm" data-share="hostCode"><svg class="ico"><use href="#i-share"/></svg>Share</button></div></div></div>
+      <div class="step"><span class="n">2</span><div class="b"><h4>Paste your friend's reply code</h4>
+        <textarea class="code" id="hostReply" placeholder="Paste the reply here"></textarea>
+        <div class="btn-row"><button class="btn sm" data-paste="hostReply"><svg class="ico"><use href="#i-paste"/></svg>Paste</button><button class="btn sm primary" id="hostGo">Connect</button></div></div></div>
+      <p class="status" id="hostStatus"></p>
+      <button class="btn sm" data-vs-back><svg class="ico"><use href="#i-back"/></svg>Back</button>
+    </div>
+
+    <div class="vs-view" data-view="join" hidden>
+      <div class="step"><span class="n">1</span><div class="b"><h4>Paste the host's code</h4>
+        <textarea class="code" id="joinCode" placeholder="Paste the host's code here"></textarea>
+        <div class="btn-row"><button class="btn sm" data-paste="joinCode"><svg class="ico"><use href="#i-paste"/></svg>Paste</button><button class="btn sm primary" id="joinGo">Create reply</button></div></div></div>
+      <div class="step"><span class="n">2</span><div class="b"><h4>Send this reply back to the host</h4>
+        <textarea class="code" id="joinReply" readonly placeholder="Your reply code appears here"></textarea>
+        <div class="btn-row"><button class="btn sm" data-copy="joinReply"><svg class="ico"><use href="#i-copy"/></svg>Copy</button><button class="btn sm" data-share="joinReply"><svg class="ico"><use href="#i-share"/></svg>Share</button></div></div></div>
+      <p class="status" id="joinStatus"></p>
+      <button class="btn sm" data-vs-back><svg class="ico"><use href="#i-back"/></svg>Back</button>
+    </div>
+
+    <div class="vs-view" data-view="ready" hidden>
+      <div class="linked">
+        <div class="vs-hero" aria-hidden="true">
+          <div class="cluster"><i data-block="#e8604c" data-size="26"></i><i></i><i data-block="#e8604c" data-size="26"></i><i data-block="#e8604c" data-size="26"></i></div>
+          <span class="vs-vs">VS</span>
+          <div class="cluster"><i></i><i data-block="#3fb59a" data-size="26"></i><i data-block="#3fb59a" data-size="26"></i><i data-block="#3fb59a" data-size="26"></i></div>
+        </div>
+        <h3>Connected</h3>
+        <p>Playing against <strong id="readyName">Friend</strong></p>
+        <div class="linknet" id="readyNet" data-q="off"><i></i><span id="readyNetTxt"></span></div>
+        <button class="btn primary" id="vsStart"><svg class="ico"><use href="#i-play"/></svg>Start match</button>
+        <p id="readyWait" hidden>Waiting for the host to start...</p>
+        <button class="btn sm" id="vsDisconnect">Disconnect</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skins -->
+<section id="chal" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-chal">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-chal">Challenges</h2></header>
+    <p class="lead" id="chalSum"></p>
+    <div id="chalList"></div>
+  </div>
+</section>
+
+<div id="reward" role="status" aria-live="polite"><canvas id="rwCv" width="96" height="96"></canvas><div><div class="eyebrow">Challenge complete</div><strong id="rwT"></strong><small id="rwS"></small></div></div>
+
+<section id="stats" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-stats">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-stats">Statistics</h2></header>
+    <div id="statBody"></div>
+    <div class="row"><div class="lbl">Reset statistics<small>Clears records and history. Skins, challenges and level are kept.</small></div><button class="btn sm danger" id="statReset"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
+  </div>
+</section>
+
+<section id="confirm" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="cfT" aria-describedby="cfD">
+  <div class="panel"><h2 id="cfT"></h2><p id="cfD"></p><div class="cf-actions"><button class="btn" id="cfNo">Cancel</button><button class="btn danger" id="cfYes"></button></div></div>
+</section>
+
+<section id="skins" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-skins">
+  <div class="panel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-skins">Skins</h2></header>
+    <p class="lead">Complete a challenge to unlock its skin. Rarer skins are harder to earn and have their own sparkle when you clear lines.</p>
+    <div id="skinList"></div>
+  </div>
+</section>
+
+<section id="skPreview" class="modal" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+  <div class="panel pvpanel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Close preview"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="pvTitle">Preview</h2></header>
+    <p class="pv-sub" id="pvSub"></p>
+    <div class="pv-stage"><canvas id="pvCv"></canvas></div>
+    <p class="pv-note" id="pvNote"></p>
+    <div class="pv-actions"><button class="btn" id="pvReplay"><svg class="ico"><use href="#i-restart"/></svg>Replay</button><button class="btn primary" id="pvEquip">Equip</button></div>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-set">
+  <div class="panel setpanel">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-set">Settings</h2><span class="saved" id="setSaved" aria-live="polite"><svg class="ico"><use href="#i-check"/></svg>Saved</span></header>
+
+    <h3 class="sec-title">Audio</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Music<small>Background music during play</small></div><button class="switch" role="switch" aria-checked="false" data-k="music" aria-label="Music"></button></div>
+      <div class="row slide" id="rowVol"><div class="lbl">Music volume</div><output id="volOut" for="vol"></output><input type="range" id="vol" min="0" max="100" aria-label="Music volume"></div>
+      <div class="row"><div class="lbl">Sound effects<small>Placing, clearing and skin sounds</small></div><button class="switch" role="switch" aria-checked="false" data-k="sfx" aria-label="Sound effects"></button></div>
+      <div class="row slide" id="rowSfx"><div class="lbl">Effects volume</div><output id="sfxOut" for="sfxVol"></output><input type="range" id="sfxVol" min="0" max="100" aria-label="Sound effects volume"></div>
+      <div class="row"><div class="lbl">Mute everything<small id="muteNote"></small></div><button class="btn sm" id="muteAll"></button></div>
+    </div>
+
+    <h3 class="sec-title">Gameplay</h3>
+    <div class="set-card">
+      <div class="row col"><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in wide" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
+      <div class="row"><div class="lbl">Vibration<small id="vibNote">Haptic buzz when you place blocks and clear lines</small></div><button class="switch" role="switch" aria-checked="false" data-k="vibration" aria-label="Vibration"></button></div>
+      <div class="row"><div class="lbl">Screen shake<small>Board shake on multi-line clears</small></div><button class="switch" role="switch" aria-checked="false" data-k="shake" aria-label="Screen shake"></button></div>
+      <div class="row col"><div class="lbl">Effects intensity<small id="fxNote"></small></div><div class="seg" id="fxSeg" role="group" aria-label="Effects intensity"><button data-fx="0">Low</button><button data-fx="1">Normal</button><button data-fx="2">High</button></div></div>
+    </div>
+
+    <h3 class="sec-title">Appearance</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Accent colour<small>Buttons, highlights and the streak meter</small></div><div class="swatches" id="themes" role="group" aria-label="Accent colour"></div></div>
+      <div class="row"><div class="lbl">Block skin<small id="skinNote"></small></div><button class="btn sm" id="setSkinBtn">Change</button></div>
+    </div>
+
+    <h3 class="sec-title">Accessibility</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Reduce motion<small id="calmNote">Fewer animations and particle effects</small></div><button class="switch" role="switch" aria-checked="false" data-k="calm" aria-label="Reduce motion"></button></div>
+    </div>
+
+    <h3 class="sec-title">Player</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Player name<small>Shown to your opponent in versus</small></div><input class="name-in" id="setName" maxlength="14" autocomplete="off" placeholder="Player" aria-label="Player name"></div>
+    </div>
+
+    <h3 class="sec-title">Multiplayer</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Relay service<small id="turnStatus">Checking...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
+      <div class="row"><div class="lbl">Relay-first connection<small>Always on. Multiplayer traffic goes through the relay so it works on any network.</small></div><span class="chip-on">ON</span></div>
+    </div>
+    <p class="set-foot">If the relay service is ever unreachable, the game falls back to a direct connection so you can still play.</p>
+
+    <h3 class="sec-title">Your data</h3>
+    <div class="set-card">
+      <div class="row"><div class="lbl">Saved on this device<small id="svStatus"></small><small id="svLast">-</small></div><div class="pair"><span id="svDot" data-s="loading"></span><button class="btn sm" id="svNow">Save now</button></div></div>
+      <div class="row"><div class="lbl">Backup<small>Export to a file, or restore from one</small></div><div class="pair"><button class="btn sm" id="svExport">Export</button><button class="btn sm" id="svImport">Import</button></div></div>
+      <input type="file" id="svFile" accept="application/json,.json" hidden>
+      <div class="row"><div class="lbl">Reset progress<small>Deletes level, statistics, skins, challenges and settings</small></div><button class="btn sm danger" id="resetBtn"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
+    </div>
+    <p class="set-foot" id="svStore"></p>
+    <h3 class="sec-title">What's new</h3>
+    <div id="changeBox"></div>
+    <p class="set-ver" id="setVer"></p>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about" class="modal" role="dialog" aria-modal="true" aria-labelledby="t-about">
+  <div class="panel about">
+    <header class="panel-head"><button class="icon-btn plain" data-close aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button><h2 id="t-about">About</h2></header>
+
+    <div class="ab-id blk">
+      <div class="mark logo" aria-hidden="true"><i data-block="#e8604c" data-size="18"></i><i data-block="#e8604c" data-size="18"></i><i data-block="#e8604c" data-size="18"></i><i></i><i data-block="#f2b441" data-size="18"></i><i></i><i></i><i data-block="#f2b441" data-size="18"></i><i data-block="#3fb59a" data-size="18"></i></div>
+      <div class="ab-title"><strong>PENTRIS BLAST</strong><span>Block puzzle for one player or two</span></div>
+      <div class="ab-ver"><b id="aVersion"></b><span id="aBuild"></span></div>
+    </div>
+    <p class="ab-lead blk">Fit blocks of up to five squares onto an 8 x 8 board and clear full rows and columns. Chain clears into a streak, race for a perfect clear, and take on a friend in a live head-to-head match.</p>
+
+    <h3 class="sec-title blk">Core features</h3>
+    <ul class="ab-list blk">
+      <li><b>Streaks and shield</b><span>Back-to-back clears raise a score multiplier up to x4. A streak shield can absorb one missed move in solo play.</span></li>
+      <li><b>Adaptive blocks</b><span>The dealer learns how you play, or you can pin a fixed difficulty level in Settings.</span></li>
+      <li><b>Challenges</b><span>Goals in six tiers, from Easy to Mythic. Each one is paid out once.</span></li>
+      <li><b>Skins</b><span id="aSkins"></span></li>
+      <li><b>Statistics</b><span>Level, history, records and per-game score breakdowns, saved on your device.</span></li>
+    </ul>
+
+    <h3 class="sec-title blk">Game modes</h3>
+    <div class="ab-modes blk">
+      <div><em>Offline</em><span>Solo play needs no connection. Progress, settings and skins are stored on this device, with backup export and restore.</span></div>
+      <div><em>Online</em><span>Versus connects two players directly, with a relay as a fallback. Both get the same blocks and the higher final score wins. If you finish first, you watch your friend's board live and can queue a rematch.</span></div>
+    </div>
+
+    <h3 class="sec-title blk">Special blocks</h3>
+    <ul class="ab-list blk">
+      <li><b>Bomb</b><span>Clears a 3 x 3 area and pays 10 points per destroyed cell.</span></li>
+      <li><b>Numbered cells</b><span>Every block you place counts each number down by one. Clear a cell to collect its value x 10.</span></li>
+      <li><b>Power-ups</b><span>Bomb, Undo, Shuffle and Rescue, with limited uses per game.</span></li>
+    </ul>
+
+    <h3 class="sec-title blk">Scoring</h3>
+    <div class="kv blk">
+      <div><span>Block placed</span><span>10 per block</span></div>
+      <div><span>1 / 2 / 3 / 4 lines</span><span>100 / 300 / 500 / 800</span></div>
+      <div><span>5 or more lines</span><span>800 + 200 per extra</span></div>
+      <div><span>Combo</span><span>+50% per step on lines, max x4</span></div>
+      <div><span>Perfect clear</span><span>+1000</span></div>
+    </div>
+    <p class="tipline blk">Tip: tap the SCORE box during a game to see how your last move was scored.</p>
+
+    <h3 class="sec-title blk">Credits</h3>
+    <div class="kv blk">
+      <div><span>Design and development</span><span id="aDev"></span></div>
+      <div><span>Art, effects and sound</span><span>Original, generated in code</span></div>
+    </div>
+    <p class="ab-fine blk">Acknowledgements: multiplayer relay connectivity is provided by the Metered TURN service. The game uses only standard web technologies (Canvas, Web Audio and WebRTC) and no third-party code libraries.</p>
+
+    <h3 class="sec-title blk">This device</h3>
+    <div class="kv blk">
+      <div><span>Display</span><span id="aDisplay"></span></div>
+      <div><span>Vibration</span><span id="aHaptics"></span></div>
+      <div><span>Works offline</span><span>Yes</span></div>
+    </div>
+    <p class="ab-fine ab-copy blk" id="aCopy"></p>
+  </div>
+</section>
+
+<script>
+'use strict';
+(() => {
+/*@@JS@@*/
+})();
+</script>
+</body>
+</html>

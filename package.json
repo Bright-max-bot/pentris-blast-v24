@@ -1,0 +1,18 @@
+{
+  "name": "pentris-blast",
+  "version": "2.8.2",
+  "private": true,
+  "description": "Pentris Blast - a browser block puzzle game by Kian of PixelStudio",
+  "author": "Kian of PixelStudio",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node build.js",
+    "check": "node build.js --check && node tools/syntax-check.js",
+    "audit": "node tools/audit.js",
+    "test:unit": "node tests/unit/run.js",
+    "test:e2e": "python3 tests/run-all.py"
+  },
+  "devDependencies": {
+    "acorn": "8.14.0"
+  }
+}

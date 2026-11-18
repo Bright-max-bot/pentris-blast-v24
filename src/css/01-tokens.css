@@ -1,0 +1,22 @@
+/*# 01-tokens.css - Design tokens: colours, spacing, fonts */
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
+:root {
+  --bg: #0e1013;
+  --s1: #161a20;
+  --s2: #1e232b;
+  --line: #2b313b;
+  --text: #e8ebf0;
+  --muted: #8a93a2;
+  --accent: #f2b441;
+  --accent-ink: #1a1405;
+  --danger: #e8604c;
+  --coral: #e8604c;
+  --amber: #f2b441;
+  --teal: #3fb59a;
+  --blue: #5b8def;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  --u: 48px;              /* base unit for the in-game HUD, set from JS */
+}
+

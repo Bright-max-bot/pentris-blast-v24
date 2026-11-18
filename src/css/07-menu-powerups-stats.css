@@ -1,0 +1,17 @@
+/*# 07-menu-powerups-stats.css - Menu, power-ups, statistics (v2.1) */
+/* ---- v2.1: menu, power-ups, statistics ---- */
+.panel-head { justify-content: flex-start; gap: 6px; }
+.panel-head .icon-btn.plain { margin-left: -10px; }
+.modal.open { animation: fade .2s both; }
+.modal.open .panel { animation: sheet .3s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet { from { transform: translateY(24px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
+@keyframes pulse { 40% { transform: scale(1.18); color: var(--accent); } }
+@keyframes flash { 40% { box-shadow: 0 0 0 2px var(--accent), 0 0 42px rgba(242,180,65,.55); } }
+#board.flash { animation: flash .55s; }
+#cineVeil { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(6,18,50,.15), rgba(2,8,28,.9)); transition: opacity .08s linear; }
+#board.zap { box-shadow: 0 0 0 2px rgba(120,225,255,.9), 0 0 24px rgba(80,190,255,.7); }
+#oppCv.zapL { box-shadow: 0 0 0 2px rgba(120,225,255,.9), 0 0 18px rgba(80,190,255,.7); }
+#oppCv.zapB { box-shadow: 0 0 0 2px rgba(255,150,70,.9), 0 0 18px rgba(255,120,40,.7); }
+#oppCv { transition: box-shadow .35s; }

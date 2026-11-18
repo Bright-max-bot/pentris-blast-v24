@@ -1,0 +1,150 @@
+//# 08-audio.js - Audio: synthesized music and the classic sound effects (sfx)
+/* ==========================================================================
+   Audio (all sounds are synthesized, no asset files)
+   ========================================================================== */
+const audio = { ctx: null, music: null, sfx: null, timer: null, nextT: 0, step: 0 };
+const midiToHz = m => 440 * Math.pow(2, (m - 69) / 12);
+const CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+const ARPEGGIO = [0, 1, 2, 1, 2, 1, 2, 1];
+
+function initAudio() {
+  if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
+  try {
+    audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    audio.music = audio.ctx.createGain(); audio.sfx = audio.ctx.createGain();
+    const comp = audio.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.001; comp.release.value = 0.2;   // keeps stacked effects from getting loud
+    audio.music.connect(audio.ctx.destination); audio.sfx.connect(comp); comp.connect(audio.ctx.destination);
+    audio.sfx.gain.value = 0.9;
+    audio.skin = audio.ctx.createGain();   // skin voices skip the compressor (its makeup gain re-inflates quiet sounds); levels are set by sndTrim + the voice budget
+    audio.skin.connect(audio.ctx.destination); applyVolume();
+  } catch (e) { audio.ctx = null; }
+}
+function applyVolume() {
+  if (!audio.music) return;
+  audio.music.gain.cancelScheduledValues(0);
+  audio.music.gain.value = settings.volume * 0.7;
+  if (audio.sfx) audio.sfx.gain.value = settings.sfxVol;
+  if (audio.skin) audio.skin.gain.value = settings.sfxVol * 0.9;
+}
+function tone(freq, t, dur, type, vol, dest) {
+  const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+}
+function scheduleMusic() {
+  const a = audio; if (!a.ctx) return;
+  const beat = 60 / 92 / 2;
+  while (a.nextT < a.ctx.currentTime + 0.45) {
+    const bar = Math.floor(a.step / 8) % 4, i = a.step % 8, ch = CHORDS[bar];
+    tone(midiToHz(ch[ARPEGGIO[i]] + 12), a.nextT, beat * 1.7, 'triangle', 0.22, a.music);
+    if (i === 0) tone(midiToHz(ch[0] - 12), a.nextT, beat * 7.5, 'sine', 0.34, a.music);
+    if (i === 4) tone(midiToHz(ch[0] - 5), a.nextT, beat * 3, 'sine', 0.18, a.music);
+    if (i % 2 === 0 && Math.random() < 0.35) tone(midiToHz(ch[Math.random() * 3 | 0] + 24), a.nextT, beat * 2.5, 'sine', 0.1, a.music);
+    a.step++; a.nextT += beat;
+  }
+}
+function startMusic() {
+  const a = audio;
+  if (!a.ctx || a.timer || !settings.music) return;
+  if (a.ctx.state === 'suspended') a.ctx.resume();
+  applyVolume(); a.nextT = a.ctx.currentTime + 0.1; scheduleMusic();
+  a.timer = setInterval(scheduleMusic, 120);
+}
+function stopMusic() {
+  const a = audio;
+  clearInterval(a.timer); a.timer = null;
+  if (a.ctx && a.music) { a.music.gain.cancelScheduledValues(a.ctx.currentTime); a.music.gain.setTargetAtTime(0, a.ctx.currentTime, 0.04); }
+}
+const sfxReady = () => audio.ctx && settings.sfx && audio.ctx.state === 'running';
+/** Cartoon cat voices made with the Web Audio API (no audio files). */
+function catSound(kind) {
+  if (!sfxReady()) return;
+  const a = audio.ctx, out = audio.sfx, t = a.currentTime + 0.01;
+  if (kind === 'hiss') {
+    const n = Math.floor(a.sampleRate * 0.5), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain(); src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 3500;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.28, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48); src.connect(hp); hp.connect(g); g.connect(out); src.start(t); return;
+  }
+  const one = (when, f0, f1, f2, dur, vol) => {
+    const o = a.createOscillator(), bp = a.createBiquadFilter(), g = a.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, when); o.frequency.linearRampToValueAtTime(f1, when + dur * 0.35); o.frequency.exponentialRampToValueAtTime(f2, when + dur);
+    bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(800, when); bp.frequency.linearRampToValueAtTime(1900, when + dur * 0.4); bp.frequency.linearRampToValueAtTime(900, when + dur);
+    g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(vol, when + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(bp); bp.connect(g); g.connect(out); o.start(when); o.stop(when + dur + 0.05);
+  };
+  if (kind === 'mrrp') one(t, 380, 640, 520, 0.22, 0.5);
+  else if (kind === 'mrow') one(t, 330, 300, 190, 0.75, 0.5);
+  else if (kind === 'zoom') { one(t, 520, 900, 700, 0.15, 0.45); one(t + 0.17, 560, 980, 760, 0.15, 0.45); }
+  else one(t, 500, 900, 400, 0.5, 0.5);
+}
+let catT = 0;
+/** Cat skins sometimes meow and shout a caption when lines clear. */
+function catVoice(lines, cx, cy) {
+  const f = curFx(); if (!f.meow || calm() && !f.meow) return;
+  const now = performance.now(); if (now - catT < 1400 && lines < 3) return;
+  if (lines < 2 && Math.random() > 0.55) return;
+  catT = now; catSound(f.meow);
+  if (f.words && !calm()) floatText(f.words[(Math.random() * f.words.length) | 0], cx, cy + view.cell * 1.7, f.c[0], 22);
+}
+const sfx = {
+  pick()  { if (sfxReady()) tone(620, audio.ctx.currentTime, 0.05, 'sine', 0.12, audio.sfx); },
+  place() { if (!sfxReady() || SND.play('place')) return; const t = audio.ctx.currentTime; tone(220, t, 0.09, 'triangle', 0.3, audio.sfx); tone(330, t + 0.03, 0.08, 'sine', 0.18, audio.sfx); },
+  clear(n) {
+    if (!sfxReady() || SND.play('clear', n)) return; const t = audio.ctx.currentTime, notes = [72, 74, 76, 79, 81, 84, 88];
+    for (let i = 0; i < Math.min(n + 3, 7); i++) tone(midiToHz(notes[i]), t + i * 0.06, 0.22, 'triangle', 0.24, audio.sfx);
+  },
+  perfect() { if (sfxReady() && !SND.play('perfect')) this.clear(6); },
+  combo(c) { if (sfxReady() && !SND.play('combo', c)) this.clear(6); },
+  bomb() {
+    if (!sfxReady() || SND.play('special')) return;
+    const c = audio.ctx, t = c.currentTime, len = c.sampleRate * 0.45, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(90, t + 0.4);
+    const g = c.createGain(); g.gain.value = 0.7;
+    src.connect(f); f.connect(g); g.connect(audio.sfx); src.start(t);
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.35);
+    og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    o.connect(og); og.connect(audio.sfx); o.start(t); o.stop(t + 0.45);
+  },
+  over() { if (!sfxReady()) return; const t = audio.ctx.currentTime; [67, 64, 60, 55].forEach((m, i) => tone(midiToHz(m), t + i * 0.18, 0.3, 'triangle', 0.28, audio.sfx)); }
+};
+/** One-shot filtered noise for the special-block sounds. */
+function sfxNoise(t, dur, vol, type, f0, f1, q) {
+  const a = audio.ctx;
+  if (!noiseBuf || noiseBuf.sampleRate !== a.sampleRate) { noiseBuf = a.createBuffer(1, Math.floor(a.sampleRate * 1.6), a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = noiseBuf; f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t);
+  if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.02, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(audio.sfx); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.05);
+}
+function sfxOsc(t, dur, f0, f1, type, vol, lp, att) {
+  const a = audio.ctx, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  let n = o; if (lp) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(lp[0], t); f.frequency.exponentialRampToValueAtTime(lp[1], t + dur); o.connect(f); n = f; }
+  g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + (att || Math.min(0.03, dur / 3))); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(g); g.connect(audio.sfx); o.start(t); o.stop(t + dur + 0.05);
+}
+Object.assign(sfx, {
+  fuse() { if (!sfxReady()) return; sfxNoise(audio.ctx.currentTime + 0.01, 0.32, 0.07, 'highpass', 5200, 7000); },
+  blast() {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
+    sfxNoise(t, 0.7, 0.55, 'lowpass', 2000, 70); sfxOsc(t, 0.6, 130, 34, 'sine', 0.55); sfxNoise(t, 0.06, 0.3, 'highpass', 2500);
+  },
+  /** Rising electric charge. k scales the level (the short versus version is quieter). */
+  charge(k) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, d = k < 1 ? 0.55 : 1.0;
+    sfxOsc(t, d, 70, 760, 'sawtooth', 0.15 * k, [250, 3200], d * 0.9); sfxNoise(t, d, 0.08 * k, 'bandpass', 400, 5200, 1.2);
+    for (let i = 0; i < 7; i++) sfxNoise(t + d * (0.2 + 0.75 * Math.random()), 0.02, 0.1 * k, 'highpass', 4500);
+  },
+  thunder() {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
+    sfxNoise(t, 0.09, 0.5, 'highpass', 2200); sfxNoise(t, 1.2, 0.5, 'lowpass', 2800, 70); sfxOsc(t, 0.9, 95, 30, 'sine', 0.6); sfxNoise(t + 0.18, 0.5, 0.2, 'lowpass', 900, 120);
+  },
+  zap() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.2, 0.25, 'highpass', 3000, 9000); sfxOsc(t, 0.16, 1800, 300, 'square', 0.1); }
+});
+const canVibrate = typeof navigator.vibrate === 'function';
+function vibrate(pattern) { if (settings.vibration && canVibrate) { try { navigator.vibrate(pattern); } catch (e) { /* ignore */ } } }
+
