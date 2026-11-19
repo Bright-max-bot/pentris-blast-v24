@@ -1,0 +1,5 @@
+The uploaded Pentris-Blast-v2.8.4-Update.zip did not include api/turn.js.
+
+The existing vercel.json expects api/turn.js for online multiplayer TURN credentials. This update archive intentionally does not invent or replace that backend function. When applying this update to your working project, KEEP your existing api/turn.js and your configured Vercel environment variables.
+
+The uploaded archive also did not include an original/ rollback folder. Make your own backup before replacing files.

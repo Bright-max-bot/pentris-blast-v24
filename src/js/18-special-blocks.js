@@ -4,14 +4,14 @@
    A special is one cell of a normal piece. It lives in the parallel grid `sp` (0 none, 1 bomb, 2 lightning); the colour grid is unchanged,
    so every older system (lines, saves, undo, the friend's shadow board) keeps working. It activates only when a line it sits in clears.
    ========================================================================== */
-const SPECIAL = { bomb: 0.005, light: 0.02, maxPerGame: 6, minGap: 2, bombPts: 500, lightPts: 1000 };   // chance per dealt piece; tune here
+const SPECIAL = { bomb: 0.006, light: 0.018, maxPerGame: 7, minGap: 2, bombPts: 500, crossPts: 750, megaPts: 1200, lightPts: 1000 };   // chance per dealt piece; tune here
 const spawn = { n: 0, last: -9 };
 /** Marks at most one cell of a freshly dealt set. Uses the dealer's own generator, so a versus match deals both players the same specials. */
 function applySpecials(set, idx) {
   let hit = -1, kind = 0, cell = 0;
   set.forEach((p, i) => {
     const r = rnd(), c = rnd();                                        // always two draws per piece, so the sequence never depends on game state
-    const k = r < SPECIAL.bomb ? 1 : r < SPECIAL.bomb + SPECIAL.light ? 2 : 0;
+    const k = r < SPECIAL.bomb ? (r < SPECIAL.bomb * 0.62 ? 1 : r < SPECIAL.bomb * 0.91 ? 3 : 4) : r < SPECIAL.bomb + SPECIAL.light ? 2 : 0;
     if (k && hit < 0 && !p.bomb) { hit = i; kind = k; cell = c; }
   });
   if (hit >= 0 && spawn.n < SPECIAL.maxPerGame && idx - spawn.last >= SPECIAL.minGap) {
@@ -20,53 +20,66 @@ function applySpecials(set, idx) {
 }
 /**
  * Pure: which cells go when the lines in rows/cols clear. occAt/spAt read the board; nothing is modified.
- * A special inside a cleared line activates exactly once: bomb = its 3 x 3 area, lightning = the ENTIRE board (every block goes).
+ * A special inside a cleared line activates exactly once: Standard Bomb = 3 x 3, Lightning = entire board, Cross Bomb = row + column, Mega Bomb = 5 x 5.
  * Specials swept up by another special's area are destroyed but do not chain, so the outcome is always the same.
  */
 function specialPlan(occAt, spAt, rows, cols) {
-  const base = new Set(), extra = new Set(), acts = [];
+  const base = new Set(), extra = new Set(), acts = [], effects = [];
   rows.forEach(y => { for (let x = 0; x < N; x++) base.add(y * N + x); });
   cols.forEach(x => { for (let y = 0; y < N; y++) base.add(y * N + x); });
   [...base].sort((a, b) => a - b).forEach(k => {
     const x = k % N, y = (k / N) | 0, v = spAt(x, y); if (!v) return;
-    acts.push({ x, y, k: v });
-    const add = (xx, yy) => { if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(yy * N + xx)) extra.add(yy * N + xx); };
+    const act = { x, y, k: v }, cells = new Set(); acts.push(act);
+    const add = (xx, yy) => { const id = yy * N + xx; if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(id)) { extra.add(id); cells.add(id); } };
     if (v === 1) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(x + dx, y + dy); }
-    else for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) add(xx, yy);
+    else if (v === 2) { for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) add(xx, yy); }
+    else if (v === 3) { for (let xx = 0; xx < N; xx++) add(xx, y); for (let yy = 0; yy < N; yy++) add(x, yy); }
+    else if (v === 4) { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) add(x + dx, y + dy); }
+    effects.push({ act, cells });
   });
-  return { base, extra, acts };
+  return { base, extra, acts, effects };
 }
-const spList = () => { const q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (sp[y][x]) q.push((y * N + x) * 4 + sp[y][x]); return q; };
-const qOk = q => Array.isArray(q) && q.length <= N * N && q.every(v => Number.isInteger(v) && v >= 0 && v < N * N * 4 && (v & 3) >= 1 && (v & 3) <= 2);
+function specialSprite(kind) { return kind === 1 ? 'sb' : kind === 2 ? 'sl' : kind === 3 ? 'scb' : kind === 4 ? 'smb' : 'sb'; }
+
+const spList = () => { const q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (sp[y][x]) q.push((y * N + x) * 8 + sp[y][x]); return q; };
+const qOk = (q, version) => { const bits = version === 3 ? 3 : 2, mask = (1 << bits) - 1, maxKind = version === 3 ? 4 : 2; return Array.isArray(q) && q.length <= N * N && q.every(v => Number.isInteger(v) && v >= 0 && v < N * N * (1 << bits) && (v & mask) >= 1 && (v & mask) <= maxKind); };
 
 /* ---------- drawing ---------- */
 function paintSpecial(g, s, kind) {
-  const bomb = kind === 'sb', R = s * 0.16;
+  const bomb = kind !== 'sl', cross = kind === 'scb', mega = kind === 'smb', R = s * 0.16;
   roundRect(g, 1, 1, s - 2, s - 2, R);
   const bg = g.createRadialGradient(s * 0.5, s * 0.5, s * 0.05, s * 0.5, s * 0.5, s * 0.75);
-  if (bomb) { bg.addColorStop(0, '#ff9a3c'); bg.addColorStop(0.55, '#b53a12'); bg.addColorStop(1, '#3a0f05'); }
+  if (kind === 'sb') { bg.addColorStop(0, '#ffb45c'); bg.addColorStop(0.55, '#c94a16'); bg.addColorStop(1, '#3a0f05'); }
+  else if (cross) { bg.addColorStop(0, '#fff0a0'); bg.addColorStop(0.55, '#d66a20'); bg.addColorStop(1, '#54200a'); }
+  else if (mega) { bg.addColorStop(0, '#f6b6ff'); bg.addColorStop(0.5, '#8b36c9'); bg.addColorStop(1, '#210b45'); }
   else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.35, '#6fe3ff'); bg.addColorStop(1, '#0a2a70'); }
-  g.fillStyle = bg; g.fill();
-  g.lineWidth = Math.max(1.6, s * 0.06); g.strokeStyle = bomb ? '#ffb26a' : '#9ff0ff'; g.stroke();
-  if (bomb) {
+  g.fillStyle = bg; g.fill(); g.lineWidth = Math.max(1.6, s * 0.06); g.strokeStyle = kind === 'sl' ? '#9ff0ff' : cross ? '#ffe28a' : mega ? '#f6c7ff' : '#ffb26a'; g.stroke();
+  if (kind === 'sl') {
+    g.beginPath(); [[0.58, 0.1], [0.28, 0.54], [0.47, 0.54], [0.38, 0.92], [0.74, 0.4], [0.54, 0.4], [0.66, 0.1]].forEach((p, i) => i ? g.lineTo(s * p[0], s * p[1]) : g.moveTo(s * p[0], s * p[1])); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1.2, s * 0.045); g.strokeStyle = '#1f9fe0'; g.stroke();
+  } else if (cross) {
+    g.fillStyle = '#fff2b0'; g.fillRect(s * 0.39, s * 0.18, s * 0.22, s * 0.64); g.fillRect(s * 0.18, s * 0.39, s * 0.64, s * 0.22);
+    g.strokeStyle = '#6b260d'; g.lineWidth = Math.max(1, s * 0.035); g.strokeRect(s * 0.39, s * 0.18, s * 0.22, s * 0.64); g.strokeRect(s * 0.18, s * 0.39, s * 0.64, s * 0.22);
+  } else if (mega) {
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(s * 0.5, s * 0.54, s * 0.23, 0, 7); g.fill();
+    g.strokeStyle = '#f7caff'; g.lineWidth = Math.max(1.5, s * 0.055); g.beginPath(); g.arc(s * 0.5, s * 0.54, s * 0.34, 0, 7); g.stroke();
+    g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.beginPath(); g.arc(s * (0.5 + Math.cos(a) * 0.39), s * (0.54 + Math.sin(a) * 0.39), s * 0.045, 0, 7); g.fill(); }
+  } else {
     g.fillStyle = '#130806'; g.beginPath(); g.arc(s * 0.48, s * 0.58, s * 0.25, 0, 7); g.fill();
     g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(s * 0.4, s * 0.5, s * 0.06, 0, 7); g.fill();
     g.strokeStyle = '#e8c88a'; g.lineWidth = Math.max(1.5, s * 0.055); g.lineCap = 'round'; g.beginPath(); g.moveTo(s * 0.6, s * 0.4); g.quadraticCurveTo(s * 0.68, s * 0.3, s * 0.76, s * 0.3); g.stroke();
     g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(s * 0.78, s * 0.29, s * 0.07, 0, 7); g.fill();
-  } else {
-    g.beginPath(); [[0.58, 0.1], [0.28, 0.54], [0.47, 0.54], [0.38, 0.92], [0.74, 0.4], [0.54, 0.4], [0.66, 0.1]].forEach((p, i) => i ? g.lineTo(s * p[0], s * p[1]) : g.moveTo(s * p[0], s * p[1])); g.closePath();
-    g.fillStyle = '#ffffff'; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1.2, s * 0.045); g.strokeStyle = '#1f9fe0'; g.stroke();
   }
-}
+ }
+
 /** Animated part of a special on the board: a pulsing glow, a fuse spark or small electric arcs. Static when motion is reduced. */
 function specialAnim(c, x, y, s, t, k) {
   const cx = (x + 0.5) * s, cy = (y + 0.5) * s, still = calm() || settings.fx === 0, ph = t / 260 + (x * 7 + y * 3);
   const a = still ? 0.3 : 0.28 + 0.2 * Math.sin(ph);
   c.save(); c.globalCompositeOperation = 'lighter';
-  const g = c.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.95); g.addColorStop(0, k === 1 ? 'rgba(255,140,50,' + a + ')' : 'rgba(120,225,255,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  const g = c.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.95); g.addColorStop(0, k === 2 ? 'rgba(120,225,255,' + a + ')' : k === 4 ? 'rgba(205,120,255,' + a + ')' : 'rgba(255,140,50,' + a + ')' ); g.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = g; c.fillRect(cx - s, cy - s, s * 2, s * 2); c.restore();
   if (still) return;
-  if (k === 1) {                                                       // fuse spark
+  if (k !== 2) {                                                       // bomb fuse / variant pulse
     const f = 0.5 + 0.5 * Math.sin(t / 55 + x); c.fillStyle = 'rgba(255,240,170,' + (0.5 + 0.5 * f) + ')'; c.beginPath(); c.arc(x * s + s * 0.78, y * s + s * 0.29, s * (0.07 + 0.05 * f), 0, 7); c.fill();
   } else {                                                             // two flickering arcs, re-rolled every ~90 ms
     const seed = Math.floor(t / 90) + x * 13 + y * 29; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(210,248,255,.85)'; c.lineWidth = Math.max(1, s * 0.04);
@@ -80,13 +93,14 @@ function specialAnim(c, x, y, s, t, k) {
 
 /* ---------- Bomb Block explosion ---------- */
 const flashes = [];                                                    // short radial flashes {t0, dur, x, y, r, rgb}
-function bombBlockFx(x, y) {
+function bombBlockFx(x, y, kind) {
   const s = view.cell, px = (x + 0.5) * s, py = (y + 0.5) * s;
-  floatText('BOOM!  +' + SPECIAL.bombPts, px, py - s * 0.9, '#ffb15c', 26);
-  sfx.blast(); shakeBoard(); vibrate([50, 30, 90]);
+  const pts = kind === 3 ? SPECIAL.crossPts : kind === 4 ? SPECIAL.megaPts : SPECIAL.bombPts;
+  floatText((kind === 3 ? 'CROSS BLAST' : kind === 4 ? 'MEGA BOOM' : 'BOOM!') + '  +' + pts, px, py - s * 0.9, kind === 4 ? '#dba2ff' : '#ffb15c', 26);
+  if (kind === 3) sfx.crossBomb(); else if (kind === 4) sfx.megaBomb(); else sfx.blast(); shakeBoard(); vibrate([50, 30, 90]);
   if (calm()) return;
   flashes.push({ t0: performance.now(), dur: 380, x: px, y: py, r: s * 4.2, rgb: '255,150,60' });
-  ringFx(px, py, s * 3.6, '#ff8a3d'); if (settings.fx > 0) ringFx(px, py, s * 2.2, '#ffd36a');
+  ringFx(px, py, s * (kind === 4 ? 5.2 : kind === 3 ? 4.4 : 3.6), kind === 4 ? '#c88cff' : kind === 3 ? '#ffe28a' : '#ff8a3d'); if (settings.fx > 0) ringFx(px, py, s * 2.2, '#ffd36a');
   if (particles.length > CFG.MAX_PARTICLES) return;
   const nD = Math.round(16 * FX_MUL[settings.fx]), nS = Math.round(7 * FX_MUL[settings.fx]), cols = ['#ff8a3d', '#ffd36a', '#e8604c', '#ffffff'];
   for (let i = 0; i < nD; i++) { const a = Math.random() * 6.283, v = s * (0.1 + Math.random() * 0.22); particles.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.06, g: 1, d: 1.5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1, color: cols[i % 4], sz: s * (0.1 + Math.random() * 0.12), k: i % 3 ? 'sq' : 'streak', R: 0 }); }

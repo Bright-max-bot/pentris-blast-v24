@@ -70,7 +70,7 @@ function drawBoard(t) {
     if (rt) { const u = (t - rt) / 280; if (u >= 1) ripT[y * N + x] = 0; else if (u > 0) sc *= 1 + 0.07 * Math.sin(u * Math.PI); }
     const sk = sp[y][x], squash = sqx !== 1 || sqy !== 1;
     if (squash) { c.save(); c.translate((x + 0.5) * s, (y + 1) * s); c.scale(sqx, sqy); c.translate(-(x + 0.5) * s, -(y + 1) * s); }
-    drawBlock(c, x * s, y * s, s, sk ? (sk === 1 ? 'sb' : 'sl') : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
+    drawBlock(c, x * s, y * s, s, sk ? specialSprite(sk) : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
     if (sk) specialAnim(c, x, y, s, t, sk); else if (idle) idleCell(c, fam, x, y, s, t, CELL_H[y * N + x], ic);
     if (glow > 0.01) { c.globalAlpha = glow; c.fillStyle = '#fff'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); c.globalAlpha = 1; }
     if (hr && (hr.includes(y) || hc.includes(x))) { c.fillStyle = 'rgba(255,240,180,' + (0.2 + 0.2 * pl) + ')'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); }
@@ -79,7 +79,7 @@ function drawBoard(t) {
   }
   if (drag && drag.valid) drag.p.cells.forEach(([x, y], i) => {
     c.globalAlpha = 0.26 + 0.12 * pl; c.fillStyle = drag.p.color; roundRect(c, (drag.gx + x) * s - 2, (drag.gy + y) * s - 2, s + 4, s + 4, s * 0.28); c.fill(); c.globalAlpha = 1;
-    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? (drag.p.spK === 1 ? 'sb' : 'sl') : drag.p.color, 0.55);
+    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? specialSprite(drag.p.spK) : drag.p.color, 0.55);
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; roundRect(c, (drag.gx + x) * s + 1.5, (drag.gy + y) * s + 1.5, s - 3, s - 3, s * 0.18); c.stroke();
     if (i === drag.p.numI) drawBadge(c, (drag.gx + x) * s, (drag.gy + y) * s, s, drag.p.numV, 0.6);
   });

@@ -1,8 +1,13 @@
-This ZIP is cumulative: PWA files + Lightning wipe (2.8.3) + update prompt (2.8.4).
-1. In your project folder run:  git pull --no-rebase -X ours
-2. Unzip this file INTO the project folder and choose "Replace" for existing files. Do not unzip into a new folder.
-3. Then:
-     git add .
-     git commit -m "v2.8.4: update prompt"
-     git push
-Vercel redeploys by itself. To test the new bar later: after the NEXT deploy, open the game, leave it on the menu and come back to it.
+Pentris Blast v2.8.5 update package.
+
+This ZIP contains the updated project source, rebuilt dist/ output, docs and tests.
+
+Before replacing your local project, back it up. The uploaded v2.8.4 archive did not contain api/turn.js, so KEEP your existing local api/turn.js and Vercel environment variables. See MISSING-FILES.txt.
+
+To rebuild locally:
+  npm ci
+  npm run build
+  npm run check
+  npm run test:unit
+
+Deploy the dist/ folder using the existing Vercel configuration after restoring the API function. No real API secrets are included.

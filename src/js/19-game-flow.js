@@ -26,7 +26,7 @@ function placePiece(i, gx, gy) {
       grid[gy + y][gx + x] = p.color; pops[(gy + y) * N + gx + x] = now;
       nums[gy + y][gx + x] = i2 === p.numI ? p.numV : 0; sp[gy + y][gx + x] = i2 === p.spI ? p.spK : 0; fresh.add((gy + y) * N + gx + x);
     });
-    if (p.spK === 1) sfx.fuse();
+    if (p.spK && p.spK !== 2) sfx.fuse();
     placeFx(p, gx, gy);
     const rows = [], cols = [], doomed = new Map();
     for (let y = 0; y < N; y++) if (grid[y].every(Boolean)) rows.push(y);
@@ -36,23 +36,28 @@ function placePiece(i, gx, gy) {
     rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
     cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
     const plan = lines ? specialPlan((x, y) => !!grid[y][x], (x, y) => sp[y][x], rows, cols) : { extra: new Set(), acts: [] };
-    plan.acts.forEach(a => { plan.extra.forEach(k => {                         // bomb: its 3 x 3 area; Lightning: every block on the board
+    (plan.effects || []).forEach(({ act: a, cells }) => cells.forEach(k => {
       const ex = k % N, ey = (k / N) | 0, cheb = Math.max(Math.abs(ex - a.x), Math.abs(ey - a.y));
-      if (a.k === 2) addCell(ex, ey, 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35)); else if (cheb <= 1) addCell(ex, ey, 60 + cheb * 35);
-    }); });
-    const bombs = plan.acts.filter(a => a.k === 1), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0;
+      const delay = a.k === 2 ? 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35) : 60 + cheb * (a.k === 4 ? 22 : 35);
+      addCell(ex, ey, delay);
+    }));
+    const bombs = plan.acts.filter(a => a.k !== 2), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0;
+    G.crossBombs = (G.crossBombs || 0) + bombs.filter(a => a.k === 3).length;
+    G.megaBombs = (G.megaBombs || 0) + bombs.filter(a => a.k === 4).length;
     let numSum = 0, filled = 0, sx = 0, sy = 0;
     doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; sx += (k % N) + 0.5; sy += ((k / N) | 0) + 0.5; });
     if (doomed.size) { cx = sx / doomed.size * view.cell; cy = sy / doomed.size * view.cell; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) filled++;
-    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, lights: lights.length });
+    const bombPoints = bombs.reduce((n, a) => n + (a.k === 3 ? SPECIAL.crossPts : a.k === 4 ? SPECIAL.megaPts : SPECIAL.bombPts), 0);
+    const bombLabel = bombs.length ? bombs.map(a => a.k === 3 ? 'Cross Bomb' : a.k === 4 ? 'Mega Bomb' : 'Bomb').join(' + ') : '';
+    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, bombPoints, bombLabel, lights: lights.length });
     parts = sc.parts; total = sc.total;
     if (lines) {
       cleared = true; prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
       if (!hold) { rows.forEach(y => waves.push({ k: 'r', i: y, t0: now + 60 })); cols.forEach(x => waves.push({ k: 'c', i: x, t0: now + 60 })); }
       doomed.forEach((d, k) => {
         const x = k % N, y = (k / N) | 0;
-        clears.push({ x, y, color: sp[y][x] ? (sp[y][x] === 1 ? 'sb' : 'sl') : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
+        clears.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
       });
       if (!calm() && settings.fx > 0) {                       // neighbours of the cleared cells ripple outward as if the board settles
         const ks = [...doomed.keys()];
@@ -72,7 +77,7 @@ function placePiece(i, gx, gy) {
         flashes.push({ t0: performance.now(), dur: 240 + lines * 50, x: cx, y: cy, r: view.cell * (2.2 + lines * 1.3), rgb: '255,235,170' });
         if (lines > 1) ringFx(cx, cy, view.cell * (2.4 + lines * 0.9), curFx().c ? curFx().c[0] : '#f2b441');
       }
-      bombs.forEach(a => bombBlockFx(a.x, a.y));
+      bombs.forEach(a => bombBlockFx(a.x, a.y, a.k));
       if (hold) { cineStart(lights, [...doomed.keys()].map(k => [k % N, (k / N) | 0]), now); cineAt(cine.T.strike + 80, () => floatText('+' + SPECIAL.lightPts, (lights[0].x + 0.5) * view.cell, (lights[0].y + 0.5) * view.cell + view.cell * 1.2, '#9ff0ff', 30), true); }
       if (lines >= 3 && !calm() && !hold) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
       for (let b = 0; b < lines - 1; b++) burst(Math.random() * N, Math.random() * N, p.color, 6);

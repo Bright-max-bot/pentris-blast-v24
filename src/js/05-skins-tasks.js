@@ -49,6 +49,7 @@ const SKINS = [
   { id: 'judgy', name: 'Side-Eye Cat', chal: 'k3' },
   { id: 'spooked', name: 'Spooked Cat', chal: 'k4' },
   { id: 'zoomies', name: 'Zoomies Cat', chal: 'k5' },
+  { id: 'legendcat', name: 'Legendary Cat Meme', chal: 'k6' },
   { id: 'regent', name: 'Verdant Regent', chal: 'd1' },
   { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' }
 ];
@@ -86,7 +87,8 @@ const SKIN_FX = {
   spooked: { c: ['#ff5d73', '#ffe27a', '#ffffff'], k: ['glyph', 'star'], ch: ['!', '!!', 'AH'], g: 0.1, spd: 1.6, big: 1.6, meow: 'hiss', words: ['HISS!', 'AAAA!', 'NOPE!', 'WHAT WAS THAT'] },
   sorcerer: { c: ['#39ff7a', '#b8ffd2', '#ffffff', '#12c45a', '#c8ff3a'], k: ['bolt', 'rune', 'bolt', 'streak', 'shard'], g: -0.04, spd: 1.7, big: 1.3, inward: false, sig: 1, ch: ['A', 'X', 'P'], words: ['ARCANE', 'SIGIL', 'SORCERY', 'BY STEEL AND SPELL'] },
   regent: { c: ['#3dff8a', '#b6ffd0', '#0fa85a', '#ffffff'], k: ['streak', 'glyph', 'ring', 'shard'], g: 0.1, spd: 1.5, big: 1.35, inward: true, ch: ['◆', '✦', '+'], words: ['KNEEL', 'OBEY', 'ALL ACCORDING TO PLAN', 'BOW'] },
-  zoomies: { c: ['#ffd54a', '#7be3ff', '#ff8fb1', '#ffffff'], k: ['streak', 'paw', 'star'], g: 0, spd: 2, big: 1.4, meow: 'zoom', words: ['ZOOM!', 'NYOOM', '3 AM', '*thump thump*'] }
+  zoomies: { c: ['#ffd54a', '#7be3ff', '#ff8fb1', '#ffffff'], k: ['streak', 'paw', 'star'], g: 0, spd: 2, big: 1.4, meow: 'zoom', words: ['ZOOM!', 'NYOOM', '3 AM', '*thump thump*'] },
+  legendcat: { c: ['#ffe36e', '#ff78c8', '#8de8ff', '#ffffff'], k: ['star', 'glyph', 'paw', 'ring'], g: -0.18, spd: 1.8, big: 1.7, meow: 'mrow', words: ['BRO WHAT?!', 'ABSOLUTE CINEMA', 'NO WAY.', 'LOCKED IN.', 'MEOW MOMENT', 'THE CAT IS COOKING'] }
 };
 
 /** Skins attached to challenges that were already completed (including before those skins existed). */

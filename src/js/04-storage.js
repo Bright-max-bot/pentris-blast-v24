@@ -34,8 +34,8 @@ function migrate(raw) {
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
     name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
     sfxVol: Number.isFinite(+se.sfxVol) && se.sfxVol !== null ? Math.max(0, Math.min(1, +se.sfxVol)) : D.sfxVol, shake: bool('shake'),
-    fx: [0, 1, 2].includes(se.fx) ? se.fx : D.fx,
-    relay: true, detail: bool('detail'), diff: se.diff === 'auto' || PROFILES.some(q => q.id === se.diff) ? se.diff : 'auto' };
+    fx: 2, // v2.8.5: effects stay on High; control is intentionally hidden
+    relay: true, detail: bool('detail'), diff: 'auto' }; // adaptive difficulty remains selected; control is intentionally hidden
   // player rating for the adaptive dealer; older saves are estimated from their recent scores, a little on the gentle side
   if (raw.skill && Number.isFinite(+raw.skill.r)) out.skill = { r: Math.max(0, Math.min(1, +raw.skill.r)) };
   else { const h = out.hist, avg = h.length ? h.reduce((a, b) => a + b, 0) / h.length : 0; out.skill = { r: h.length >= 3 ? Math.max(0.06, Math.min(0.45, Math.sqrt(Math.max(0, avg - 250) / 3500) * 0.8)) : 0.06 }; }

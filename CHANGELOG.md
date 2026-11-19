@@ -1,3 +1,13 @@
+## 2.8.5 - Settings, scoring, bomb variants and Legendary Cat overhaul
+- Settings now hide difficulty (adaptive remains selected), effects intensity (High remains active), advanced relay controls and local backup/status controls. Automatic saving and relay networking remain in place.
+- Updated the synthesized background loop with a brighter, bouncy arcade-pop melody and a deterministic repeating hook.
+- Added Cross Bomb and Mega Bomb special-block variants alongside the existing Standard Bomb and Lightning Block. Their distinct clear patterns, visuals, scores and sound effects are carried in the existing special-cell state and versus snapshots.
+- Increased Perfect Clear reward to 1,500 points; existing line-clear and combo scoring remain intact, with variant-specific bomb awards.
+- Added the Legendary Cat Meme skin, the Certified Cat Legend challenge (x10 combo plus a Perfect Clear in one game), and two new bomb-variant challenges.
+- Updated About page special-block descriptions, Perfect Clear score, automatic-save wording, and the art/effects/sound credit to Liam - PB.Developer.
+- Validation: 22/22 unit tests passed; all source JavaScript files passed `node --check`; `node build.js --check` passed. Browser E2E and real online multiplayer tests were not run in this environment.
+- Rebuilt dist from src.
+
 # Changelog
 
 ## 2.8.4 - Update prompt

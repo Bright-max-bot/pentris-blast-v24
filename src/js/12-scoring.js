@@ -1,6 +1,6 @@
 //# 12-scoring.js - Scoring: the pure scoreMove function
 /* ---------- scoring: one pure function, so every award is explainable and repeatable ---------- */
-const SC = Object.freeze({ CELL: 10, NUM: 10, BOMB_CELL: 10, BOARD: 1000 });
+const SC = Object.freeze({ CELL: 10, NUM: 10, BOMB_CELL: 10, BOARD: 1500 });
 const LINE_PTS = [0, 100, 300, 500, 800];                       // 1, 2, 3 and 4 lines cleared by one piece (rows + columns together)
 const linePts = n => n <= 0 ? 0 : n < LINE_PTS.length ? LINE_PTS[n] : 800 + 200 * (n - 4);   // 5 lines = 1000, 6 = 1200, ...
 const CLEAR_NAME = ['', 'Single', 'Double', 'Triple', 'Quad', 'Penta', 'Hexa'];
@@ -19,7 +19,7 @@ function scoreMove(m) {
     combo = m.combo + 1;
     if (combo > 1) { const x = comboMult(combo); parts.push({ label: 'Combo x' + combo + ' (' + x.toFixed(1) + 'x)', v: Math.round(base * (x - 1)) }); }
   }
-  if (m.bombs) parts.push({ label: m.bombs > 1 ? 'Bomb Blocks x' + m.bombs : 'Bomb Block', v: m.bombs * SPECIAL.bombPts });
+  if (m.bombs) parts.push({ label: m.bombLabel || (m.bombs > 1 ? 'Bomb Blocks x' + m.bombs : 'Bomb Block'), v: Number.isFinite(m.bombPoints) ? m.bombPoints : m.bombs * SPECIAL.bombPts });
   if (m.lights) parts.push({ label: m.lights > 1 ? 'Lightning x' + m.lights : 'Lightning Strike', v: m.lights * SPECIAL.lightPts });
   if (m.numbers) parts.push({ label: 'Number bonus', v: m.numbers * SC.NUM });
   if (m.board) parts.push({ label: 'Perfect clear', v: SC.BOARD });

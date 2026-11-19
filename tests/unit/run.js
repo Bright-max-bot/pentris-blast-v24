@@ -6,9 +6,9 @@ const J = f => fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'js', f),
 const grab = (src, re) => { const m = src.match(re); if (!m) throw new Error('cannot find ' + re); return m[0]; };
 const ctx = vm.createContext({});
 const all = J('11-game-state-hud.js') + '\n' + J('12-scoring.js') + '\n' + J('18-special-blocks.js');
-const code = 'const N = 8;\n' + grab(all, /const comboMult = .*\n/) + grab(all, /const SC = [\s\S]*?\n\/\*\* The PERFECT/).replace(/\/\*\* The PERFECT$/, '') + '\n' + grab(all, /const SPECIAL = .*\n/) + grab(all, /function specialPlan[\s\S]*?\n}\n/) + '\nthis.api = { scoreMove, specialPlan, SC, SPECIAL, comboMult, linePts };';
+const code = 'const N = 8;\n' + grab(all, /const comboMult = .*\n/) + grab(all, /const SC = [\s\S]*?\n\/\*\* The PERFECT/).replace(/\/\*\* The PERFECT$/, '') + '\n' + grab(all, /const SPECIAL = .*\n/) + grab(all, /function specialPlan[\s\S]*?\n}\n/) + grab(all, /const qOk = [\s\S]*?;\n/) + '\nthis.api = { scoreMove, specialPlan, SC, SPECIAL, comboMult, linePts, qOk };';
 vm.runInContext(code, ctx);
-const { scoreMove, specialPlan, SC, SPECIAL, comboMult, linePts } = ctx.api;
+const { scoreMove, specialPlan, SC, SPECIAL, comboMult, linePts, qOk } = ctx.api;
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } };
 const mv = o => Object.assign({ cells: 5, rows: 0, cols: 0, combo: 0, numbers: 0, board: false, bombs: 0, lights: 0 }, o);
@@ -20,7 +20,7 @@ t('rows and columns count together', () => assert.strictEqual(scoreMove(mv({ row
 t('combo multiplier is 1 + 0.5 per step, capped at 4', () => assert.deepStrictEqual([1, 2, 3, 7, 20].map(comboMult), [1, 1.5, 2, 4, 4]));
 t('combo bonus applies to line points only', () => { const r = scoreMove(mv({ rows: 1, combo: 1 })); assert.strictEqual(r.total, 50 + 100 + 50); assert.strictEqual(r.combo, 2); });
 t('no clear resets combo to 0', () => assert.strictEqual(scoreMove(mv({ combo: 5 })).combo, 0));
-t('perfect clear adds 1000', () => assert.strictEqual(scoreMove(mv({ rows: 1, board: true })).total, 50 + 100 + SC.BOARD));
+t('perfect clear adds 1500', () => assert.strictEqual(scoreMove(mv({ rows: 1, board: true })).total, 50 + 100 + SC.BOARD));
 t('number bonus is 10 per collected value', () => assert.strictEqual(scoreMove(mv({ numbers: 7 })).total, 50 + 70));
 t('special points: bomb 500, lightning 1000', () => { assert.strictEqual(scoreMove(mv({ bombs: 1 })).total, 50 + SPECIAL.bombPts); assert.strictEqual(scoreMove(mv({ lights: 2 })).total, 50 + 2 * SPECIAL.lightPts); });
 t('scoring is deterministic and breakdown sums to total', () => { const a = scoreMove(mv({ rows: 2, combo: 2, numbers: 3, bombs: 1 })), b = scoreMove(mv({ rows: 2, combo: 2, numbers: 3, bombs: 1 })); assert.deepStrictEqual(a, b); assert.strictEqual(a.parts.reduce((s, p) => s + p.v, 0), a.total); });
@@ -43,6 +43,24 @@ t('lightning wipes a partly filled board completely, and only occupied cells are
   const r = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [3], []);
   assert.strictEqual(r.base.size + r.extra.size, 12); assert.strictEqual(r.extra.size, 4);
 });
+
+t('Cross Bomb clears its complete row and column', () => {
+  const occ = full(), spg = Array.from({ length: 8 }, () => Array(8).fill(0)); spg[3][4] = 3;
+  const r = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [3], []);
+  assert.strictEqual(r.acts[0].k, 3); assert.strictEqual(r.extra.size, 7);
+  assert.ok(r.extra.has(4 * 8 + 4)); assert.ok(r.extra.has(2 * 8 + 4));
+});
+t('Mega Bomb clears a bounded 5x5 area', () => {
+  const occ = full(), spg = Array.from({ length: 8 }, () => Array(8).fill(0)); spg[3][4] = 4;
+  const r = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [3], []);
+  assert.strictEqual(r.acts[0].k, 4); assert.strictEqual(r.extra.size, 20);
+});
+t('3-bit special encoding accepts all variants and legacy 2-bit values', () => { assert.strictEqual(qOk([1, 19, 36], 3), true); assert.strictEqual(qOk([1, 19, 36], 3), true); assert.strictEqual(qOk([5, 6], undefined), true); assert.strictEqual(qOk([8], 3), false); });
+t('variant bomb awards use their own points', () => {
+  assert.strictEqual(scoreMove(mv({ bombs: 1, bombPoints: SPECIAL.crossPts, bombLabel: 'Cross Bomb' })).total, 50 + SPECIAL.crossPts);
+  assert.strictEqual(scoreMove(mv({ bombs: 1, bombPoints: SPECIAL.megaPts, bombLabel: 'Mega Bomb' })).total, 50 + SPECIAL.megaPts);
+});
+
 t('a lightning outside a cleared line does nothing', () => {
   const occ = full(), spg = Array.from({ length: 8 }, () => Array(8).fill(0)); spg[0][0] = 2;
   const r = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [5], []);

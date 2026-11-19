@@ -3,7 +3,7 @@
    Challenges: per-game objectives in five tiers. Each pays out once.
    ========================================================================== */
 const TIERS = ['Easy', 'Normal', 'Hard', 'Very hard', 'Extremely hard', 'Mythic'];
-const newG = () => ({ moves: 0, lines: 0, bombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0, shield: 0, saves: 0 });
+const newG = () => ({ moves: 0, lines: 0, bombs: 0, crossBombs: 0, megaBombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0, shield: 0, saves: 0 });
 let G = newG();   // live statistics of the current game
 const CHALLENGES = [
   { id: 'e1', tier: 0, title: 'Warm up',        goal: 'Clear 5 lines in one game',                       need: 5,    val: () => G.lines,                     reward: 'ice' },
@@ -53,6 +53,9 @@ const CHALLENGES = [
   { id: 'k3', tier: 2, title: 'Judging you', goal: 'Reach a x5 streak', need: 5, val: () => gameBestCombo, reward: 'judgy' },
   { id: 'k4', tier: 3, title: 'Cucumber!', goal: 'Place 120 blocks in one game', need: 120, val: () => G.moves, reward: 'spooked' },
   { id: 'k5', tier: 4, title: 'Zoomies at 3 AM', goal: 'Reach a x10 streak', need: 10, val: () => gameBestCombo, reward: 'zoomies' },
+  { id: 'k6', tier: 4, title: 'Certified Cat Legend', goal: 'Reach a x10 combo and earn a Perfect Clear in the same game', need: 1, val: () => gameBestCombo >= 10 && G.sweeps >= 1 ? 1 : 0, reward: 'legendcat' },
+  { id: 'b1', tier: 2, title: 'Crossfire Specialist', goal: 'Trigger 2 Cross Bombs in one game', need: 2, val: () => G.crossBombs },
+  { id: 'b2', tier: 4, title: 'Big Boom Energy', goal: 'Trigger a Mega Bomb', need: 1, val: () => G.megaBombs },
   { id: 'd1', tier: 5, title: 'Iron will', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
   { id: 'd2', tier: 5, title: 'Iron and sorcery', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 20000 points without using a bomb',          need: 20000, val: () => G.bombs ? 0 : score }

@@ -26,3 +26,7 @@ The site is an installable PWA. For a Play Store app, package it with PWABuilder
 
 ## Update prompt
 `npm run build` writes `dist/version.json` next to `dist/index.html`; both carry the same build id. After you deploy, players who have the game open (or come back to it) see a "new version" bar. `vercel.json` serves `/version.json` with `Cache-Control: no-store`. Nothing to configure.
+
+
+## v2.8.5 archive note
+The v2.8.4 ZIP supplied for this update did not contain `api/turn.js` or `.env.example`, although `vercel.json` references the API function. The v2.8.5 source archive therefore cannot replace your entire deployment folder by itself. Keep your existing `api/turn.js` and Vercel environment variables when applying this update. A placeholder API implementation is intentionally not generated.

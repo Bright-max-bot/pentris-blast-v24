@@ -16,3 +16,10 @@ See CHANGELOG.md for the results of the migration run. Legend: PASS = executed a
 | Two different networks / mobile data | | MANUAL |
 | Sound and motion quality "by ear/eye" | levels measured offline only | MANUAL |
 | Other browsers (Firefox, Safari) | only desktop Chromium used | UNVERIFIED |
+
+
+## v2.8.5 update validation
+- Unit tests: 22 passed, 0 failed.
+- JavaScript syntax: every `src/js/*.js` file passed Node `--check`.
+- Build consistency: `node build.js --check` passed after the final build.
+- Browser E2E, actual two-client multiplayer, and real-device audio/performance checks were not run for this update. The supplied archive also omitted `api/turn.js`, so the API-dependent harness could not be started from this ZIP alone.

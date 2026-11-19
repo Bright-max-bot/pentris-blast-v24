@@ -556,6 +556,19 @@ const SKIN_PAINTERS = {
     g.beginPath(); g.ellipse(s * 0.5, s * 0.8, s * 0.06, s * 0.035, 0, 0, Math.PI); g.fillStyle = '#ff7fa6'; g.fill();
     catWhiskers(g, s, 0.7);
   },
+  legendcat(g, s, c) {
+    const r = s * 0.16, cx = s * 0.5, cy = s * 0.53;
+    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#fff4a8'); gr.addColorStop(0.42, '#ff9bd5'); gr.addColorStop(1, '#7bdfff');
+    roundRect(g, 1, 1, s - 2, s - 2, r); g.fillStyle = '#25183d'; g.fill(); g.strokeStyle = '#ffe58b'; g.lineWidth = Math.max(1.5, s * 0.055); g.stroke();
+    g.save(); g.shadowColor = '#ffcf64'; g.shadowBlur = s * 0.2; g.fillStyle = gr; g.strokeStyle = '#39224b'; g.lineWidth = Math.max(1.2, s * 0.035);
+    g.beginPath(); g.moveTo(s * .16, s * .43); g.lineTo(s * .2, s * .12); g.lineTo(s * .43, s * .29); g.quadraticCurveTo(cx, s * .2, s * .57, s * .29); g.lineTo(s * .8, s * .12); g.lineTo(s * .84, s * .43); g.quadraticCurveTo(s * .94, s * .76, cx, s * .84); g.quadraticCurveTo(s * .06, s * .76, s * .16, s * .43); g.closePath(); g.fill(); g.stroke(); g.restore();
+    // Huge meme eyes, tiny nose and an exaggerated open-mouth reaction.
+    [s * .34, s * .66].forEach((x, i) => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, s * .48, s * .115, s * .16, i ? .12 : -.12, 0, 7); g.fill(); g.fillStyle = '#25183d'; g.beginPath(); g.arc(x + (i ? -1 : 1) * s * .012, s * .5, s * .052, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - s * .018, s * .455, s * .018, 0, 7); g.fill(); });
+    g.fillStyle = '#ffb4ca'; g.beginPath(); g.moveTo(cx, s * .59); g.lineTo(s * .455, s * .635); g.lineTo(s * .545, s * .635); g.closePath(); g.fill();
+    g.fillStyle = '#38142c'; g.beginPath(); g.ellipse(cx, s * .72, s * .095, s * .105, 0, 0, 7); g.fill(); g.fillStyle = '#ff7cae'; g.beginPath(); g.ellipse(cx, s * .765, s * .05, s * .035, 0, 0, Math.PI); g.fill();
+    g.strokeStyle = '#fff0b0'; g.lineWidth = Math.max(1, s * .022); g.beginPath(); g.moveTo(s * .2, s * .61); g.lineTo(s * .06, s * .57); g.moveTo(s * .2, s * .67); g.lineTo(s * .05, s * .7); g.moveTo(s * .8, s * .61); g.lineTo(s * .94, s * .57); g.moveTo(s * .8, s * .67); g.lineTo(s * .95, s * .7); g.stroke();
+    g.fillStyle = '#fff2a8'; g.font = 'bold ' + Math.max(6, s * .12) + 'px sans-serif'; g.textAlign = 'center'; g.fillText('?!', s * .5, s * .19);
+  },
   spooked(g, s, c) {
     catHead(g, s, c, true);
     [0.34, 0.66].forEach(x => {
@@ -606,7 +619,7 @@ function sprite(kind, s) {
   c = document.createElement('canvas'); c.width = c.height = px;
   const g = c.getContext('2d'); g.setTransform(px / s, 0, 0, px / s, 0, 0);
   if (kind === 'bomb') paintBomb(g, s, SKIN_FX[skin]);
-  else if (kind === 'sb' || kind === 'sl') paintSpecial(g, s, kind);
+  else if (kind === 'sb' || kind === 'sl' || kind === 'scb' || kind === 'smb') paintSpecial(g, s, kind);
   else if (kind.charAt(0) === 'n') paintBadge(g, s, +kind.slice(1));
   else paintSkin(skin, g, s, kind);
   sprites.set(key, c); return c;
@@ -621,7 +634,7 @@ function drawBlock(c, x, y, s, color, alpha = 1, scale = 1) {
 const drawBadge = (c, x, y, s, v, alpha = 1) => drawBlock(c, x, y, s, 'n' + v, alpha);
 function drawPiece(c, p, ox, oy, s, alpha = 1) {
   p.cells.forEach(([x, y], i) => {
-    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? (p.spK === 1 ? 'sb' : 'sl') : p.color, alpha);
+    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? (specialSprite(p.spK)) : p.color, alpha);
     if (i === p.numI) drawBadge(c, ox + x * s, oy + y * s, s, p.numV, alpha);
   });
 }

@@ -312,10 +312,10 @@
 
     <h3 class="sec-title">Gameplay</h3>
     <div class="set-card">
-      <div class="row col"><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in wide" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
+      <div class="row col" id="rowDifficulty" hidden><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in wide" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
       <div class="row"><div class="lbl">Vibration<small id="vibNote">Haptic buzz when you place blocks and clear lines</small></div><button class="switch" role="switch" aria-checked="false" data-k="vibration" aria-label="Vibration"></button></div>
       <div class="row"><div class="lbl">Screen shake<small>Board shake on multi-line clears</small></div><button class="switch" role="switch" aria-checked="false" data-k="shake" aria-label="Screen shake"></button></div>
-      <div class="row col"><div class="lbl">Effects intensity<small id="fxNote"></small></div><div class="seg" id="fxSeg" role="group" aria-label="Effects intensity"><button data-fx="0">Low</button><button data-fx="1">Normal</button><button data-fx="2">High</button></div></div>
+      <div class="row col" id="rowFxIntensity" hidden><div class="lbl">Effects intensity<small id="fxNote"></small></div><div class="seg" id="fxSeg" role="group" aria-label="Effects intensity"><button data-fx="0">Low</button><button data-fx="1">Normal</button><button data-fx="2">High</button></div></div>
     </div>
 
     <h3 class="sec-title">Appearance</h3>
@@ -334,21 +334,21 @@
       <div class="row"><div class="lbl">Player name<small>Shown to your opponent in versus</small></div><input class="name-in" id="setName" maxlength="14" autocomplete="off" placeholder="Player" aria-label="Player name"></div>
     </div>
 
-    <h3 class="sec-title">Multiplayer</h3>
-    <div class="set-card">
+    <h3 class="sec-title" id="settingsMultiplayerTitle" hidden>Multiplayer</h3>
+    <div class="set-card" id="settingsRelayCard" hidden>
       <div class="row"><div class="lbl">Relay service<small id="turnStatus">Checking...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
       <div class="row"><div class="lbl">Relay-first connection<small>Always on. Multiplayer traffic goes through the relay so it works on any network.</small></div><span class="chip-on">ON</span></div>
     </div>
-    <p class="set-foot">If the relay service is ever unreachable, the game falls back to a direct connection so you can still play.</p>
+    <p class="set-foot" id="settingsRelayFoot" hidden>If the relay service is ever unreachable, the game falls back to a direct connection so you can still play.</p>
 
-    <h3 class="sec-title">Your data</h3>
-    <div class="set-card">
+    <h3 class="sec-title" id="settingsDataTitle" hidden>Your data</h3>
+    <div class="set-card" id="settingsDataCard" hidden>
       <div class="row"><div class="lbl">Saved on this device<small id="svStatus"></small><small id="svLast">-</small></div><div class="pair"><span id="svDot" data-s="loading"></span><button class="btn sm" id="svNow">Save now</button></div></div>
       <div class="row"><div class="lbl">Backup<small>Export to a file, or restore from one</small></div><div class="pair"><button class="btn sm" id="svExport">Export</button><button class="btn sm" id="svImport">Import</button></div></div>
       <input type="file" id="svFile" accept="application/json,.json" hidden>
       <div class="row"><div class="lbl">Reset progress<small>Deletes level, statistics, skins, challenges and settings</small></div><button class="btn sm danger" id="resetBtn"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
     </div>
-    <p class="set-foot" id="svStore"></p>
+    <p class="set-foot" id="svStore" hidden></p>
     <h3 class="sec-title">What's new</h3>
     <div id="changeBox"></div>
     <p class="set-ver" id="setVer"></p>
@@ -384,7 +384,10 @@
 
     <h3 class="sec-title blk">Special blocks</h3>
     <ul class="ab-list blk">
-      <li><b>Bomb</b><span>Clears a 3 x 3 area and pays 10 points per destroyed cell.</span></li>
+      <li><b>Standard Bomb</b><span>Clears a 3 x 3 area around the special block.</span></li>
+      <li><b>Cross Bomb</b><span>Clears its complete row and column.</span></li>
+      <li><b>Mega Bomb</b><span>Blasts a larger 5 x 5 area.</span></li>
+      <li><b>Lightning</b><span>Strikes and clears the entire board.</span></li>
       <li><b>Numbered cells</b><span>Every block you place counts each number down by one. Clear a cell to collect its value x 10.</span></li>
       <li><b>Power-ups</b><span>Bomb, Undo, Shuffle and Rescue, with limited uses per game.</span></li>
     </ul>
@@ -395,14 +398,14 @@
       <div><span>1 / 2 / 3 / 4 lines</span><span>100 / 300 / 500 / 800</span></div>
       <div><span>5 or more lines</span><span>800 + 200 per extra</span></div>
       <div><span>Combo</span><span>+50% per step on lines, max x4</span></div>
-      <div><span>Perfect clear</span><span>+1000</span></div>
+      <div><span>Perfect clear</span><span>+1500</span></div>
     </div>
     <p class="tipline blk">Tip: tap the SCORE box during a game to see how your last move was scored.</p>
 
     <h3 class="sec-title blk">Credits</h3>
     <div class="kv blk">
       <div><span>Design and development</span><span id="aDev"></span></div>
-      <div><span>Art, effects and sound</span><span>Kian - PB.Developer</span></div>
+      <div><span>Art, effects and sound</span><span>Liam - PB.Developer</span></div>
     </div>
     <p class="ab-fine blk">Acknowledgements: multiplayer relay connectivity is provided by the Metered TURN service. The game uses only standard web technologies (Canvas, Web Audio and WebRTC) and no third-party code libraries.</p>
 

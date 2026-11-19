@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="8a393295766d">
+<meta name="pb-build" content="a947fdb4a0a7">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -294,6 +294,16 @@ details.alt .vs-actions { margin-top: 10px; }
   .modal.open, .modal.open .panel, #menu .menu-body > * { animation: none !important; }
 }
 
+
+/* v2.8.5 special variants and a slightly more expressive title mark. */
+.slot[data-sp="3"] { --spc: rgba(255,220,120,.95); }
+.slot[data-sp="4"] { --spc: rgba(205,145,255,.95); }
+.wordmark { text-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 22px rgba(242,180,65,.13); }
+#puzzle { filter: drop-shadow(0 8px 18px rgba(0,0,0,.22)); }
+#menu .menu-body > .wordmark { animation: titleFloat 4.5s ease-in-out infinite; }
+@keyframes titleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.calm #menu .menu-body > .wordmark { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #menu .menu-body > .wordmark { animation: none !important; } }
 /* ---- v2.2: save data ---- */
 .calm .calm .play, .calm .stat.pulse .v, .calm #board.flash, .calm #board.shake, .calm .slot.enter canvas { animation: none !important; }
 .calm .modal.open, .calm .modal.open .panel, .calm #menu .menu-body > * { animation: none !important; }
@@ -610,6 +620,9 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 @media (max-width: 380px) { .ab-list li, .ab-modes > div { grid-template-columns: 1fr; gap: 2px; } .ab-title strong { font-size: 19px; } }
 @media (prefers-reduced-motion: reduce) { .modal.open .about .blk { animation: none; } .saved { transition: none; } }
 
+
+/* v2.8.5: hidden advanced controls remain in the DOM for compatibility. */
+.setpanel [hidden] { display: none !important; }
 /* ---- skin preview (2.8.0) ---- */
 .pv-btn { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; background: none; border: 0; color: var(--accent); font: 600 12.5px inherit; }
 .pv-btn .ico { width: 13px; height: 13px; }
@@ -923,10 +936,10 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 
     <h3 class="sec-title">Gameplay</h3>
     <div class="set-card">
-      <div class="row col"><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in wide" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
+      <div class="row col" id="rowDifficulty" hidden><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in wide" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
       <div class="row"><div class="lbl">Vibration<small id="vibNote">Haptic buzz when you place blocks and clear lines</small></div><button class="switch" role="switch" aria-checked="false" data-k="vibration" aria-label="Vibration"></button></div>
       <div class="row"><div class="lbl">Screen shake<small>Board shake on multi-line clears</small></div><button class="switch" role="switch" aria-checked="false" data-k="shake" aria-label="Screen shake"></button></div>
-      <div class="row col"><div class="lbl">Effects intensity<small id="fxNote"></small></div><div class="seg" id="fxSeg" role="group" aria-label="Effects intensity"><button data-fx="0">Low</button><button data-fx="1">Normal</button><button data-fx="2">High</button></div></div>
+      <div class="row col" id="rowFxIntensity" hidden><div class="lbl">Effects intensity<small id="fxNote"></small></div><div class="seg" id="fxSeg" role="group" aria-label="Effects intensity"><button data-fx="0">Low</button><button data-fx="1">Normal</button><button data-fx="2">High</button></div></div>
     </div>
 
     <h3 class="sec-title">Appearance</h3>
@@ -945,21 +958,21 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
       <div class="row"><div class="lbl">Player name<small>Shown to your opponent in versus</small></div><input class="name-in" id="setName" maxlength="14" autocomplete="off" placeholder="Player" aria-label="Player name"></div>
     </div>
 
-    <h3 class="sec-title">Multiplayer</h3>
-    <div class="set-card">
+    <h3 class="sec-title" id="settingsMultiplayerTitle" hidden>Multiplayer</h3>
+    <div class="set-card" id="settingsRelayCard" hidden>
       <div class="row"><div class="lbl">Relay service<small id="turnStatus">Checking...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
       <div class="row"><div class="lbl">Relay-first connection<small>Always on. Multiplayer traffic goes through the relay so it works on any network.</small></div><span class="chip-on">ON</span></div>
     </div>
-    <p class="set-foot">If the relay service is ever unreachable, the game falls back to a direct connection so you can still play.</p>
+    <p class="set-foot" id="settingsRelayFoot" hidden>If the relay service is ever unreachable, the game falls back to a direct connection so you can still play.</p>
 
-    <h3 class="sec-title">Your data</h3>
-    <div class="set-card">
+    <h3 class="sec-title" id="settingsDataTitle" hidden>Your data</h3>
+    <div class="set-card" id="settingsDataCard" hidden>
       <div class="row"><div class="lbl">Saved on this device<small id="svStatus"></small><small id="svLast">-</small></div><div class="pair"><span id="svDot" data-s="loading"></span><button class="btn sm" id="svNow">Save now</button></div></div>
       <div class="row"><div class="lbl">Backup<small>Export to a file, or restore from one</small></div><div class="pair"><button class="btn sm" id="svExport">Export</button><button class="btn sm" id="svImport">Import</button></div></div>
       <input type="file" id="svFile" accept="application/json,.json" hidden>
       <div class="row"><div class="lbl">Reset progress<small>Deletes level, statistics, skins, challenges and settings</small></div><button class="btn sm danger" id="resetBtn"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
     </div>
-    <p class="set-foot" id="svStore"></p>
+    <p class="set-foot" id="svStore" hidden></p>
     <h3 class="sec-title">What's new</h3>
     <div id="changeBox"></div>
     <p class="set-ver" id="setVer"></p>
@@ -995,7 +1008,10 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 
     <h3 class="sec-title blk">Special blocks</h3>
     <ul class="ab-list blk">
-      <li><b>Bomb</b><span>Clears a 3 x 3 area and pays 10 points per destroyed cell.</span></li>
+      <li><b>Standard Bomb</b><span>Clears a 3 x 3 area around the special block.</span></li>
+      <li><b>Cross Bomb</b><span>Clears its complete row and column.</span></li>
+      <li><b>Mega Bomb</b><span>Blasts a larger 5 x 5 area.</span></li>
+      <li><b>Lightning</b><span>Strikes and clears the entire board.</span></li>
       <li><b>Numbered cells</b><span>Every block you place counts each number down by one. Clear a cell to collect its value x 10.</span></li>
       <li><b>Power-ups</b><span>Bomb, Undo, Shuffle and Rescue, with limited uses per game.</span></li>
     </ul>
@@ -1006,14 +1022,14 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
       <div><span>1 / 2 / 3 / 4 lines</span><span>100 / 300 / 500 / 800</span></div>
       <div><span>5 or more lines</span><span>800 + 200 per extra</span></div>
       <div><span>Combo</span><span>+50% per step on lines, max x4</span></div>
-      <div><span>Perfect clear</span><span>+1000</span></div>
+      <div><span>Perfect clear</span><span>+1500</span></div>
     </div>
     <p class="tipline blk">Tip: tap the SCORE box during a game to see how your last move was scored.</p>
 
     <h3 class="sec-title blk">Credits</h3>
     <div class="kv blk">
       <div><span>Design and development</span><span id="aDev"></span></div>
-      <div><span>Art, effects and sound</span><span>Kian - PB.Developer</span></div>
+      <div><span>Art, effects and sound</span><span>Liam - PB.Developer</span></div>
     </div>
     <p class="ab-fine blk">Acknowledgements: multiplayer relay connectivity is provided by the Metered TURN service. The game uses only standard web technologies (Canvas, Web Audio and WebRTC) and no third-party code libraries.</p>
 
@@ -1034,7 +1050,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.4', build: '2026-11-16' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.5', build: '2026-11-19' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -1076,7 +1092,7 @@ let rnd = Math.random;     // swapped for a seeded generator while dealing a ver
 /* ==========================================================================
    Persistent state: settings, progress, best score
    ========================================================================== */
-const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 1 });
+const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 2 });
 /** Difficulty profiles are bands of one continuous 0..1 level, so difficulty can only drift, never jump. */
 const PROFILES = Object.freeze([
   { id: 'beginner',     name: 'Beginner',     lo: 0,   hi: 0.2 },
@@ -1130,8 +1146,8 @@ function migrate(raw) {
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
     name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
     sfxVol: Number.isFinite(+se.sfxVol) && se.sfxVol !== null ? Math.max(0, Math.min(1, +se.sfxVol)) : D.sfxVol, shake: bool('shake'),
-    fx: [0, 1, 2].includes(se.fx) ? se.fx : D.fx,
-    relay: true, detail: bool('detail'), diff: se.diff === 'auto' || PROFILES.some(q => q.id === se.diff) ? se.diff : 'auto' };
+    fx: 2, // v2.8.5: effects stay on High; control is intentionally hidden
+    relay: true, detail: bool('detail'), diff: 'auto' }; // adaptive difficulty remains selected; control is intentionally hidden
   // player rating for the adaptive dealer; older saves are estimated from their recent scores, a little on the gentle side
   if (raw.skill && Number.isFinite(+raw.skill.r)) out.skill = { r: Math.max(0, Math.min(1, +raw.skill.r)) };
   else { const h = out.hist, avg = h.length ? h.reduce((a, b) => a + b, 0) / h.length : 0; out.skill = { r: h.length >= 3 ? Math.max(0.06, Math.min(0.45, Math.sqrt(Math.max(0, avg - 250) / 3500) * 0.8)) : 0.06 }; }
@@ -1310,6 +1326,7 @@ const SKINS = [
   { id: 'judgy', name: 'Side-Eye Cat', chal: 'k3' },
   { id: 'spooked', name: 'Spooked Cat', chal: 'k4' },
   { id: 'zoomies', name: 'Zoomies Cat', chal: 'k5' },
+  { id: 'legendcat', name: 'Legendary Cat Meme', chal: 'k6' },
   { id: 'regent', name: 'Verdant Regent', chal: 'd1' },
   { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' }
 ];
@@ -1347,7 +1364,8 @@ const SKIN_FX = {
   spooked: { c: ['#ff5d73', '#ffe27a', '#ffffff'], k: ['glyph', 'star'], ch: ['!', '!!', 'AH'], g: 0.1, spd: 1.6, big: 1.6, meow: 'hiss', words: ['HISS!', 'AAAA!', 'NOPE!', 'WHAT WAS THAT'] },
   sorcerer: { c: ['#39ff7a', '#b8ffd2', '#ffffff', '#12c45a', '#c8ff3a'], k: ['bolt', 'rune', 'bolt', 'streak', 'shard'], g: -0.04, spd: 1.7, big: 1.3, inward: false, sig: 1, ch: ['A', 'X', 'P'], words: ['ARCANE', 'SIGIL', 'SORCERY', 'BY STEEL AND SPELL'] },
   regent: { c: ['#3dff8a', '#b6ffd0', '#0fa85a', '#ffffff'], k: ['streak', 'glyph', 'ring', 'shard'], g: 0.1, spd: 1.5, big: 1.35, inward: true, ch: ['◆', '✦', '+'], words: ['KNEEL', 'OBEY', 'ALL ACCORDING TO PLAN', 'BOW'] },
-  zoomies: { c: ['#ffd54a', '#7be3ff', '#ff8fb1', '#ffffff'], k: ['streak', 'paw', 'star'], g: 0, spd: 2, big: 1.4, meow: 'zoom', words: ['ZOOM!', 'NYOOM', '3 AM', '*thump thump*'] }
+  zoomies: { c: ['#ffd54a', '#7be3ff', '#ff8fb1', '#ffffff'], k: ['streak', 'paw', 'star'], g: 0, spd: 2, big: 1.4, meow: 'zoom', words: ['ZOOM!', 'NYOOM', '3 AM', '*thump thump*'] },
+  legendcat: { c: ['#ffe36e', '#ff78c8', '#8de8ff', '#ffffff'], k: ['star', 'glyph', 'paw', 'ring'], g: -0.18, spd: 1.8, big: 1.7, meow: 'mrow', words: ['BRO WHAT?!', 'ABSOLUTE CINEMA', 'NO WAY.', 'LOCKED IN.', 'MEOW MOMENT', 'THE CAT IS COOKING'] }
 };
 
 /** Skins attached to challenges that were already completed (including before those skins existed). */
@@ -1375,7 +1393,7 @@ function checkUnlocks() {
    Challenges: per-game objectives in five tiers. Each pays out once.
    ========================================================================== */
 const TIERS = ['Easy', 'Normal', 'Hard', 'Very hard', 'Extremely hard', 'Mythic'];
-const newG = () => ({ moves: 0, lines: 0, bombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0, shield: 0, saves: 0 });
+const newG = () => ({ moves: 0, lines: 0, bombs: 0, crossBombs: 0, megaBombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0, shield: 0, saves: 0 });
 let G = newG();   // live statistics of the current game
 const CHALLENGES = [
   { id: 'e1', tier: 0, title: 'Warm up',        goal: 'Clear 5 lines in one game',                       need: 5,    val: () => G.lines,                     reward: 'ice' },
@@ -1425,6 +1443,9 @@ const CHALLENGES = [
   { id: 'k3', tier: 2, title: 'Judging you', goal: 'Reach a x5 streak', need: 5, val: () => gameBestCombo, reward: 'judgy' },
   { id: 'k4', tier: 3, title: 'Cucumber!', goal: 'Place 120 blocks in one game', need: 120, val: () => G.moves, reward: 'spooked' },
   { id: 'k5', tier: 4, title: 'Zoomies at 3 AM', goal: 'Reach a x10 streak', need: 10, val: () => gameBestCombo, reward: 'zoomies' },
+  { id: 'k6', tier: 4, title: 'Certified Cat Legend', goal: 'Reach a x10 combo and earn a Perfect Clear in the same game', need: 1, val: () => gameBestCombo >= 10 && G.sweeps >= 1 ? 1 : 0, reward: 'legendcat' },
+  { id: 'b1', tier: 2, title: 'Crossfire Specialist', goal: 'Trigger 2 Cross Bombs in one game', need: 2, val: () => G.crossBombs },
+  { id: 'b2', tier: 4, title: 'Big Boom Energy', goal: 'Trigger a Mega Bomb', need: 1, val: () => G.megaBombs },
   { id: 'd1', tier: 5, title: 'Iron will', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
   { id: 'd2', tier: 5, title: 'Iron and sorcery', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 20000 points without using a bomb',          need: 20000, val: () => G.bombs ? 0 : score }
@@ -1532,8 +1553,9 @@ const makeBomb = () => ({ cells: [[0, 0]], color: 'bomb', bomb: true, sid: -1, w
    ========================================================================== */
 const audio = { ctx: null, music: null, sfx: null, timer: null, nextT: 0, step: 0 };
 const midiToHz = m => 440 * Math.pow(2, (m - 69) / 12);
-const CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
-const ARPEGGIO = [0, 1, 2, 1, 2, 1, 2, 1];
+const CHORDS = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
+const ARPEGGIO = [0, 2, 1, 2, 0, 2, 1, 2];
+const HOOK = [12, 16, 19, 16, 14, 16, 21, 19, 12, 16, 19, 23, 21, 19, 16, 14];
 
 function initAudio() {
   if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
@@ -1563,13 +1585,23 @@ function tone(freq, t, dur, type, vol, dest) {
 }
 function scheduleMusic() {
   const a = audio; if (!a.ctx) return;
-  const beat = 60 / 92 / 2;
-  while (a.nextT < a.ctx.currentTime + 0.45) {
-    const bar = Math.floor(a.step / 8) % 4, i = a.step % 8, ch = CHORDS[bar];
-    tone(midiToHz(ch[ARPEGGIO[i]] + 12), a.nextT, beat * 1.7, 'triangle', 0.22, a.music);
-    if (i === 0) tone(midiToHz(ch[0] - 12), a.nextT, beat * 7.5, 'sine', 0.34, a.music);
-    if (i === 4) tone(midiToHz(ch[0] - 5), a.nextT, beat * 3, 'sine', 0.18, a.music);
-    if (i % 2 === 0 && Math.random() < 0.35) tone(midiToHz(ch[Math.random() * 3 | 0] + 24), a.nextT, beat * 2.5, 'sine', 0.1, a.music);
+  const beat = 60 / 108 / 2; // bright, bouncy 108 BPM arcade-pop groove
+  while (a.nextT < a.ctx.currentTime + 0.5) {
+    const step = a.step % 32, bar = Math.floor(step / 8) % 4, i = step % 8, ch = CHORDS[bar];
+    const t = a.nextT;
+    // Bell-like syncopated arpeggio and a memorable two-bar lead hook.
+    tone(midiToHz(ch[ARPEGGIO[i]] + 12), t, beat * 1.45, 'triangle', 0.17, a.music);
+    if (step % 2 === 0) tone(midiToHz(ch[0] - 12), t, beat * 1.65, 'sine', 0.23, a.music);
+    if (step % 4 === 0) {
+      tone(midiToHz(ch[0] - 24), t, beat * 0.42, 'sine', 0.16, a.music); // soft kick
+      tone(1450, t + 0.012, 0.035, 'square', 0.018, a.music);             // quiet click
+    }
+    if (step % 4 === 2) tone(4200, t + 0.01, 0.025, 'triangle', 0.012, a.music); // light hat
+    if (step % 2 === 0) {
+      const lead = HOOK[(step / 2) % HOOK.length];
+      tone(midiToHz(lead), t + beat * 0.18, beat * 0.82, 'sine', 0.105, a.music);
+    }
+    if (i === 0) tone(midiToHz(ch[1] + 12), t + beat * 0.06, beat * 3.4, 'triangle', 0.055, a.music);
     a.step++; a.nextT += beat;
   }
 }
@@ -1661,6 +1693,8 @@ Object.assign(sfx, {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
     sfxNoise(t, 0.7, 0.55, 'lowpass', 2000, 70); sfxOsc(t, 0.6, 130, 34, 'sine', 0.55); sfxNoise(t, 0.06, 0.3, 'highpass', 2500);
   },
+  crossBomb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.42, 0.42, 'bandpass', 2600, 180, 0.8); sfxOsc(t, 0.48, 210, 48, 'sine', 0.42); sfxOsc(t + 0.035, 0.22, 760, 180, 'triangle', 0.12); },
+  megaBomb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.85, 0.5, 'lowpass', 3000, 55); sfxOsc(t, 0.82, 165, 28, 'sine', 0.6); sfxOsc(t + 0.08, 0.55, 880, 110, 'sawtooth', 0.08, [1800, 160]); },
   /** Rising electric charge. k scales the level (the short versus version is quieter). */
   charge(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, d = k < 1 ? 0.55 : 1.0;
@@ -2584,6 +2618,19 @@ const SKIN_PAINTERS = {
     g.beginPath(); g.ellipse(s * 0.5, s * 0.8, s * 0.06, s * 0.035, 0, 0, Math.PI); g.fillStyle = '#ff7fa6'; g.fill();
     catWhiskers(g, s, 0.7);
   },
+  legendcat(g, s, c) {
+    const r = s * 0.16, cx = s * 0.5, cy = s * 0.53;
+    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#fff4a8'); gr.addColorStop(0.42, '#ff9bd5'); gr.addColorStop(1, '#7bdfff');
+    roundRect(g, 1, 1, s - 2, s - 2, r); g.fillStyle = '#25183d'; g.fill(); g.strokeStyle = '#ffe58b'; g.lineWidth = Math.max(1.5, s * 0.055); g.stroke();
+    g.save(); g.shadowColor = '#ffcf64'; g.shadowBlur = s * 0.2; g.fillStyle = gr; g.strokeStyle = '#39224b'; g.lineWidth = Math.max(1.2, s * 0.035);
+    g.beginPath(); g.moveTo(s * .16, s * .43); g.lineTo(s * .2, s * .12); g.lineTo(s * .43, s * .29); g.quadraticCurveTo(cx, s * .2, s * .57, s * .29); g.lineTo(s * .8, s * .12); g.lineTo(s * .84, s * .43); g.quadraticCurveTo(s * .94, s * .76, cx, s * .84); g.quadraticCurveTo(s * .06, s * .76, s * .16, s * .43); g.closePath(); g.fill(); g.stroke(); g.restore();
+    // Huge meme eyes, tiny nose and an exaggerated open-mouth reaction.
+    [s * .34, s * .66].forEach((x, i) => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, s * .48, s * .115, s * .16, i ? .12 : -.12, 0, 7); g.fill(); g.fillStyle = '#25183d'; g.beginPath(); g.arc(x + (i ? -1 : 1) * s * .012, s * .5, s * .052, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - s * .018, s * .455, s * .018, 0, 7); g.fill(); });
+    g.fillStyle = '#ffb4ca'; g.beginPath(); g.moveTo(cx, s * .59); g.lineTo(s * .455, s * .635); g.lineTo(s * .545, s * .635); g.closePath(); g.fill();
+    g.fillStyle = '#38142c'; g.beginPath(); g.ellipse(cx, s * .72, s * .095, s * .105, 0, 0, 7); g.fill(); g.fillStyle = '#ff7cae'; g.beginPath(); g.ellipse(cx, s * .765, s * .05, s * .035, 0, 0, Math.PI); g.fill();
+    g.strokeStyle = '#fff0b0'; g.lineWidth = Math.max(1, s * .022); g.beginPath(); g.moveTo(s * .2, s * .61); g.lineTo(s * .06, s * .57); g.moveTo(s * .2, s * .67); g.lineTo(s * .05, s * .7); g.moveTo(s * .8, s * .61); g.lineTo(s * .94, s * .57); g.moveTo(s * .8, s * .67); g.lineTo(s * .95, s * .7); g.stroke();
+    g.fillStyle = '#fff2a8'; g.font = 'bold ' + Math.max(6, s * .12) + 'px sans-serif'; g.textAlign = 'center'; g.fillText('?!', s * .5, s * .19);
+  },
   spooked(g, s, c) {
     catHead(g, s, c, true);
     [0.34, 0.66].forEach(x => {
@@ -2634,7 +2681,7 @@ function sprite(kind, s) {
   c = document.createElement('canvas'); c.width = c.height = px;
   const g = c.getContext('2d'); g.setTransform(px / s, 0, 0, px / s, 0, 0);
   if (kind === 'bomb') paintBomb(g, s, SKIN_FX[skin]);
-  else if (kind === 'sb' || kind === 'sl') paintSpecial(g, s, kind);
+  else if (kind === 'sb' || kind === 'sl' || kind === 'scb' || kind === 'smb') paintSpecial(g, s, kind);
   else if (kind.charAt(0) === 'n') paintBadge(g, s, +kind.slice(1));
   else paintSkin(skin, g, s, kind);
   sprites.set(key, c); return c;
@@ -2649,7 +2696,7 @@ function drawBlock(c, x, y, s, color, alpha = 1, scale = 1) {
 const drawBadge = (c, x, y, s, v, alpha = 1) => drawBlock(c, x, y, s, 'n' + v, alpha);
 function drawPiece(c, p, ox, oy, s, alpha = 1) {
   p.cells.forEach(([x, y], i) => {
-    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? (p.spK === 1 ? 'sb' : 'sl') : p.color, alpha);
+    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? (specialSprite(p.spK)) : p.color, alpha);
     if (i === p.numI) drawBadge(c, ox + x * s, oy + y * s, s, p.numV, alpha);
   });
 }
@@ -2727,7 +2774,7 @@ function tierFx(t, box) {
   ringFx(view.size / 2, view.size / 2, view.size * (0.45 + t * 0.04), T.col);
 }
 /* ---------- scoring: one pure function, so every award is explainable and repeatable ---------- */
-const SC = Object.freeze({ CELL: 10, NUM: 10, BOMB_CELL: 10, BOARD: 1000 });
+const SC = Object.freeze({ CELL: 10, NUM: 10, BOMB_CELL: 10, BOARD: 1500 });
 const LINE_PTS = [0, 100, 300, 500, 800];                       // 1, 2, 3 and 4 lines cleared by one piece (rows + columns together)
 const linePts = n => n <= 0 ? 0 : n < LINE_PTS.length ? LINE_PTS[n] : 800 + 200 * (n - 4);   // 5 lines = 1000, 6 = 1200, ...
 const CLEAR_NAME = ['', 'Single', 'Double', 'Triple', 'Quad', 'Penta', 'Hexa'];
@@ -2746,7 +2793,7 @@ function scoreMove(m) {
     combo = m.combo + 1;
     if (combo > 1) { const x = comboMult(combo); parts.push({ label: 'Combo x' + combo + ' (' + x.toFixed(1) + 'x)', v: Math.round(base * (x - 1)) }); }
   }
-  if (m.bombs) parts.push({ label: m.bombs > 1 ? 'Bomb Blocks x' + m.bombs : 'Bomb Block', v: m.bombs * SPECIAL.bombPts });
+  if (m.bombs) parts.push({ label: m.bombLabel || (m.bombs > 1 ? 'Bomb Blocks x' + m.bombs : 'Bomb Block'), v: Number.isFinite(m.bombPoints) ? m.bombPoints : m.bombs * SPECIAL.bombPts });
   if (m.lights) parts.push({ label: m.lights > 1 ? 'Lightning x' + m.lights : 'Lightning Strike', v: m.lights * SPECIAL.lightPts });
   if (m.numbers) parts.push({ label: 'Number bonus', v: m.numbers * SC.NUM });
   if (m.board) parts.push({ label: 'Perfect clear', v: SC.BOARD });
@@ -2824,7 +2871,7 @@ function drawBoard(t) {
     if (rt) { const u = (t - rt) / 280; if (u >= 1) ripT[y * N + x] = 0; else if (u > 0) sc *= 1 + 0.07 * Math.sin(u * Math.PI); }
     const sk = sp[y][x], squash = sqx !== 1 || sqy !== 1;
     if (squash) { c.save(); c.translate((x + 0.5) * s, (y + 1) * s); c.scale(sqx, sqy); c.translate(-(x + 0.5) * s, -(y + 1) * s); }
-    drawBlock(c, x * s, y * s, s, sk ? (sk === 1 ? 'sb' : 'sl') : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
+    drawBlock(c, x * s, y * s, s, sk ? specialSprite(sk) : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
     if (sk) specialAnim(c, x, y, s, t, sk); else if (idle) idleCell(c, fam, x, y, s, t, CELL_H[y * N + x], ic);
     if (glow > 0.01) { c.globalAlpha = glow; c.fillStyle = '#fff'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); c.globalAlpha = 1; }
     if (hr && (hr.includes(y) || hc.includes(x))) { c.fillStyle = 'rgba(255,240,180,' + (0.2 + 0.2 * pl) + ')'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); }
@@ -2833,7 +2880,7 @@ function drawBoard(t) {
   }
   if (drag && drag.valid) drag.p.cells.forEach(([x, y], i) => {
     c.globalAlpha = 0.26 + 0.12 * pl; c.fillStyle = drag.p.color; roundRect(c, (drag.gx + x) * s - 2, (drag.gy + y) * s - 2, s + 4, s + 4, s * 0.28); c.fill(); c.globalAlpha = 1;
-    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? (drag.p.spK === 1 ? 'sb' : 'sl') : drag.p.color, 0.55);
+    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? specialSprite(drag.p.spK) : drag.p.color, 0.55);
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; roundRect(c, (drag.gx + x) * s + 1.5, (drag.gy + y) * s + 1.5, s - 3, s - 3, s * 0.18); c.stroke();
     if (i === drag.p.numI) drawBadge(c, (drag.gx + x) * s, (drag.gy + y) * s, s, drag.p.numV, 0.6);
   });
@@ -3004,7 +3051,7 @@ const FAMILY_OF = {};
 [['eclipse', 'eclipse'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
  ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void'],
  ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
- ['cat', 'loaf catbox judgy spooked zoomies']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
+ ['cat', 'loaf catbox judgy spooked zoomies legendcat']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
 let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin
 const curId = () => fxId || skin, famOf = id => FAMILY_OF[id || curId()] || 'classic';
 const withSkin = (id, fn) => { const o = fxId; fxId = id; try { return fn(); } finally { fxId = o; } };
@@ -3371,14 +3418,14 @@ function tickNumbers(fresh) {
    A special is one cell of a normal piece. It lives in the parallel grid `sp` (0 none, 1 bomb, 2 lightning); the colour grid is unchanged,
    so every older system (lines, saves, undo, the friend's shadow board) keeps working. It activates only when a line it sits in clears.
    ========================================================================== */
-const SPECIAL = { bomb: 0.005, light: 0.02, maxPerGame: 6, minGap: 2, bombPts: 500, lightPts: 1000 };   // chance per dealt piece; tune here
+const SPECIAL = { bomb: 0.006, light: 0.018, maxPerGame: 7, minGap: 2, bombPts: 500, crossPts: 750, megaPts: 1200, lightPts: 1000 };   // chance per dealt piece; tune here
 const spawn = { n: 0, last: -9 };
 /** Marks at most one cell of a freshly dealt set. Uses the dealer's own generator, so a versus match deals both players the same specials. */
 function applySpecials(set, idx) {
   let hit = -1, kind = 0, cell = 0;
   set.forEach((p, i) => {
     const r = rnd(), c = rnd();                                        // always two draws per piece, so the sequence never depends on game state
-    const k = r < SPECIAL.bomb ? 1 : r < SPECIAL.bomb + SPECIAL.light ? 2 : 0;
+    const k = r < SPECIAL.bomb ? (r < SPECIAL.bomb * 0.62 ? 1 : r < SPECIAL.bomb * 0.91 ? 3 : 4) : r < SPECIAL.bomb + SPECIAL.light ? 2 : 0;
     if (k && hit < 0 && !p.bomb) { hit = i; kind = k; cell = c; }
   });
   if (hit >= 0 && spawn.n < SPECIAL.maxPerGame && idx - spawn.last >= SPECIAL.minGap) {
@@ -3387,53 +3434,66 @@ function applySpecials(set, idx) {
 }
 /**
  * Pure: which cells go when the lines in rows/cols clear. occAt/spAt read the board; nothing is modified.
- * A special inside a cleared line activates exactly once: bomb = its 3 x 3 area, lightning = the ENTIRE board (every block goes).
+ * A special inside a cleared line activates exactly once: Standard Bomb = 3 x 3, Lightning = entire board, Cross Bomb = row + column, Mega Bomb = 5 x 5.
  * Specials swept up by another special's area are destroyed but do not chain, so the outcome is always the same.
  */
 function specialPlan(occAt, spAt, rows, cols) {
-  const base = new Set(), extra = new Set(), acts = [];
+  const base = new Set(), extra = new Set(), acts = [], effects = [];
   rows.forEach(y => { for (let x = 0; x < N; x++) base.add(y * N + x); });
   cols.forEach(x => { for (let y = 0; y < N; y++) base.add(y * N + x); });
   [...base].sort((a, b) => a - b).forEach(k => {
     const x = k % N, y = (k / N) | 0, v = spAt(x, y); if (!v) return;
-    acts.push({ x, y, k: v });
-    const add = (xx, yy) => { if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(yy * N + xx)) extra.add(yy * N + xx); };
+    const act = { x, y, k: v }, cells = new Set(); acts.push(act);
+    const add = (xx, yy) => { const id = yy * N + xx; if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(id)) { extra.add(id); cells.add(id); } };
     if (v === 1) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(x + dx, y + dy); }
-    else for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) add(xx, yy);
+    else if (v === 2) { for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) add(xx, yy); }
+    else if (v === 3) { for (let xx = 0; xx < N; xx++) add(xx, y); for (let yy = 0; yy < N; yy++) add(x, yy); }
+    else if (v === 4) { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) add(x + dx, y + dy); }
+    effects.push({ act, cells });
   });
-  return { base, extra, acts };
+  return { base, extra, acts, effects };
 }
-const spList = () => { const q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (sp[y][x]) q.push((y * N + x) * 4 + sp[y][x]); return q; };
-const qOk = q => Array.isArray(q) && q.length <= N * N && q.every(v => Number.isInteger(v) && v >= 0 && v < N * N * 4 && (v & 3) >= 1 && (v & 3) <= 2);
+function specialSprite(kind) { return kind === 1 ? 'sb' : kind === 2 ? 'sl' : kind === 3 ? 'scb' : kind === 4 ? 'smb' : 'sb'; }
+
+const spList = () => { const q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (sp[y][x]) q.push((y * N + x) * 8 + sp[y][x]); return q; };
+const qOk = (q, version) => { const bits = version === 3 ? 3 : 2, mask = (1 << bits) - 1, maxKind = version === 3 ? 4 : 2; return Array.isArray(q) && q.length <= N * N && q.every(v => Number.isInteger(v) && v >= 0 && v < N * N * (1 << bits) && (v & mask) >= 1 && (v & mask) <= maxKind); };
 
 /* ---------- drawing ---------- */
 function paintSpecial(g, s, kind) {
-  const bomb = kind === 'sb', R = s * 0.16;
+  const bomb = kind !== 'sl', cross = kind === 'scb', mega = kind === 'smb', R = s * 0.16;
   roundRect(g, 1, 1, s - 2, s - 2, R);
   const bg = g.createRadialGradient(s * 0.5, s * 0.5, s * 0.05, s * 0.5, s * 0.5, s * 0.75);
-  if (bomb) { bg.addColorStop(0, '#ff9a3c'); bg.addColorStop(0.55, '#b53a12'); bg.addColorStop(1, '#3a0f05'); }
+  if (kind === 'sb') { bg.addColorStop(0, '#ffb45c'); bg.addColorStop(0.55, '#c94a16'); bg.addColorStop(1, '#3a0f05'); }
+  else if (cross) { bg.addColorStop(0, '#fff0a0'); bg.addColorStop(0.55, '#d66a20'); bg.addColorStop(1, '#54200a'); }
+  else if (mega) { bg.addColorStop(0, '#f6b6ff'); bg.addColorStop(0.5, '#8b36c9'); bg.addColorStop(1, '#210b45'); }
   else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.35, '#6fe3ff'); bg.addColorStop(1, '#0a2a70'); }
-  g.fillStyle = bg; g.fill();
-  g.lineWidth = Math.max(1.6, s * 0.06); g.strokeStyle = bomb ? '#ffb26a' : '#9ff0ff'; g.stroke();
-  if (bomb) {
+  g.fillStyle = bg; g.fill(); g.lineWidth = Math.max(1.6, s * 0.06); g.strokeStyle = kind === 'sl' ? '#9ff0ff' : cross ? '#ffe28a' : mega ? '#f6c7ff' : '#ffb26a'; g.stroke();
+  if (kind === 'sl') {
+    g.beginPath(); [[0.58, 0.1], [0.28, 0.54], [0.47, 0.54], [0.38, 0.92], [0.74, 0.4], [0.54, 0.4], [0.66, 0.1]].forEach((p, i) => i ? g.lineTo(s * p[0], s * p[1]) : g.moveTo(s * p[0], s * p[1])); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1.2, s * 0.045); g.strokeStyle = '#1f9fe0'; g.stroke();
+  } else if (cross) {
+    g.fillStyle = '#fff2b0'; g.fillRect(s * 0.39, s * 0.18, s * 0.22, s * 0.64); g.fillRect(s * 0.18, s * 0.39, s * 0.64, s * 0.22);
+    g.strokeStyle = '#6b260d'; g.lineWidth = Math.max(1, s * 0.035); g.strokeRect(s * 0.39, s * 0.18, s * 0.22, s * 0.64); g.strokeRect(s * 0.18, s * 0.39, s * 0.64, s * 0.22);
+  } else if (mega) {
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(s * 0.5, s * 0.54, s * 0.23, 0, 7); g.fill();
+    g.strokeStyle = '#f7caff'; g.lineWidth = Math.max(1.5, s * 0.055); g.beginPath(); g.arc(s * 0.5, s * 0.54, s * 0.34, 0, 7); g.stroke();
+    g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.beginPath(); g.arc(s * (0.5 + Math.cos(a) * 0.39), s * (0.54 + Math.sin(a) * 0.39), s * 0.045, 0, 7); g.fill(); }
+  } else {
     g.fillStyle = '#130806'; g.beginPath(); g.arc(s * 0.48, s * 0.58, s * 0.25, 0, 7); g.fill();
     g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(s * 0.4, s * 0.5, s * 0.06, 0, 7); g.fill();
     g.strokeStyle = '#e8c88a'; g.lineWidth = Math.max(1.5, s * 0.055); g.lineCap = 'round'; g.beginPath(); g.moveTo(s * 0.6, s * 0.4); g.quadraticCurveTo(s * 0.68, s * 0.3, s * 0.76, s * 0.3); g.stroke();
     g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(s * 0.78, s * 0.29, s * 0.07, 0, 7); g.fill();
-  } else {
-    g.beginPath(); [[0.58, 0.1], [0.28, 0.54], [0.47, 0.54], [0.38, 0.92], [0.74, 0.4], [0.54, 0.4], [0.66, 0.1]].forEach((p, i) => i ? g.lineTo(s * p[0], s * p[1]) : g.moveTo(s * p[0], s * p[1])); g.closePath();
-    g.fillStyle = '#ffffff'; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1.2, s * 0.045); g.strokeStyle = '#1f9fe0'; g.stroke();
   }
-}
+ }
+
 /** Animated part of a special on the board: a pulsing glow, a fuse spark or small electric arcs. Static when motion is reduced. */
 function specialAnim(c, x, y, s, t, k) {
   const cx = (x + 0.5) * s, cy = (y + 0.5) * s, still = calm() || settings.fx === 0, ph = t / 260 + (x * 7 + y * 3);
   const a = still ? 0.3 : 0.28 + 0.2 * Math.sin(ph);
   c.save(); c.globalCompositeOperation = 'lighter';
-  const g = c.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.95); g.addColorStop(0, k === 1 ? 'rgba(255,140,50,' + a + ')' : 'rgba(120,225,255,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  const g = c.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.95); g.addColorStop(0, k === 2 ? 'rgba(120,225,255,' + a + ')' : k === 4 ? 'rgba(205,120,255,' + a + ')' : 'rgba(255,140,50,' + a + ')' ); g.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = g; c.fillRect(cx - s, cy - s, s * 2, s * 2); c.restore();
   if (still) return;
-  if (k === 1) {                                                       // fuse spark
+  if (k !== 2) {                                                       // bomb fuse / variant pulse
     const f = 0.5 + 0.5 * Math.sin(t / 55 + x); c.fillStyle = 'rgba(255,240,170,' + (0.5 + 0.5 * f) + ')'; c.beginPath(); c.arc(x * s + s * 0.78, y * s + s * 0.29, s * (0.07 + 0.05 * f), 0, 7); c.fill();
   } else {                                                             // two flickering arcs, re-rolled every ~90 ms
     const seed = Math.floor(t / 90) + x * 13 + y * 29; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(210,248,255,.85)'; c.lineWidth = Math.max(1, s * 0.04);
@@ -3447,13 +3507,14 @@ function specialAnim(c, x, y, s, t, k) {
 
 /* ---------- Bomb Block explosion ---------- */
 const flashes = [];                                                    // short radial flashes {t0, dur, x, y, r, rgb}
-function bombBlockFx(x, y) {
+function bombBlockFx(x, y, kind) {
   const s = view.cell, px = (x + 0.5) * s, py = (y + 0.5) * s;
-  floatText('BOOM!  +' + SPECIAL.bombPts, px, py - s * 0.9, '#ffb15c', 26);
-  sfx.blast(); shakeBoard(); vibrate([50, 30, 90]);
+  const pts = kind === 3 ? SPECIAL.crossPts : kind === 4 ? SPECIAL.megaPts : SPECIAL.bombPts;
+  floatText((kind === 3 ? 'CROSS BLAST' : kind === 4 ? 'MEGA BOOM' : 'BOOM!') + '  +' + pts, px, py - s * 0.9, kind === 4 ? '#dba2ff' : '#ffb15c', 26);
+  if (kind === 3) sfx.crossBomb(); else if (kind === 4) sfx.megaBomb(); else sfx.blast(); shakeBoard(); vibrate([50, 30, 90]);
   if (calm()) return;
   flashes.push({ t0: performance.now(), dur: 380, x: px, y: py, r: s * 4.2, rgb: '255,150,60' });
-  ringFx(px, py, s * 3.6, '#ff8a3d'); if (settings.fx > 0) ringFx(px, py, s * 2.2, '#ffd36a');
+  ringFx(px, py, s * (kind === 4 ? 5.2 : kind === 3 ? 4.4 : 3.6), kind === 4 ? '#c88cff' : kind === 3 ? '#ffe28a' : '#ff8a3d'); if (settings.fx > 0) ringFx(px, py, s * 2.2, '#ffd36a');
   if (particles.length > CFG.MAX_PARTICLES) return;
   const nD = Math.round(16 * FX_MUL[settings.fx]), nS = Math.round(7 * FX_MUL[settings.fx]), cols = ['#ff8a3d', '#ffd36a', '#e8604c', '#ffffff'];
   for (let i = 0; i < nD; i++) { const a = Math.random() * 6.283, v = s * (0.1 + Math.random() * 0.22); particles.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.06, g: 1, d: 1.5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1, color: cols[i % 4], sz: s * (0.1 + Math.random() * 0.12), k: i % 3 ? 'sq' : 'streak', R: 0 }); }
@@ -3643,7 +3704,7 @@ function placePiece(i, gx, gy) {
       grid[gy + y][gx + x] = p.color; pops[(gy + y) * N + gx + x] = now;
       nums[gy + y][gx + x] = i2 === p.numI ? p.numV : 0; sp[gy + y][gx + x] = i2 === p.spI ? p.spK : 0; fresh.add((gy + y) * N + gx + x);
     });
-    if (p.spK === 1) sfx.fuse();
+    if (p.spK && p.spK !== 2) sfx.fuse();
     placeFx(p, gx, gy);
     const rows = [], cols = [], doomed = new Map();
     for (let y = 0; y < N; y++) if (grid[y].every(Boolean)) rows.push(y);
@@ -3653,23 +3714,28 @@ function placePiece(i, gx, gy) {
     rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
     cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
     const plan = lines ? specialPlan((x, y) => !!grid[y][x], (x, y) => sp[y][x], rows, cols) : { extra: new Set(), acts: [] };
-    plan.acts.forEach(a => { plan.extra.forEach(k => {                         // bomb: its 3 x 3 area; Lightning: every block on the board
+    (plan.effects || []).forEach(({ act: a, cells }) => cells.forEach(k => {
       const ex = k % N, ey = (k / N) | 0, cheb = Math.max(Math.abs(ex - a.x), Math.abs(ey - a.y));
-      if (a.k === 2) addCell(ex, ey, 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35)); else if (cheb <= 1) addCell(ex, ey, 60 + cheb * 35);
-    }); });
-    const bombs = plan.acts.filter(a => a.k === 1), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0;
+      const delay = a.k === 2 ? 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35) : 60 + cheb * (a.k === 4 ? 22 : 35);
+      addCell(ex, ey, delay);
+    }));
+    const bombs = plan.acts.filter(a => a.k !== 2), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0;
+    G.crossBombs = (G.crossBombs || 0) + bombs.filter(a => a.k === 3).length;
+    G.megaBombs = (G.megaBombs || 0) + bombs.filter(a => a.k === 4).length;
     let numSum = 0, filled = 0, sx = 0, sy = 0;
     doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; sx += (k % N) + 0.5; sy += ((k / N) | 0) + 0.5; });
     if (doomed.size) { cx = sx / doomed.size * view.cell; cy = sy / doomed.size * view.cell; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) filled++;
-    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, lights: lights.length });
+    const bombPoints = bombs.reduce((n, a) => n + (a.k === 3 ? SPECIAL.crossPts : a.k === 4 ? SPECIAL.megaPts : SPECIAL.bombPts), 0);
+    const bombLabel = bombs.length ? bombs.map(a => a.k === 3 ? 'Cross Bomb' : a.k === 4 ? 'Mega Bomb' : 'Bomb').join(' + ') : '';
+    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, bombPoints, bombLabel, lights: lights.length });
     parts = sc.parts; total = sc.total;
     if (lines) {
       cleared = true; prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
       if (!hold) { rows.forEach(y => waves.push({ k: 'r', i: y, t0: now + 60 })); cols.forEach(x => waves.push({ k: 'c', i: x, t0: now + 60 })); }
       doomed.forEach((d, k) => {
         const x = k % N, y = (k / N) | 0;
-        clears.push({ x, y, color: sp[y][x] ? (sp[y][x] === 1 ? 'sb' : 'sl') : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
+        clears.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
       });
       if (!calm() && settings.fx > 0) {                       // neighbours of the cleared cells ripple outward as if the board settles
         const ks = [...doomed.keys()];
@@ -3689,7 +3755,7 @@ function placePiece(i, gx, gy) {
         flashes.push({ t0: performance.now(), dur: 240 + lines * 50, x: cx, y: cy, r: view.cell * (2.2 + lines * 1.3), rgb: '255,235,170' });
         if (lines > 1) ringFx(cx, cy, view.cell * (2.4 + lines * 0.9), curFx().c ? curFx().c[0] : '#f2b441');
       }
-      bombs.forEach(a => bombBlockFx(a.x, a.y));
+      bombs.forEach(a => bombBlockFx(a.x, a.y, a.k));
       if (hold) { cineStart(lights, [...doomed.keys()].map(k => [k % N, (k / N) | 0]), now); cineAt(cine.T.strike + 80, () => floatText('+' + SPECIAL.lightPts, (lights[0].x + 0.5) * view.cell, (lights[0].y + 0.5) * view.cell + view.cell * 1.2, '#9ff0ff', 30), true); }
       if (lines >= 3 && !calm() && !hold) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
       for (let b = 0; b < lines - 1; b++) burst(Math.random() * N, Math.random() * N, p.color, 6);
@@ -4403,27 +4469,27 @@ const boardRows = () => grid.map(row => row.map(c => c ? String.fromCharCode(48 
 const cellsOk = (a, max) => Array.isArray(a) && a.length <= max && a.every(i => Number.isInteger(i) && i >= 0 && i < N * N);
 function netEv(t, cells, k, q) {
   if (!mp.match) return;
-  const m = { t, s: score, o: combo, h: hashRows(boardRows()) }; if (cells) m.c = cells; if (k !== undefined) m.k = k; if (q && q.length) m.sx = q;
+  const m = { t, s: score, o: combo, h: hashRows(boardRows()) }; if (cells) m.c = cells; if (k !== undefined) m.k = k; if (q && q.length) { m.sx = q; m.sxv = 3; }
   sendEv(m);
 }
 function netPlaced(p, gx, gy) {
   if (p.bomb) netEv('b', [gy * N + gx]);
-  else netEv('p', p.cells.map(([x, y]) => (gy + y) * N + gx + x), Math.max(0, PALETTE.indexOf(p.color)), p.spI >= 0 ? [((gy + p.cells[p.spI][1]) * N + gx + p.cells[p.spI][0]) * 4 + p.spK] : null);
+  else netEv('p', p.cells.map(([x, y]) => (gy + y) * N + gx + x), Math.max(0, PALETTE.indexOf(p.color)), p.spI >= 0 ? [((gy + p.cells[p.spI][1]) * N + gx + p.cells[p.spI][0]) * 8 + p.spK] : null);
 }
-function sendSnapshot() { if (mp.match) { const m = { t: 'sn', r: boardRows(), s: score, o: combo }, q = spList(); if (q.length) m.sx = q; sendEv(m); } }
+function sendSnapshot() { if (mp.match) { const m = { t: 'sn', r: boardRows(), s: score, o: combo }, q = spList(); if (q.length) { m.sx = q; m.sxv = 3; } sendEv(m); } }
 function requestSnap() { const now = performance.now(); if (now - proto.rqAt > 3000) { proto.rqAt = now; sendRaw({ t: 'rq' }); } }
 let specFxId = 0;
 function oppEvent(m) {
   const o = mp.opp, cells = Array.isArray(m.c) ? m.c : [];
   if (!cellsOk(cells, m.t === 'pr' ? 16 : 12)) { requestSnap(); return; }
   let g = (o.rows || EMPTY_ROWS).map(r => r.split('')), ok = true, acts = [];
-  if (m.sx !== undefined && !qOk(m.sx)) { requestSnap(); return; }
+  if (m.sx !== undefined && !qOk(m.sx, m.sxv)) { requestSnap(); return; }
   const sps = o.sp || (o.sp = {});
   const gone = [], at = i => [i / N | 0, i % N], wipe = (y, x) => { if (y >= 0 && x >= 0 && y < N && x < N) { if (g[y][x] !== '.') gone.push([y * N + x, g[y][x]]); g[y][x] = '.'; delete sps[y * N + x]; } };
   if (m.t === 'p') {
     const k = Number(m.k); if (!(k >= 0 && k < PALETTE.length)) ok = false;
     o.prev = o.rows; o.prevSp = Object.assign({}, sps); cells.forEach(i => { const [y, x] = at(i); if (g[y][x] !== '.') ok = false; g[y][x] = String.fromCharCode(48 + (k | 0)); });
-    (m.sx || []).forEach(v => { const i = v >> 2; if (cells.includes(i)) sps[i] = v & 3; });
+    (m.sx || []).forEach(v => { const bits = m.sxv === 3 ? 3 : 2, mask = (1 << bits) - 1, i = v >> bits; if (cells.includes(i)) sps[i] = v & mask; });
     const rows = [], cols = [];
     for (let y = 0; y < N; y++) if (g[y].every(c => c !== '.')) rows.push(y);
     for (let x = 0; x < N; x++) if (g.every(r => r[x] !== '.')) cols.push(x);
@@ -4443,7 +4509,7 @@ function oppEvent(m) {
 }
 function oppSnapshot(m) {
   if (!Array.isArray(m.r) || m.r.length !== N || !m.r.every(r => typeof r === 'string' && r.length === N && /^[.0-9:;<=>?@A-Za-z]*$/.test(r))) return;
-  mp.opp.sp = {}; if (qOk(m.sx || [])) (m.sx || []).forEach(v => { mp.opp.sp[v >> 2] = v & 3; });
+  mp.opp.sp = {}; if (qOk(m.sx || [], m.sxv)) (m.sx || []).forEach(v => { const bits = m.sxv === 3 ? 3 : 2, mask = (1 << bits) - 1; mp.opp.sp[v >> bits] = v & mask; });
   mp.opp.rows = m.r.slice(); mp.opp.prev = null; mp.opp.score = clampN(m.s, 1e7); mp.opp.combo = clampN(m.o, 100); updateOpp(); drawOpp();
 }
 
@@ -4625,7 +4691,7 @@ function drawOpp() {
     c.fillStyle = ch === '.' ? '#1c2129' : (PALETTE[ch.charCodeAt(0) - 48] || '#888');
     c.fillRect(x * s + 0.6, y * s + 0.6, s - 1.2, s - 1.2);
     const k = ch === '.' ? 0 : (mp.opp.sp || {})[y * N + x];
-    if (k) { c.fillStyle = k === 1 ? '#ff7a2e' : '#9ff0ff'; c.beginPath(); c.arc((x + 0.5) * s, (y + 0.5) * s, s * 0.22, 0, 7); c.fill(); }
+    if (k) { c.fillStyle = k === 2 ? '#9ff0ff' : k === 3 ? '#ffe28a' : k === 4 ? '#dba2ff' : '#ff7a2e'; c.beginPath(); c.arc((x + 0.5) * s, (y + 0.5) * s, s * 0.22, 0, 7); c.fill(); }
   }
 }
 /** The friend's special block went off: a quick matching flash on their board (the result itself is already in their shadow board). */
@@ -4633,7 +4699,7 @@ let oppZapT = 0;
 function oppSpecialFx(acts) {
   const cv = $('oppCv'), cls = acts.some(a => a.k === 2) ? 'zapL' : 'zapB';
   cv.classList.add(cls); clearTimeout(oppZapT); oppZapT = setTimeout(() => cv.classList.remove('zapL', 'zapB'), 450);
-  toast(mp.oppName + (cls === 'zapL' ? ' wiped their board with a Lightning Block' : ' blew up a Bomb Block'));
+  const kinds = acts.map(a => a.k); const detail = kinds.includes(2) ? ' used a Lightning Block' : kinds.includes(4) ? ' detonated a Mega Bomb' : kinds.includes(3) ? ' triggered a Cross Bomb' : ' detonated a Bomb Block'; toast(mp.oppName + detail);
 }
 
 /* ---------- versus dialog ---------- */
@@ -5009,6 +5075,8 @@ $('statReset').onclick = () => {
 
 /* ---------- settings dialog ---------- */
 function syncSettingsUi() {
+  // v2.8.5 keeps the adaptive dealer and High effects active while their controls are hidden.
+  settings.diff = 'auto'; settings.fx = 2;
   document.querySelectorAll('.switch').forEach(sw => sw.setAttribute('aria-checked', String(!!settings[sw.dataset.k])));
   const setRange = (el, v) => { el.value = Math.round(v * 100); el.style.setProperty('--p', Math.round(v * 100) + '%'); };
   setRange($('vol'), settings.volume); setRange($('sfxVol'), settings.sfxVol);
@@ -5044,7 +5112,7 @@ $('vol').addEventListener('input', e => { settings.volume = e.target.value / 100
 $('sfxVol').addEventListener('input', e => { settings.sfxVol = e.target.value / 100; applyVolume(); saveSettings(); flashSaved(); syncSettingsUi(); });
 $('sfxVol').addEventListener('change', () => { initAudio(); if (settings.sfx) sfx.pick(); });           // let go of the slider: hear the new level
 $('fxSeg').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; settings.fx = +b.dataset.fx; saveSettings(); flashSaved(); syncSettingsUi();
+  const b = e.target.closest('button'); if (!b) return; settings.fx = 2; saveSettings(); flashSaved(); syncSettingsUi();
 });
 $('muteAll').addEventListener('click', () => {
   const on = !settings.music && !settings.sfx; settings.music = settings.sfx = on; saveSettings(); flashSaved(); initAudio();
@@ -5056,7 +5124,7 @@ Object.keys(THEMES).forEach(t => {
   const b = document.createElement('button'); b.dataset.t = t; b.style.background = THEMES[t][0]; b.setAttribute('aria-label', t + ' theme');
   b.onclick = () => { settings.theme = t; applyLook(); syncSettingsUi(); saveSettings(); flashSaved(); }; $('themes').appendChild(b);
 });
-$('diffSel').addEventListener('change', e => { settings.diff = PROFILES.some(q => q.id === e.target.value) ? e.target.value : 'auto'; saveSettings(); flashSaved(); syncSettingsUi(); toast('Difficulty: ' + diffName()); });
+$('diffSel').addEventListener('change', () => { settings.diff = 'auto'; syncSettingsUi(); saveSettings(); });
 $('score').parentNode.addEventListener('click', () => { if (lastMove && state === 'play') { const short = l => l.replace('Piece placed', 'Blocks').replace(/ \(.*\)/, ''); toast(lastMove.parts.map(q => short(q.label) + ' +' + q.v).join('  ') + '  = ' + lastMove.total); } });
 $('turnCheck').addEventListener('click', async () => {
   const b = $('turnCheck'); b.disabled = true; turnTest = 'Requesting credentials...'; renderTurnStatus();

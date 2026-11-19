@@ -4,8 +4,9 @@
    ========================================================================== */
 const audio = { ctx: null, music: null, sfx: null, timer: null, nextT: 0, step: 0 };
 const midiToHz = m => 440 * Math.pow(2, (m - 69) / 12);
-const CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
-const ARPEGGIO = [0, 1, 2, 1, 2, 1, 2, 1];
+const CHORDS = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
+const ARPEGGIO = [0, 2, 1, 2, 0, 2, 1, 2];
+const HOOK = [12, 16, 19, 16, 14, 16, 21, 19, 12, 16, 19, 23, 21, 19, 16, 14];
 
 function initAudio() {
   if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
@@ -35,13 +36,23 @@ function tone(freq, t, dur, type, vol, dest) {
 }
 function scheduleMusic() {
   const a = audio; if (!a.ctx) return;
-  const beat = 60 / 92 / 2;
-  while (a.nextT < a.ctx.currentTime + 0.45) {
-    const bar = Math.floor(a.step / 8) % 4, i = a.step % 8, ch = CHORDS[bar];
-    tone(midiToHz(ch[ARPEGGIO[i]] + 12), a.nextT, beat * 1.7, 'triangle', 0.22, a.music);
-    if (i === 0) tone(midiToHz(ch[0] - 12), a.nextT, beat * 7.5, 'sine', 0.34, a.music);
-    if (i === 4) tone(midiToHz(ch[0] - 5), a.nextT, beat * 3, 'sine', 0.18, a.music);
-    if (i % 2 === 0 && Math.random() < 0.35) tone(midiToHz(ch[Math.random() * 3 | 0] + 24), a.nextT, beat * 2.5, 'sine', 0.1, a.music);
+  const beat = 60 / 108 / 2; // bright, bouncy 108 BPM arcade-pop groove
+  while (a.nextT < a.ctx.currentTime + 0.5) {
+    const step = a.step % 32, bar = Math.floor(step / 8) % 4, i = step % 8, ch = CHORDS[bar];
+    const t = a.nextT;
+    // Bell-like syncopated arpeggio and a memorable two-bar lead hook.
+    tone(midiToHz(ch[ARPEGGIO[i]] + 12), t, beat * 1.45, 'triangle', 0.17, a.music);
+    if (step % 2 === 0) tone(midiToHz(ch[0] - 12), t, beat * 1.65, 'sine', 0.23, a.music);
+    if (step % 4 === 0) {
+      tone(midiToHz(ch[0] - 24), t, beat * 0.42, 'sine', 0.16, a.music); // soft kick
+      tone(1450, t + 0.012, 0.035, 'square', 0.018, a.music);             // quiet click
+    }
+    if (step % 4 === 2) tone(4200, t + 0.01, 0.025, 'triangle', 0.012, a.music); // light hat
+    if (step % 2 === 0) {
+      const lead = HOOK[(step / 2) % HOOK.length];
+      tone(midiToHz(lead), t + beat * 0.18, beat * 0.82, 'sine', 0.105, a.music);
+    }
+    if (i === 0) tone(midiToHz(ch[1] + 12), t + beat * 0.06, beat * 3.4, 'triangle', 0.055, a.music);
     a.step++; a.nextT += beat;
   }
 }
@@ -133,6 +144,8 @@ Object.assign(sfx, {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
     sfxNoise(t, 0.7, 0.55, 'lowpass', 2000, 70); sfxOsc(t, 0.6, 130, 34, 'sine', 0.55); sfxNoise(t, 0.06, 0.3, 'highpass', 2500);
   },
+  crossBomb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.42, 0.42, 'bandpass', 2600, 180, 0.8); sfxOsc(t, 0.48, 210, 48, 'sine', 0.42); sfxOsc(t + 0.035, 0.22, 760, 180, 'triangle', 0.12); },
+  megaBomb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.85, 0.5, 'lowpass', 3000, 55); sfxOsc(t, 0.82, 165, 28, 'sine', 0.6); sfxOsc(t + 0.08, 0.55, 880, 110, 'sawtooth', 0.08, [1800, 160]); },
   /** Rising electric charge. k scales the level (the short versus version is quieter). */
   charge(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, d = k < 1 ? 0.55 : 1.0;

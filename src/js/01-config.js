@@ -3,7 +3,7 @@
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.4', build: '2026-11-16' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.5', build: '2026-11-19' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
