@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
+<meta name="pb-build" content="8a393295766d">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -618,6 +619,14 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 .pv-stage canvas { width: 100%; height: 100%; display: block; }
 .pv-note { min-height: 18px; margin: 10px 2px 0; font-size: 12px; line-height: 1.45; color: var(--muted); text-align: center; }
 .pv-actions { display: flex; gap: 10px; margin-top: 12px; } .pv-actions .btn { flex: 1; }
+#updBar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 24px); z-index: 210; width: min(92vw, 420px);
+          display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; background: var(--s2); border: 1px solid var(--accent); border-radius: 12px;
+          box-shadow: 0 8px 28px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+#updBar.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#updBar[hidden] { display: none; }
+#updBar .upd-msg { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.35; }
+#updBar .upd-msg small { display: block; font-weight: 500; color: var(--muted, #9aa3b2); font-size: 11.5px; }
+@media (prefers-reduced-motion: reduce) { #updBar { transition: none; transform: translate(-50%, 0); } }
 </style>
 </head>
 <body>
@@ -692,6 +701,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 
 <div id="cineVeil" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="updBar" role="status" aria-live="polite" hidden><div class="upd-msg" id="updMsg">A new version is ready<small>Reload to get the latest Pentris Blast.</small></div><button class="btn sm" id="updLater" type="button">Later</button><button class="btn sm primary" id="updReload" type="button">Reload</button></div>
 
 <!-- Main menu -->
 <section id="menu" class="screen" aria-label="Main menu">
@@ -1003,7 +1013,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
     <h3 class="sec-title blk">Credits</h3>
     <div class="kv blk">
       <div><span>Design and development</span><span id="aDev"></span></div>
-      <div><span>Art, effects and sound</span><span>Kian - PB.Developer</span></div>
+      <div><span>Art, effects and sound</span><span>Original, generated in code</span></div>
     </div>
     <p class="ab-fine blk">Acknowledgements: multiplayer relay connectivity is provided by the Metered TURN service. The game uses only standard web technologies (Canvas, Web Audio and WebRTC) and no third-party code libraries.</p>
 
@@ -1024,7 +1034,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.3', build: '2026-11-16' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.4', build: '2026-11-16' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -4805,6 +4815,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.8.4', t: 'Update prompt', items: ['When a new version is published, a small bar offers Reload on the menu or game-over screen', 'It never interrupts a game or a versus match, and Later hides it for the visit'] },
   { v: '2.8.3', t: 'Lightning wipe', items: ['A Lightning Block now clears the ENTIRE board when its line clears, not just its row and column', 'New full-board scene: sky bolts, an electric web that spreads to every block, a shockwave and a screen-wide flash', 'Bigger thunder with a falling electric sweep, crackles that follow the shockwave and a rising chime when the board is clear', 'The wipe pays +1000 plus any number bonuses; Perfect Clear is not awarded for it'] },
   { v: '2.8.2', t: 'Animation polish', items: ['Blocks land with a squash, rebound and settle; each skin family lands differently (soft skins jiggle, stone and cyber skins snap)', 'Completed lines glow, then twist and dissolve, with an impact flash and a ripple through the neighbouring blocks', 'Combo counter bounces harder at higher tiers and each new tier gets its own flash, ring and banner', 'Special blocks in the tray pulse; menu, game over, skin and achievement screens animate in', 'All of it follows Effects (Low/Normal/High) and reduced motion']},
   { v: '2.8.1', t: 'Special blocks', items: ['Rare Bomb Blocks: when their line clears they blast the 3 x 3 area around them for +500', 'Rare Lightning Blocks: when their line clears they strike the whole row and column for +1000, with a short cinematic scene', 'In versus both players are dealt the same specials, and a special that fires is replayed on the friend\'s board and shown with a short flash']},
@@ -5312,6 +5323,38 @@ $('playBtn').disabled = true;
 addEventListener('pagehide', e => { Store.flush(); if (!e.persisted && mp.match && chOpen()) sendRaw({ t: 'bye' }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) Store.flush(); });
 
+/* ==========================================================================
+   Update prompt. build.js stamps every page with a build id (<meta name="pb-build">) and writes the same id to /version.json.
+   While the game is open it re-reads version.json (on start, when you come back to the app, and every 30 minutes). If the id changed
+   a deploy happened, so a small bar offers "Reload". It never appears during a game or a versus match, and "Later" hides it for the visit.
+   ========================================================================== */
+const upd = { build: (document.querySelector('meta[name="pb-build"]') || {}).content || '', shown: false, last: 0, timer: 0, ver: '' };
+const updBar = $('updBar');
+const updSkip = () => { try { return sessionStorage.getItem('pb_upd_later') === upd.next; } catch (e) { return false; } };
+function updOffer() {
+  clearTimeout(upd.timer); upd.timer = 0;
+  if (upd.shown || updSkip()) return;
+  if (state === 'play' || mp.match || net.open) { upd.timer = setTimeout(updOffer, 20000); return; }       // wait for a quiet moment
+  upd.shown = true; $('updMsg').firstChild.textContent = upd.ver ? 'Version ' + upd.ver + ' is ready' : 'A new version is ready';
+  updBar.hidden = false; void updBar.offsetWidth; updBar.classList.add('show');
+}
+function updHide() { updBar.classList.remove('show'); setTimeout(() => { if (!updBar.classList.contains('show')) updBar.hidden = true; }, 300); }
+async function updCheck(force) {
+  if (!upd.build || upd.build === 'dev' || !/^https?:$/.test(location.protocol) || navigator.onLine === false) return;
+  const now = Date.now(); if (!force && now - upd.last < 60000) return; upd.last = now;
+  try {
+    const r = await fetch('/version.json', { cache: 'no-store' }); if (!r.ok) return;
+    const j = await r.json();
+    if (j && typeof j.h === 'string' && /^[a-f0-9]{6,64}$/.test(j.h) && j.h !== upd.build) { upd.next = j.h; upd.ver = typeof j.v === 'string' && /^[0-9.]{1,12}$/.test(j.v) && j.v !== APP.version ? j.v : ''; updOffer(); }
+  } catch (e) { /* offline or blocked: try again later */ }
+}
+$('updReload').onclick = () => { Store.flush(); location.reload(); };
+$('updLater').onclick = () => { try { sessionStorage.setItem('pb_upd_later', upd.next || ''); } catch (e) { /* ignore */ } upd.shown = false; updHide(); };
+if (upd.build) {
+  setTimeout(() => updCheck(true), 6000);
+  setInterval(() => updCheck(true), 30 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(false); });
+}
 })();
 </script>
 </body>

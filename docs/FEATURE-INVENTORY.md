@@ -1,4 +1,4 @@
-# Feature inventory (what actually exists in v2.8.3)
+# Feature inventory (what actually exists in v2.8.4)
 
 Verified present in the source. Items the brief mentions that do **not** exist are listed at the end.
 
@@ -10,6 +10,7 @@ Verified present in the source. Items the brief mentions that do **not** exist a
 **Progress**: challenges and tiers, statistics, settings (including player name, block skin, relay-only connections), save panel (export/import).
 **Profiles/developer**: About dialog credits "Developed by Kian of PixelStudio". There is no multi-user profile system; progress is per device.
 **Versus (online)**: 6-digit pairing, WebRTC, TURN, shadow board of the friend, spectating, reconnect with resend, connection quality indicator.
+**Updates**: installable web app (PWA) with offline play; an in-game "new version available" bar (Later / Reload) that never interrupts a game or match.
 **Developer console**: `window.PB.dev`.
 **Backend**: `api/turn.js`.
 

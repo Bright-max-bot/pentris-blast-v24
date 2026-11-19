@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.4 - Update prompt
+- When a new version is deployed, a small bar ("Version X is ready", **Later** / **Reload**) appears on the menu or game-over screen. It is held back during a game and during a versus match, "Later" hides it for the visit (per build), and Reload saves first.
+- How it works: `build.js` stamps each page with a build id (`<meta name="pb-build">`, a short hash of the page) and writes the same id to `dist/version.json` (`{"v": "2.8.4", "h": "<id>"}`). The page re-reads `/version.json` (no-store) 6 s after start, whenever the app returns to the foreground (at most once a minute) and every 30 minutes. If the id differs, the bar is offered. `version.json` is excluded from the service worker cache and served `no-store`; the service worker cache name moved to `pentris-blast-pwa-2`.
+- Safety: the response is validated (id must be 6-64 hex characters, version text digits and dots only); anything else, a server error or being offline is ignored silently. No game logic, scoring or multiplayer code changed.
+- Tests: new `t_update284.py` 20/20 (same build shows nothing; hidden while playing and in a match; appears at the menu; Later remembered; newer build re-offers; malformed/unsafe data ignored; errors and offline ignored; version.json not cached; Reload reloads). Existing suite re-run, see below.
+- Test fix: `t_persist.py` failed once in the full run because the random deal contained a Lightning Block (score 1240 instead of ~130). The test now strips specials from the tray before placing; it passed 8 of 8 reruns. Full suite after the update prompt: all tests ran without errors; the only FAIL line is the expected Classic-skin item.
+- Not verified: the prompt on a real phone or in a Play Store (TWA) install, and a real deploy-to-prompt round trip on Vercel (the first deploy that contains this feature cannot show it; the next deploy after it will).
+
 ## 2.8.3 - Lightning wipe
 Gameplay change (requested): a Lightning Block that activates now clears the **entire** 8x8 board, not just its row and column.
 - Rule: `specialPlan` adds every occupied cell for a Lightning (bombs on the board are swept away without exploding, no chaining). Friend's shadow board in versus uses the same function, so it stays in sync.

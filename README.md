@@ -1,6 +1,6 @@
 # Pentris Blast
 
-A browser block-puzzle game with skins, special blocks and online versus. **Developed by Kian of PixelStudio.** Version 2.8.3.
+A browser block-puzzle game with skins, special blocks and online versus. **Developed by Kian of PixelStudio.** Version 2.8.4.
 
 - Play: open `dist/index.html` (offline play works from a file).
 - Build: `npm install && npm run build`

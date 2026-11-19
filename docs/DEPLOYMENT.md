@@ -23,3 +23,6 @@ Files needed: `index.html` (from `dist/`), `api/turn.js`, `vercel.json`. The Dep
 
 ## PWA and Play Store (TWA)
 The site is an installable PWA. For a Play Store app, package it with PWABuilder, then put the generated `assetlinks.json` in `public/.well-known/` (replace the `[]` placeholder), rebuild and deploy. Keep the manifest `id` as `/` forever. The signing key is yours to keep safe.
+
+## Update prompt
+`npm run build` writes `dist/version.json` next to `dist/index.html`; both carry the same build id. After you deploy, players who have the game open (or come back to it) see a "new version" bar. `vercel.json` serves `/version.json` with `Cache-Control: no-store`. Nothing to configure.

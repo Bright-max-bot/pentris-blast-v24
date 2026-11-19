@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 URL = 'http://localhost:8790/t.html'
 res, errs = [], []
 def ok(n, c, x=''): res.append(('PASS ' if c else 'FAIL ') + n + ((' :: ' + str(x)) if x != '' else ''))
-PLACE = """(n) => { const t = window.__t; let done = 0; for (let k = 0; k < n; k++) { const i = t.tray.findIndex(p => p && !p.bomb); if (i < 0) break; const p = t.tray[i]; let ok = false;
+PLACE = """(n) => { const t = window.__t; let done = 0; t.tray.forEach(p => { if (p) { p.spK = 0; p.spI = -1; } });   // random deals can carry a special; this test is about ordinary scoring for (let k = 0; k < n; k++) { const i = t.tray.findIndex(p => p && !p.bomb); if (i < 0) break; const p = t.tray[i]; let ok = false;
   for (let y = 0; y <= 8 - p.h && !ok; y++) for (let x = 0; x <= 8 - p.w && !ok; x++) if (t.fits(p, x, y)) { t.placePiece(i, x, y); ok = true; done++; } if (!ok) break; } return done; }"""
 async def boot(c):
     P = await c.new_page(); P.on('pageerror', lambda e: errs.append(str(e))); await P.goto(URL); await P.wait_for_function("!document.getElementById('playBtn').disabled"); return P

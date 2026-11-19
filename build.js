@@ -17,7 +17,9 @@ function build() {
   if (!t.includes('/*@@CSS@@*/\n') || !t.includes('/*@@JS@@*/\n')) throw new Error('template markers missing');
   return t.replace('/*@@CSS@@*/\n', () => cat('css')).replace('/*@@JS@@*/\n', () => cat('js'));
 }
-const out = build(), dest = path.join(ROOT, 'dist', 'index.html');
+const crypto = require('crypto');
+const raw = build(), BUILD_ID = crypto.createHash('sha256').update(raw).digest('hex').slice(0, 12);      // id of the page itself; changes whenever any source changes
+const out = raw.replace('@@BUILD@@', BUILD_ID), dest = path.join(ROOT, 'dist', 'index.html');
 if (process.argv.includes('--check')) {
   const cur = fs.existsSync(dest) ? fs.readFileSync(dest, 'utf8') : '';
   if (cur !== out) { console.error('dist/index.html is out of date: run node build.js'); process.exit(1); }
@@ -26,4 +28,5 @@ if (process.argv.includes('--check')) {
 fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, out);
 // static files (manifest, service worker, icons, .well-known) are copied as they are
 const PUB = path.join(ROOT, 'public'); if (fs.existsSync(PUB)) fs.cpSync(PUB, path.join(ROOT, 'dist'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'dist', 'version.json'), JSON.stringify({ v: require('./package.json').version, h: BUILD_ID }) + '\n');   // read by the page's update prompt
 console.log('built dist/index.html (' + out.length + ' bytes)');
