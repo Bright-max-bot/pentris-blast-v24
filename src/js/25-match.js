@@ -130,7 +130,7 @@ let oppZapT = 0;
 function oppSpecialFx(acts) {
   const cv = $('oppCv'), cls = acts.some(a => a.k === 2) ? 'zapL' : 'zapB';
   cv.classList.add(cls); clearTimeout(oppZapT); oppZapT = setTimeout(() => cv.classList.remove('zapL', 'zapB'), 450);
-  toast(mp.oppName + (cls === 'zapL' ? ' struck with a Lightning Block' : ' blew up a Bomb Block'));
+  toast(mp.oppName + (cls === 'zapL' ? ' wiped their board with a Lightning Block' : ' blew up a Bomb Block'));
 }
 
 /* ---------- versus dialog ---------- */

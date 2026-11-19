@@ -10,4 +10,4 @@ window.__t = { net, proto, NET, mp, settings, prog, Store, pace, PROFILES, SHAPE
 
 window.__s = { burst, shakeBoard, showSpectate, hideSpectate, updateSpec, spec, renderOver, startMatch, checkMatch, fitMenu, endMatch, leaveMatch };
 
-window.__s2 = { famOf, famClear, famBomb, famPlace, SND, openPreview, pv, getAnims: () => fxAnims, sndProfile, FAMILY_OF, sfx, SIG, perfectFx, getParts: () => particles, nz, vc, setTrim: v => { sndTrim = v; }, SPECIAL, spawn, cine, specialPlan, applySpecials, getSp: () => sp, setSp: v => { sp = v; }, flashes, oppEvent, cineStop, spList, setTrim2: v => { sndTrim = v; } };
+window.__s2 = { getClears: () => clears, famOf, famClear, famBomb, famPlace, SND, openPreview, pv, getAnims: () => fxAnims, sndProfile, FAMILY_OF, sfx, SIG, perfectFx, getParts: () => particles, nz, vc, setTrim: v => { sndTrim = v; }, SPECIAL, spawn, cine, specialPlan, applySpecials, getSp: () => sp, setSp: v => { sp = v; }, flashes, oppEvent, cineStop, spList, setTrim2: v => { sndTrim = v; } };

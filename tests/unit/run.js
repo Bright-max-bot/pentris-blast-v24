@@ -32,13 +32,29 @@ t('bomb in a cleared row also destroys its 3x3 neighbourhood', () => {
   assert.strictEqual(r.base.size, 8); assert.strictEqual(r.acts.length, 1);
   assert.deepStrictEqual([...r.extra].sort((a, b) => a - b), [2 * 8 + 3, 2 * 8 + 4, 2 * 8 + 5, 4 * 8 + 3, 4 * 8 + 4, 4 * 8 + 5]);
 });
-t('lightning clears its whole row and column', () => {
+t('lightning clears the ENTIRE board', () => {
   const occ = full(), spg = Array.from({ length: 8 }, () => Array(8).fill(0)); spg[2][5] = 2;
   const r = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [2], []);
-  assert.strictEqual(r.base.size + r.extra.size, 8 + 7);
+  assert.strictEqual(r.base.size + r.extra.size, 64);
+});
+t('lightning wipes a partly filled board completely, and only occupied cells are extra', () => {
+  const occ = Array.from({ length: 8 }, () => Array(8).fill(false)), spg = Array.from({ length: 8 }, () => Array(8).fill(0));
+  for (let x = 0; x < 8; x++) occ[3][x] = true; [[0, 0], [7, 7], [2, 6], [5, 1]].forEach(([x, y]) => { occ[y][x] = true; }); spg[3][4] = 2;
+  const r = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [3], []);
+  assert.strictEqual(r.base.size + r.extra.size, 12); assert.strictEqual(r.extra.size, 4);
+});
+t('a lightning outside a cleared line does nothing', () => {
+  const occ = full(), spg = Array.from({ length: 8 }, () => Array(8).fill(0)); spg[0][0] = 2;
+  const r = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [5], []);
+  assert.strictEqual(r.acts.length, 0); assert.strictEqual(r.extra.size, 0);
+});
+t('lightning sweeps up bombs without chaining them', () => {
+  const occ = full(), spg = Array.from({ length: 8 }, () => Array(8).fill(0)); spg[3][1] = 2; spg[6][6] = 1;
+  const r = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [3], []);
+  assert.strictEqual(r.acts.length, 1); assert.strictEqual(r.base.size + r.extra.size, 64);
 });
 t('specials do not chain and plan is order-independent', () => {
-  const occ = full(), spg = Array.from({ length: 8 }, () => Array(8).fill(0)); spg[3][1] = 1; spg[3][6] = 2; spg[4][2] = 1;
+  const occ = full(), spg = Array.from({ length: 8 }, () => Array(8).fill(0)); spg[3][1] = 1; spg[3][6] = 1; spg[4][2] = 1;
   const a = specialPlan((x, y) => occ[y][x], (x, y) => spg[y][x], [3], []);
   assert.strictEqual(a.acts.length, 2);                       // the bomb at (2,4) is swept up but never activates
   assert.ok(a.extra.has(4 * 8 + 2));

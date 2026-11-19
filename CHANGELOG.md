@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.8.3 - Lightning wipe
+Gameplay change (requested): a Lightning Block that activates now clears the **entire** 8x8 board, not just its row and column.
+- Rule: `specialPlan` adds every occupied cell for a Lightning (bombs on the board are swept away without exploding, no chaining). Friend's shadow board in versus uses the same function, so it stays in sync.
+- Scoring: piece cells + line points + Lightning +1000 + number bonus for **every** number on the board. Perfect Clear (+1000, and the Perfect-Clear statistic) is deliberately **not** awarded for a Lightning wipe, so it cannot be farmed.
+- Animation: darkened zoom and charge as before, then a screen-wide flash, cross bolts plus sky bolts onto blocks all over the board, a shockwave ring that travels in step with the destruction wave, an electric web that links every destroyed block to its nearest closer neighbour, sparks that follow the wave, a second shake, and the headline "LIGHTNING STRIKE!" with the line "WHOLE BOARD CLEARED". The "Good!" praise word is skipped for a wipe. Lite mode (versus, effects off, reduced motion) keeps the same rule with a shorter, lighter scene.
+- Sound: new `sfx.megaStrike` (crack, sub boom, rolling thunder, echo, falling electric sweep, crackles) and `sfx.wipeChime`; the charge sound gained a sub swell. Offline render: strike peak 0.46 vs 0.39 for the old thunder, no clipping, lite version quieter.
+- Version labels changed to 2.8.3. No build date was added or changed.
+- Tests: unit tests 18/18; new `t_lightning283.py` 20/20 (board fully wiped, one destroy animation per block, outward order, score exact and counted once, no Perfect Clear, sounds once, input restored, lite mode, bomb swept without exploding); `t_spec281.py` Lightning checks updated to the new rule; the rest of the suite unchanged and passing. `t_perf_lightning283.py` (informational): at 6x CPU slowdown the scene averages 19-21 ms per frame with a few 66-83 ms frames.
+- Not verified: how it looks and sounds on a real phone, and whether the strength of a full wipe suits your balance (chance is still 2% per dealt piece, at most 6 per game; change `SPECIAL.light` in `src/js/18-special-blocks.js` to tune it).
+
+## PWA + analytics (post-reconstruction, game version still 2.8.2)
+Deliberate, small additions after the reconstruction. Gameplay code is untouched; `dist/index.html` is no longer byte-identical to `original/index.html` because the page `<head>` gained these lines.
+- Installable web app: `public/manifest.webmanifest` (name "Pentris Blast", short name "Pentris", standalone, portrait, colours `#0e1013`, id/start/scope `/`), original icons drawn by `tools/make-icons.py` (any + maskable, 192/512, apple-touch, favicon), and a service worker `public/sw.js` (page network-first with offline fallback; icons cache-first; `/api/*`, `/_vercel/*` and `/.well-known/*` never cached).
+- Vercel Analytics script (the plain-HTML "Other" snippet, no npm package).
+- `build.js` now copies `public/` into `dist/`; `vercel.json` sets `outputDirectory: "dist"` and header rules for `sw.js` and `assetlinks.json`.
+- `public/.well-known/assetlinks.json` is an empty placeholder (`[]`); it must be replaced with the file PWABuilder/Play gives you before a Play Store (TWA) release.
+- Replaced the PWABuilder-generated manifest, which had a white theme/background, the wrong name, an over-long short name, `orientation: any`, an invalid empty `share_target` and no icons.
+- Tests: new `t_pwa.py` (17 checks: manifest, icon sizes, worker registers, page controlled, cache contents, no API/analytics cached, starts and plays offline) PASS; the rest of the suite and 15 unit tests unchanged. `syntax-check` now parses every inline script.
+- Not verified: install prompt on a real phone, Play Store packaging, Digital Asset Links, Vercel Analytics data (needs the deployed site).
+
 ## Architectural reconstruction (game version unchanged: 2.8.2)
 
 The uploaded `index.html` is v2.8.2 (the brief calls the baseline v2.8.0; the game version was **not** changed and not labelled 2.9.0).

@@ -20,7 +20,7 @@ function applySpecials(set, idx) {
 }
 /**
  * Pure: which cells go when the lines in rows/cols clear. occAt/spAt read the board; nothing is modified.
- * A special inside a cleared line activates exactly once: bomb = its 3 x 3 area, lightning = its whole row and column.
+ * A special inside a cleared line activates exactly once: bomb = its 3 x 3 area, lightning = the ENTIRE board (every block goes).
  * Specials swept up by another special's area are destroyed but do not chain, so the outcome is always the same.
  */
 function specialPlan(occAt, spAt, rows, cols) {
@@ -32,7 +32,7 @@ function specialPlan(occAt, spAt, rows, cols) {
     acts.push({ x, y, k: v });
     const add = (xx, yy) => { if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(yy * N + xx)) extra.add(yy * N + xx); };
     if (v === 1) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(x + dx, y + dy); }
-    else for (let i = 0; i < N; i++) { add(i, y); add(x, i); }
+    else for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) add(xx, yy);
   });
   return { base, extra, acts };
 }
@@ -98,7 +98,7 @@ const CINE_T = {
   full: { trans: 250, charge: 700, strike: 1450, destroy: 1500, recover: 1950, end: 2350 },
   lite: { trans: 100, charge: 250, strike: 650, destroy: 680, recover: 950, end: 1300 }
 };
-const cine = { on: false, mode: 'full', T: CINE_T.full, t0: 0, srcs: [], ev: [], arcs: [], arcT: 0, bolts: [], links: [], slowUntil: 0, block: false, zoom: 1, veil: 0, still: false };
+const cine = { cells: [], step: 42, on: false, mode: 'full', T: CINE_T.full, t0: 0, srcs: [], ev: [], arcs: [], arcT: 0, bolts: [], links: [], slowUntil: 0, block: false, zoom: 1, veil: 0, still: false };
 const cineVeil = $('cineVeil');
 const clamp01q = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const cineAt = (ms, fn, keep) => cine.ev.push({ at: ms, fn, keep: !!keep });
@@ -107,15 +107,23 @@ function cineStart(lights, cells, now) {
   if (cine.on) cineStop(true);
   const lite = mp.match || settings.fx === 0 || calm(), T = lite ? CINE_T.lite : CINE_T.full, src = lights[0];
   Object.assign(cine, { on: true, mode: lite ? 'lite' : 'full', T, t0: now, srcs: lights.slice(0, 3), ev: [], arcs: [], arcT: 0, bolts: [], links: [], slowUntil: 0, block: !lite, zoom: 1, veil: 0, still: calm() });
-  const sx = src.x, sy = src.y, dist = (c) => Math.abs(c[0] - sx) + Math.abs(c[1] - sy);
-  const inLine = cells.filter(c => c[0] === sx || c[1] === sy).sort((a, b) => dist(a) - dist(b));
-  clears.forEach(it => { if (it.t0 > 1e12) { const d = Math.min(9, dist([it.x, it.y])); it.t0 = now + T.destroy + d * (lite ? 22 : 40); } });
-  for (let i = 1; i < inLine.length && cine.links.length < 26; i++) {
-    const a = inLine[i - 1], b = inLine[i]; if (a[0] === b[0] || a[1] === b[1]) cine.links.push([a[0], a[1], b[0], b[1], dist(b)]);
+  const sx = src.x, sy = src.y, dist = c => Math.hypot(c[0] - sx, c[1] - sy), step = lite ? 22 : 42;
+  cine.cells = cells; cine.step = step;
+  clears.forEach(it => { if (it.t0 > 1e12) it.t0 = now + T.destroy + dist([it.x, it.y]) * step; });   // the wipe spreads outward from the Lightning Block
+  // electric web: every destroyed block is wired to the nearest block that is closer to the strike, so the current visibly spreads across the whole board
+  const sorted = cells.slice().sort((a, b) => dist(a) - dist(b)), cap = lite ? 18 : settings.fx === 2 ? 56 : 40;
+  for (let i = 1; i < sorted.length && cine.links.length < cap; i++) {
+    let best = 0, bd = 1e9; for (let j = 0; j < i; j++) { const d = Math.hypot(sorted[i][0] - sorted[j][0], sorted[i][1] - sorted[j][1]); if (d < bd) { bd = d; best = j; } }
+    const a = sorted[best], b = sorted[i]; cine.links.push([a[0], a[1], b[0], b[1], dist(b) * step]);
   }
+  if (!lite && !calm() && settings.fx > 0) for (let band = 0; band < 5; band++) cineAt(T.destroy + band * 2 * step, () => {   // crackling sparks follow the shockwave
+    const sz = view.cell; let n = 0;
+    cells.forEach(c => { const d = dist(c); if (d >= band * 2 && d < band * 2 + 2 && n < 14 && particles.length < CFG.MAX_PARTICLES) { n++; const ang = Math.random() * 6.283, v = sz * (0.12 + Math.random() * 0.22); particles.push({ x: (c[0] + 0.5) * sz, y: (c[1] + 0.5) * sz, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 0.12, d: 1.3, r: 0, vr: 0, life: 1, color: n % 2 ? '#7be3ff' : '#ffffff', sz: sz * (0.06 + Math.random() * 0.08), k: n % 2 ? 'streak' : 'dot', R: 0 }); } });
+  }, false);
   view.board.style.transformOrigin = ((sx + 0.5) / N * 100) + '% ' + ((sy + 0.5) / N * 100) + '%';
   cineAt(T.trans, () => sfx.charge(lite ? 0.45 : 1.0), false);
   cineAt(T.strike, () => cineStrike(), false);
+  cineAt(T.destroy + 5 * 2 * step + 60, () => sfx.wipeChime(lite ? 0.5 : 1), false);
   cineAt(T.recover, () => { cine.block = false; }, true);
 }
 function cineStrike() {
@@ -142,7 +150,13 @@ function cineStrike() {
   });
   const rowsHit = new Set(), colsHit = new Set(); cine.srcs.forEach(q => { rowsHit.add(q.y); colsHit.add(q.x); });
   if (lvl > 0) { rowsHit.forEach(y => waves.push({ k: 'r', i: y, t0: now })); colsHit.forEach(x => waves.push({ k: 'c', i: x, t0: now })); }
-  sfx.thunder(); shakeBoard(); vibrate([60, 30, 120]);
+  if (lvl > 0) {                                                       // sky bolts: forks from the top edge down onto blocks all over the board
+    const pool = cine.cells.slice(), n = Math.min(pool.length, lvl === 2 ? 8 : 5);
+    for (let i = 0; i < n; i++) { const c = pool.splice((Math.random() * pool.length) | 0, 1)[0], tx = (c[0] + 0.5) * s, ty = (c[1] + 0.5) * s; cine.bolts.push(jag(tx + (Math.random() - 0.5) * s * 3, 0, tx, ty, s * 0.8, 9)); }
+  }
+  flashes.push({ t0: now, dur: 300, x: size / 2, y: size / 2, r: size * 1.5, rgb: '190,230,255' });   // the whole board lights up
+  sfx.megaStrike(cine.mode === 'lite' ? 0.6 : 1); shakeBoard(); vibrate([60, 30, 120, 40, 200]);
+  cineAt(T.destroy + 5 * 2 * cine.step, () => { if (cine.on && !calm()) shakeBoard(); }, false);
   cineAt(T.destroy + 380, () => { if (cine.on) { const q = cine.srcs[0]; flashes.push({ t0: performance.now(), dur: 420, x: (q.x + 0.5) * s, y: (q.y + 0.5) * s, r: size * 0.5, rgb: '150,220,255' }); sfx.zap(); ringFx((q.x + 0.5) * s, (q.y + 0.5) * s, size * 0.5, '#7be3ff'); } }, false);
 }
 function cineTick(t) {
@@ -199,9 +213,14 @@ function drawCine(c, t) {
       c.strokeStyle = 'rgba(70,170,255,' + (0.4 * a * fl) + ')'; c.lineWidth = s * 0.55; cine.bolts.forEach(p => strokePts(c, p));
       c.strokeStyle = 'rgba(235,250,255,' + a + ')'; c.lineWidth = Math.max(2, s * 0.14); cine.bolts.forEach(p => strokePts(c, p));
     }
-    if (u >= T.destroy && u < T.destroy + 520 && cine.links.length && !cine.still) {   // electricity hopping between the blocks being destroyed
-      const a = 1 - (u - T.destroy) / 520; c.strokeStyle = 'rgba(160,235,255,' + (0.9 * a) + ')'; c.lineWidth = Math.max(1.3, s * 0.07);
-      cine.links.forEach(l => { if (l[4] * 40 > u - T.destroy + 40) return; const x0 = (l[0] + 0.5) * s, y0 = (l[1] + 0.5) * s, x1 = (l[2] + 0.5) * s, y1 = (l[3] + 0.5) * s, mx = (x0 + x1) / 2 + (Math.random() - 0.5) * s * 0.5, my = (y0 + y1) / 2 + (Math.random() - 0.5) * s * 0.5; strokePts(c, [[x0, y0], [mx, my], [x1, y1]]); });
+    { const rr = (us - 40) / cine.step;                                  // shockwave front, in step with the blocks being destroyed
+      if (rr > 0 && rr < 15) {
+        const k2 = rr / 15; c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(185,236,255,' + (0.85 * (1 - k2)).toFixed(3) + ')'; c.lineWidth = s * (0.25 + 0.7 * (1 - k2));
+        c.beginPath(); c.arc(bx, by, rr * s, 0, 6.283); c.stroke(); c.globalCompositeOperation = 'source-over';
+      } }
+    if (u >= T.destroy && u < T.destroy + 800 && cine.links.length && !cine.still) {   // electricity spreading through the blocks being destroyed
+      const a = 1 - (u - T.destroy) / 800; c.strokeStyle = 'rgba(160,235,255,' + (0.9 * a) + ')'; c.lineWidth = Math.max(1.3, s * 0.07);
+      cine.links.forEach(l => { if (l[4] > u - T.destroy + 40) return; const x0 = (l[0] + 0.5) * s, y0 = (l[1] + 0.5) * s, x1 = (l[2] + 0.5) * s, y1 = (l[3] + 0.5) * s, mx = (x0 + x1) / 2 + (Math.random() - 0.5) * s * 0.5, my = (y0 + y1) / 2 + (Math.random() - 0.5) * s * 0.5; strokePts(c, [[x0, y0], [mx, my], [x1, y1]]); });
     }
   }
   c.restore();
@@ -214,6 +233,8 @@ function drawCine(c, t) {
     c.lineWidth = fs * 0.32; c.strokeStyle = 'rgba(20,110,255,.55)'; c.strokeText('LIGHTNING STRIKE!', 0, 0);
     c.lineWidth = fs * 0.14; c.strokeStyle = '#06204f'; c.strokeText('LIGHTNING STRIKE!', 0, 0);
     const g = c.createLinearGradient(0, -fs / 2, 0, fs / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#a8ecff'); g.addColorStop(1, '#3aa8ff'); c.fillStyle = g; c.fillText('LIGHTNING STRIKE!', 0, 0);
+    const sub = Math.max(10, Math.round(fs * 0.42)), sa = clamp01q((ta - 160) / 220); c.globalAlpha = clamp01q(ta / 120) * fade * sa;      // second line: what it did
+    c.font = 'italic 800 ' + sub + 'px system-ui, sans-serif'; c.lineWidth = sub * 0.3; c.strokeStyle = '#06204f'; c.strokeText('WHOLE BOARD CLEARED', 0, fs * 0.82); c.fillStyle = '#d8f6ff'; c.fillText('WHOLE BOARD CLEARED', 0, fs * 0.82);
     c.restore();
   }
 }

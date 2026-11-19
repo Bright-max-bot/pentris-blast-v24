@@ -136,12 +136,28 @@ Object.assign(sfx, {
   /** Rising electric charge. k scales the level (the short versus version is quieter). */
   charge(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, d = k < 1 ? 0.55 : 1.0;
-    sfxOsc(t, d, 70, 760, 'sawtooth', 0.15 * k, [250, 3200], d * 0.9); sfxNoise(t, d, 0.08 * k, 'bandpass', 400, 5200, 1.2);
+    sfxOsc(t, d, 70, 760, 'sawtooth', 0.15 * k, [250, 3200], d * 0.9); sfxOsc(t, d, 38, 150, 'sine', 0.08 * k, 0, d * 0.8); sfxNoise(t, d, 0.08 * k, 'bandpass', 400, 5200, 1.2);
     for (let i = 0; i < 7; i++) sfxNoise(t + d * (0.2 + 0.75 * Math.random()), 0.02, 0.1 * k, 'highpass', 4500);
   },
   thunder() {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
     sfxNoise(t, 0.09, 0.5, 'highpass', 2200); sfxNoise(t, 1.2, 0.5, 'lowpass', 2800, 70); sfxOsc(t, 0.9, 95, 30, 'sine', 0.6); sfxNoise(t + 0.18, 0.5, 0.2, 'lowpass', 900, 120);
+  },
+  /** The Lightning wipe: crack, sub boom, rolling thunder, a falling electric sweep and a crackling cascade that follows the shockwave. k scales the level. */
+  megaStrike(k) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, q = k === undefined ? 1 : k;
+    sfxNoise(t, 0.08, 0.42 * q, 'highpass', 2000);                                   // the crack
+    sfxOsc(t, 1.5, 92, 26, 'sine', 0.5 * q);                                         // sub boom
+    sfxNoise(t, 1.8, 0.38 * q, 'lowpass', 3200, 60);                                 // rolling thunder
+    sfxNoise(t + 0.22, 1.2, 0.18 * q, 'lowpass', 1100, 90);                          // distant echo
+    sfxOsc(t + 0.02, 0.55, 2600, 140, 'sawtooth', 0.12 * q, [6000, 400]);            // falling electric sweep
+    sfxOsc(t + 0.06, 0.9, 1500, 700, 'triangle', 0.04 * q);                          // shimmering tail
+    for (let i = 0; i < 14; i++) sfxNoise(t + 0.06 + i * 0.045 + Math.random() * 0.02, 0.025, (0.15 - i * 0.006) * q, 'highpass', 3500 + Math.random() * 3000);   // crackles along the shockwave
+  },
+  /** A soft rising chime once the board is clear, so the wipe ends on a clean note. */
+  wipeChime(k) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, q = k === undefined ? 1 : k;
+    [880, 1175, 1568].forEach((f, i) => sfxOsc(t + i * 0.09, 0.55, f, f * 1.003, 'sine', 0.08 * q, 0, 0.02));
   },
   zap() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.2, 0.25, 'highpass', 3000, 9000); sfxOsc(t, 0.16, 1800, 300, 'square', 0.1); }
 });

@@ -1,0 +1,8 @@
+This ZIP is cumulative: it includes the PWA files and the Lightning wipe (v2.8.3).
+1. In your project folder run:  git pull    (if it complains about src/template.html run: git checkout -- src/template.html   then git pull)
+2. Unzip this file INTO the project folder and choose "Replace" for existing files. Do not unzip into a new folder.
+3. Then:
+     git add .
+     git commit -m "v2.8.3: Lightning wipe clears the whole board"
+     git push
+Vercel redeploys by itself.

@@ -6,7 +6,7 @@ See CHANGELOG.md for the results of the migration run. Legend: PASS = executed a
 |---|---|---|
 | Build is byte-identical to original | `cmp dist/index.html original/index.html` | PASS |
 | Script parses | `npm run check` | PASS |
-| Scoring + special-block rules | `npm run test:unit` (15 tests) | PASS |
+| Scoring + special-block rules | `npm run test:unit` (18 tests) | PASS |
 | Offline gameplay, scoring, game over, restart | e2e (t_score, t_ui, t_streak, t_persist, t_spec*, ...) | see CHANGELOG |
 | Skins, animations, sounds (measured levels) | e2e (t_allskins, t_loud, t_anim282, ...) | see CHANGELOG |
 | Versus pairing, sync, reconnect (two local browsers) | e2e t_vs281, t_vs281b | see CHANGELOG |

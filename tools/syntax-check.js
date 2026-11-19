@@ -4,6 +4,8 @@ const fs = require('fs'), path = require('path'); const acorn = require('acorn')
 let bad = 0;   // parts are fragments of one shared scope, so only the assembled script is parsed
 const dist = path.join(__dirname, '..', 'dist', 'index.html');
 if (!fs.existsSync(dist)) { console.error('dist/index.html missing: run npm run build'); process.exit(1); }
-const html = fs.readFileSync(dist, 'utf8'), m = html.match(/<script>([\s\S]*)<\/script>\s*<\/body>/) || html.match(/<script>([\s\S]*?)<\/script>/);
-try { acorn.parse(m[1], { ecmaVersion: 2022 }); console.log('OK  dist script parses (' + m[1].length + ' chars)'); } catch (e) { bad++; const ln = m[1].slice(0, e.pos).split('\n').length; console.error('SYNTAX ERROR at script line ' + ln + ': ' + e.message); }
+const html = fs.readFileSync(dist, 'utf8'), scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]);
+// the page has a few tiny inline scripts (analytics stub, service worker registration) plus the game: parse every one
+let n = 0; for (const code of scripts) { try { acorn.parse(code, { ecmaVersion: 2022 }); n++; } catch (e) { bad++; console.error('SYNTAX ERROR at line ' + code.slice(0, e.pos).split('\n').length + ': ' + e.message); } }
+console.log((bad ? 'FAIL ' : 'OK  ') + n + ' of ' + scripts.length + ' inline scripts parse');
 process.exit(bad ? 1 : 0);

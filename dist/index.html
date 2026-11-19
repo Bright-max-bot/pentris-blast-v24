@@ -7,6 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
 <style>
 /* ==========================================================================
    Design tokens
@@ -1018,7 +1024,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.2', build: '2026-11-16' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.3', build: '2026-11-16' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -1648,12 +1654,28 @@ Object.assign(sfx, {
   /** Rising electric charge. k scales the level (the short versus version is quieter). */
   charge(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, d = k < 1 ? 0.55 : 1.0;
-    sfxOsc(t, d, 70, 760, 'sawtooth', 0.15 * k, [250, 3200], d * 0.9); sfxNoise(t, d, 0.08 * k, 'bandpass', 400, 5200, 1.2);
+    sfxOsc(t, d, 70, 760, 'sawtooth', 0.15 * k, [250, 3200], d * 0.9); sfxOsc(t, d, 38, 150, 'sine', 0.08 * k, 0, d * 0.8); sfxNoise(t, d, 0.08 * k, 'bandpass', 400, 5200, 1.2);
     for (let i = 0; i < 7; i++) sfxNoise(t + d * (0.2 + 0.75 * Math.random()), 0.02, 0.1 * k, 'highpass', 4500);
   },
   thunder() {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
     sfxNoise(t, 0.09, 0.5, 'highpass', 2200); sfxNoise(t, 1.2, 0.5, 'lowpass', 2800, 70); sfxOsc(t, 0.9, 95, 30, 'sine', 0.6); sfxNoise(t + 0.18, 0.5, 0.2, 'lowpass', 900, 120);
+  },
+  /** The Lightning wipe: crack, sub boom, rolling thunder, a falling electric sweep and a crackling cascade that follows the shockwave. k scales the level. */
+  megaStrike(k) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, q = k === undefined ? 1 : k;
+    sfxNoise(t, 0.08, 0.42 * q, 'highpass', 2000);                                   // the crack
+    sfxOsc(t, 1.5, 92, 26, 'sine', 0.5 * q);                                         // sub boom
+    sfxNoise(t, 1.8, 0.38 * q, 'lowpass', 3200, 60);                                 // rolling thunder
+    sfxNoise(t + 0.22, 1.2, 0.18 * q, 'lowpass', 1100, 90);                          // distant echo
+    sfxOsc(t + 0.02, 0.55, 2600, 140, 'sawtooth', 0.12 * q, [6000, 400]);            // falling electric sweep
+    sfxOsc(t + 0.06, 0.9, 1500, 700, 'triangle', 0.04 * q);                          // shimmering tail
+    for (let i = 0; i < 14; i++) sfxNoise(t + 0.06 + i * 0.045 + Math.random() * 0.02, 0.025, (0.15 - i * 0.006) * q, 'highpass', 3500 + Math.random() * 3000);   // crackles along the shockwave
+  },
+  /** A soft rising chime once the board is clear, so the wipe ends on a clean note. */
+  wipeChime(k) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, q = k === undefined ? 1 : k;
+    [880, 1175, 1568].forEach((f, i) => sfxOsc(t + i * 0.09, 0.55, f, f * 1.003, 'sine', 0.08 * q, 0, 0.02));
   },
   zap() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.2, 0.25, 'highpass', 3000, 9000); sfxOsc(t, 0.16, 1800, 300, 'square', 0.1); }
 });
@@ -3355,7 +3377,7 @@ function applySpecials(set, idx) {
 }
 /**
  * Pure: which cells go when the lines in rows/cols clear. occAt/spAt read the board; nothing is modified.
- * A special inside a cleared line activates exactly once: bomb = its 3 x 3 area, lightning = its whole row and column.
+ * A special inside a cleared line activates exactly once: bomb = its 3 x 3 area, lightning = the ENTIRE board (every block goes).
  * Specials swept up by another special's area are destroyed but do not chain, so the outcome is always the same.
  */
 function specialPlan(occAt, spAt, rows, cols) {
@@ -3367,7 +3389,7 @@ function specialPlan(occAt, spAt, rows, cols) {
     acts.push({ x, y, k: v });
     const add = (xx, yy) => { if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(yy * N + xx)) extra.add(yy * N + xx); };
     if (v === 1) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(x + dx, y + dy); }
-    else for (let i = 0; i < N; i++) { add(i, y); add(x, i); }
+    else for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) add(xx, yy);
   });
   return { base, extra, acts };
 }
@@ -3433,7 +3455,7 @@ const CINE_T = {
   full: { trans: 250, charge: 700, strike: 1450, destroy: 1500, recover: 1950, end: 2350 },
   lite: { trans: 100, charge: 250, strike: 650, destroy: 680, recover: 950, end: 1300 }
 };
-const cine = { on: false, mode: 'full', T: CINE_T.full, t0: 0, srcs: [], ev: [], arcs: [], arcT: 0, bolts: [], links: [], slowUntil: 0, block: false, zoom: 1, veil: 0, still: false };
+const cine = { cells: [], step: 42, on: false, mode: 'full', T: CINE_T.full, t0: 0, srcs: [], ev: [], arcs: [], arcT: 0, bolts: [], links: [], slowUntil: 0, block: false, zoom: 1, veil: 0, still: false };
 const cineVeil = $('cineVeil');
 const clamp01q = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const cineAt = (ms, fn, keep) => cine.ev.push({ at: ms, fn, keep: !!keep });
@@ -3442,15 +3464,23 @@ function cineStart(lights, cells, now) {
   if (cine.on) cineStop(true);
   const lite = mp.match || settings.fx === 0 || calm(), T = lite ? CINE_T.lite : CINE_T.full, src = lights[0];
   Object.assign(cine, { on: true, mode: lite ? 'lite' : 'full', T, t0: now, srcs: lights.slice(0, 3), ev: [], arcs: [], arcT: 0, bolts: [], links: [], slowUntil: 0, block: !lite, zoom: 1, veil: 0, still: calm() });
-  const sx = src.x, sy = src.y, dist = (c) => Math.abs(c[0] - sx) + Math.abs(c[1] - sy);
-  const inLine = cells.filter(c => c[0] === sx || c[1] === sy).sort((a, b) => dist(a) - dist(b));
-  clears.forEach(it => { if (it.t0 > 1e12) { const d = Math.min(9, dist([it.x, it.y])); it.t0 = now + T.destroy + d * (lite ? 22 : 40); } });
-  for (let i = 1; i < inLine.length && cine.links.length < 26; i++) {
-    const a = inLine[i - 1], b = inLine[i]; if (a[0] === b[0] || a[1] === b[1]) cine.links.push([a[0], a[1], b[0], b[1], dist(b)]);
+  const sx = src.x, sy = src.y, dist = c => Math.hypot(c[0] - sx, c[1] - sy), step = lite ? 22 : 42;
+  cine.cells = cells; cine.step = step;
+  clears.forEach(it => { if (it.t0 > 1e12) it.t0 = now + T.destroy + dist([it.x, it.y]) * step; });   // the wipe spreads outward from the Lightning Block
+  // electric web: every destroyed block is wired to the nearest block that is closer to the strike, so the current visibly spreads across the whole board
+  const sorted = cells.slice().sort((a, b) => dist(a) - dist(b)), cap = lite ? 18 : settings.fx === 2 ? 56 : 40;
+  for (let i = 1; i < sorted.length && cine.links.length < cap; i++) {
+    let best = 0, bd = 1e9; for (let j = 0; j < i; j++) { const d = Math.hypot(sorted[i][0] - sorted[j][0], sorted[i][1] - sorted[j][1]); if (d < bd) { bd = d; best = j; } }
+    const a = sorted[best], b = sorted[i]; cine.links.push([a[0], a[1], b[0], b[1], dist(b) * step]);
   }
+  if (!lite && !calm() && settings.fx > 0) for (let band = 0; band < 5; band++) cineAt(T.destroy + band * 2 * step, () => {   // crackling sparks follow the shockwave
+    const sz = view.cell; let n = 0;
+    cells.forEach(c => { const d = dist(c); if (d >= band * 2 && d < band * 2 + 2 && n < 14 && particles.length < CFG.MAX_PARTICLES) { n++; const ang = Math.random() * 6.283, v = sz * (0.12 + Math.random() * 0.22); particles.push({ x: (c[0] + 0.5) * sz, y: (c[1] + 0.5) * sz, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 0.12, d: 1.3, r: 0, vr: 0, life: 1, color: n % 2 ? '#7be3ff' : '#ffffff', sz: sz * (0.06 + Math.random() * 0.08), k: n % 2 ? 'streak' : 'dot', R: 0 }); } });
+  }, false);
   view.board.style.transformOrigin = ((sx + 0.5) / N * 100) + '% ' + ((sy + 0.5) / N * 100) + '%';
   cineAt(T.trans, () => sfx.charge(lite ? 0.45 : 1.0), false);
   cineAt(T.strike, () => cineStrike(), false);
+  cineAt(T.destroy + 5 * 2 * step + 60, () => sfx.wipeChime(lite ? 0.5 : 1), false);
   cineAt(T.recover, () => { cine.block = false; }, true);
 }
 function cineStrike() {
@@ -3477,7 +3507,13 @@ function cineStrike() {
   });
   const rowsHit = new Set(), colsHit = new Set(); cine.srcs.forEach(q => { rowsHit.add(q.y); colsHit.add(q.x); });
   if (lvl > 0) { rowsHit.forEach(y => waves.push({ k: 'r', i: y, t0: now })); colsHit.forEach(x => waves.push({ k: 'c', i: x, t0: now })); }
-  sfx.thunder(); shakeBoard(); vibrate([60, 30, 120]);
+  if (lvl > 0) {                                                       // sky bolts: forks from the top edge down onto blocks all over the board
+    const pool = cine.cells.slice(), n = Math.min(pool.length, lvl === 2 ? 8 : 5);
+    for (let i = 0; i < n; i++) { const c = pool.splice((Math.random() * pool.length) | 0, 1)[0], tx = (c[0] + 0.5) * s, ty = (c[1] + 0.5) * s; cine.bolts.push(jag(tx + (Math.random() - 0.5) * s * 3, 0, tx, ty, s * 0.8, 9)); }
+  }
+  flashes.push({ t0: now, dur: 300, x: size / 2, y: size / 2, r: size * 1.5, rgb: '190,230,255' });   // the whole board lights up
+  sfx.megaStrike(cine.mode === 'lite' ? 0.6 : 1); shakeBoard(); vibrate([60, 30, 120, 40, 200]);
+  cineAt(T.destroy + 5 * 2 * cine.step, () => { if (cine.on && !calm()) shakeBoard(); }, false);
   cineAt(T.destroy + 380, () => { if (cine.on) { const q = cine.srcs[0]; flashes.push({ t0: performance.now(), dur: 420, x: (q.x + 0.5) * s, y: (q.y + 0.5) * s, r: size * 0.5, rgb: '150,220,255' }); sfx.zap(); ringFx((q.x + 0.5) * s, (q.y + 0.5) * s, size * 0.5, '#7be3ff'); } }, false);
 }
 function cineTick(t) {
@@ -3534,9 +3570,14 @@ function drawCine(c, t) {
       c.strokeStyle = 'rgba(70,170,255,' + (0.4 * a * fl) + ')'; c.lineWidth = s * 0.55; cine.bolts.forEach(p => strokePts(c, p));
       c.strokeStyle = 'rgba(235,250,255,' + a + ')'; c.lineWidth = Math.max(2, s * 0.14); cine.bolts.forEach(p => strokePts(c, p));
     }
-    if (u >= T.destroy && u < T.destroy + 520 && cine.links.length && !cine.still) {   // electricity hopping between the blocks being destroyed
-      const a = 1 - (u - T.destroy) / 520; c.strokeStyle = 'rgba(160,235,255,' + (0.9 * a) + ')'; c.lineWidth = Math.max(1.3, s * 0.07);
-      cine.links.forEach(l => { if (l[4] * 40 > u - T.destroy + 40) return; const x0 = (l[0] + 0.5) * s, y0 = (l[1] + 0.5) * s, x1 = (l[2] + 0.5) * s, y1 = (l[3] + 0.5) * s, mx = (x0 + x1) / 2 + (Math.random() - 0.5) * s * 0.5, my = (y0 + y1) / 2 + (Math.random() - 0.5) * s * 0.5; strokePts(c, [[x0, y0], [mx, my], [x1, y1]]); });
+    { const rr = (us - 40) / cine.step;                                  // shockwave front, in step with the blocks being destroyed
+      if (rr > 0 && rr < 15) {
+        const k2 = rr / 15; c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(185,236,255,' + (0.85 * (1 - k2)).toFixed(3) + ')'; c.lineWidth = s * (0.25 + 0.7 * (1 - k2));
+        c.beginPath(); c.arc(bx, by, rr * s, 0, 6.283); c.stroke(); c.globalCompositeOperation = 'source-over';
+      } }
+    if (u >= T.destroy && u < T.destroy + 800 && cine.links.length && !cine.still) {   // electricity spreading through the blocks being destroyed
+      const a = 1 - (u - T.destroy) / 800; c.strokeStyle = 'rgba(160,235,255,' + (0.9 * a) + ')'; c.lineWidth = Math.max(1.3, s * 0.07);
+      cine.links.forEach(l => { if (l[4] > u - T.destroy + 40) return; const x0 = (l[0] + 0.5) * s, y0 = (l[1] + 0.5) * s, x1 = (l[2] + 0.5) * s, y1 = (l[3] + 0.5) * s, mx = (x0 + x1) / 2 + (Math.random() - 0.5) * s * 0.5, my = (y0 + y1) / 2 + (Math.random() - 0.5) * s * 0.5; strokePts(c, [[x0, y0], [mx, my], [x1, y1]]); });
     }
   }
   c.restore();
@@ -3549,6 +3590,8 @@ function drawCine(c, t) {
     c.lineWidth = fs * 0.32; c.strokeStyle = 'rgba(20,110,255,.55)'; c.strokeText('LIGHTNING STRIKE!', 0, 0);
     c.lineWidth = fs * 0.14; c.strokeStyle = '#06204f'; c.strokeText('LIGHTNING STRIKE!', 0, 0);
     const g = c.createLinearGradient(0, -fs / 2, 0, fs / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#a8ecff'); g.addColorStop(1, '#3aa8ff'); c.fillStyle = g; c.fillText('LIGHTNING STRIKE!', 0, 0);
+    const sub = Math.max(10, Math.round(fs * 0.42)), sa = clamp01q((ta - 160) / 220); c.globalAlpha = clamp01q(ta / 120) * fade * sa;      // second line: what it did
+    c.font = 'italic 800 ' + sub + 'px system-ui, sans-serif'; c.lineWidth = sub * 0.3; c.strokeStyle = '#06204f'; c.strokeText('WHOLE BOARD CLEARED', 0, fs * 0.82); c.fillStyle = '#d8f6ff'; c.fillText('WHOLE BOARD CLEARED', 0, fs * 0.82);
     c.restore();
   }
 }
@@ -3600,13 +3643,16 @@ function placePiece(i, gx, gy) {
     rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
     cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
     const plan = lines ? specialPlan((x, y) => !!grid[y][x], (x, y) => sp[y][x], rows, cols) : { extra: new Set(), acts: [] };
-    plan.acts.forEach(a => { plan.extra.forEach(k => { if (a.k === 1 ? Math.max(Math.abs((k % N) - a.x), Math.abs(((k / N) | 0) - a.y)) <= 1 : ((k % N) === a.x || ((k / N) | 0) === a.y)) addCell(k % N, (k / N) | 0, 60 + Math.max(Math.abs((k % N) - a.x), Math.abs(((k / N) | 0) - a.y)) * 35); }); });
+    plan.acts.forEach(a => { plan.extra.forEach(k => {                         // bomb: its 3 x 3 area; Lightning: every block on the board
+      const ex = k % N, ey = (k / N) | 0, cheb = Math.max(Math.abs(ex - a.x), Math.abs(ey - a.y));
+      if (a.k === 2) addCell(ex, ey, 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35)); else if (cheb <= 1) addCell(ex, ey, 60 + cheb * 35);
+    }); });
     const bombs = plan.acts.filter(a => a.k === 1), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0;
     let numSum = 0, filled = 0, sx = 0, sy = 0;
     doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; sx += (k % N) + 0.5; sy += ((k / N) | 0) + 0.5; });
     if (doomed.size) { cx = sx / doomed.size * view.cell; cy = sy / doomed.size * view.cell; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) filled++;
-    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size, bombs: bombs.length, lights: lights.length });
+    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, lights: lights.length });
     parts = sc.parts; total = sc.total;
     if (lines) {
       cleared = true; prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
@@ -3652,7 +3698,7 @@ function placePiece(i, gx, gy) {
   if (lines) {
     const say = () => {
       floatText('+' + total, cx, cy, '#f2b441', 30 + Math.min(lines, 4) * 6);
-      floatText(['', 'Good!', 'Great!', 'Excellent!', 'Amazing!', 'Unbelievable!'][Math.min(lines, 5)], cx, cy - view.cell * 1.15, '#ffffff', 24 + Math.min(lines, 4) * 3);
+      if (!hold) floatText(['', 'Good!', 'Great!', 'Excellent!', 'Amazing!', 'Unbelievable!'][Math.min(lines, 5)], cx, cy - view.cell * 1.15, '#ffffff', 24 + Math.min(lines, 4) * 3);   // the Lightning scene has its own headline
     };
     if (hold) cineAt(cine.T.strike + 120, say, true); else say();      // during the Lightning scene the numbers wait for the strike
   } else floatText('+' + total, (gx + p.w / 2) * view.cell, (gy + p.h / 2) * view.cell, total >= 100 ? '#f2b441' : '#ffffff', total >= 100 ? 24 : 18);
@@ -4577,7 +4623,7 @@ let oppZapT = 0;
 function oppSpecialFx(acts) {
   const cv = $('oppCv'), cls = acts.some(a => a.k === 2) ? 'zapL' : 'zapB';
   cv.classList.add(cls); clearTimeout(oppZapT); oppZapT = setTimeout(() => cv.classList.remove('zapL', 'zapB'), 450);
-  toast(mp.oppName + (cls === 'zapL' ? ' struck with a Lightning Block' : ' blew up a Bomb Block'));
+  toast(mp.oppName + (cls === 'zapL' ? ' wiped their board with a Lightning Block' : ' blew up a Bomb Block'));
 }
 
 /* ---------- versus dialog ---------- */
@@ -4759,6 +4805,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.8.3', t: 'Lightning wipe', items: ['A Lightning Block now clears the ENTIRE board when its line clears, not just its row and column', 'New full-board scene: sky bolts, an electric web that spreads to every block, a shockwave and a screen-wide flash', 'Bigger thunder with a falling electric sweep, crackles that follow the shockwave and a rising chime when the board is clear', 'The wipe pays +1000 plus any number bonuses; Perfect Clear is not awarded for it'] },
   { v: '2.8.2', t: 'Animation polish', items: ['Blocks land with a squash, rebound and settle; each skin family lands differently (soft skins jiggle, stone and cyber skins snap)', 'Completed lines glow, then twist and dissolve, with an impact flash and a ripple through the neighbouring blocks', 'Combo counter bounces harder at higher tiers and each new tier gets its own flash, ring and banner', 'Special blocks in the tray pulse; menu, game over, skin and achievement screens animate in', 'All of it follows Effects (Low/Normal/High) and reduced motion']},
   { v: '2.8.1', t: 'Special blocks', items: ['Rare Bomb Blocks: when their line clears they blast the 3 x 3 area around them for +500', 'Rare Lightning Blocks: when their line clears they strike the whole row and column for +1000, with a short cinematic scene', 'In versus both players are dealt the same specials, and a special that fires is replayed on the friend\'s board and shown with a short flash']},
   { v: '2.8.0', t: 'Skin identity', items: ['Every skin now has its own signature line-clear animation, placement effect, idle shimmer and sound set', 'Eclipse: a moon slides over a bright light, the corona blooms, flares rise and a burst of light ends it', 'Bombs take on the skin\'s colours and detonate with the skin\'s effect', 'Preview button on every skin shows its animation and sound on demand', 'Sound effects are now level-limited so busy moments stay comfortable'] },

@@ -5,7 +5,7 @@
  * Zero dependencies, deterministic. Parts are concatenated in file-name order into ONE scope (the same single IIFE the
  * game always had), so runtime behaviour is exactly the original's. Lines starting with "//#" or "/*#" are part headers
  * (documentation only) and are removed from the output.
- *   node build.js            build dist/index.html
+ *   node build.js            build dist/index.html and copy public/ into dist/
  *   node build.js --check    build and fail if dist/index.html is not up to date
  */
 const fs = require('fs'), path = require('path');
@@ -24,4 +24,6 @@ if (process.argv.includes('--check')) {
   console.log('dist/index.html is up to date'); process.exit(0);
 }
 fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, out);
+// static files (manifest, service worker, icons, .well-known) are copied as they are
+const PUB = path.join(ROOT, 'public'); if (fs.existsSync(PUB)) fs.cpSync(PUB, path.join(ROOT, 'dist'), { recursive: true });
 console.log('built dist/index.html (' + out.length + ' bytes)');

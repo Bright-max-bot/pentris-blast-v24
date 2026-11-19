@@ -21,7 +21,7 @@ with sync_playwright() as p:
     r=pg.evaluate("""()=>{const X=window.__s2; const spm={0:1}; return X.specialPlan(()=>true,(x,y)=>spm[y*8+x]|0,[0],[]).extra.size}""")
     chk('bomb at board corner stays inside the board', r==2, r)
     r=pg.evaluate("""()=>{const X=window.__s2; const spm={}; spm[3*8+7]=2; const pl=X.specialPlan(()=>true,(x,y)=>spm[y*8+x]|0,[3],[]); return [pl.extra.size,pl.acts.length]}""")
-    chk('lightning plan adds the whole column', r==[7,1], r)
+    chk('lightning plan adds every other block on the board (64 - 8 line cells)', r==[56,1], r)
     r=pg.evaluate("""()=>{const X=window.__s2; const spm={}; spm[3*8+7]=2; spm[3*8+2]=1; return X.specialPlan(()=>true,(x,y)=>spm[y*8+x]|0,[3],[]).acts.length}""")
     chk('two specials in one line each activate once', r==2, r)
     r=pg.evaluate("""()=>{const X=window.__s2; const spm={}; spm[3*8+7]=2; return X.specialPlan(()=>true,(x,y)=>spm[y*8+x]|0,[],[]).acts.length}""")
@@ -37,11 +37,11 @@ with sync_playwright() as p:
     r=place(pg,{'grid':g2,'k':1},4,7)
     # cleared: row 7 (8 cells incl placed) + (3,6),(4,6),(5,6) = 3 extra. score = 10 piece + 100 + 500
     chk('bomb: extra blocks cleared, grid shows 3x3 gone', r['grid'][6]=='00000000' and r['grid'][5]=='00011100' and r['grid'][4]=='00011100' , r)
-    # lightning completing row 7 at x=4: column 4 cleared and row cleared
+    # lightning completing row 7 at x=4: the ENTIRE board is wiped
     g3=['....#...','....#...','.#..#...','....#...','....#.#.','........','........','####.###']
     r=place(pg,{'grid':g3,'k':2},4,7)
-    chk('lightning: whole column 4 gone, other blocks stay', all(row[4]=='0' for row in r['grid']) and r['grid'][2][1]=='1' and r['grid'][4][6]=='1', r['grid'])
-    chk('lightning score = 10 + 100 + 1000', r['score']==1110, r['score'])
+    chk('lightning: every block on the board is gone', all(set(row)=={'0'} for row in r['grid']), r['grid'])
+    chk('lightning score = 10 + 100 + 1000 (no Perfect Clear bonus for a wipe)', r['score']==1110, r['score'])
     chk('cinematic started in solo', r['n']==True, r['n'])
     pg.wait_for_timeout(100)
     r2=pg.evaluate("({blk:window.__s2.cine.block, on:window.__s2.cine.on})")
