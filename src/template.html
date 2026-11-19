@@ -137,6 +137,30 @@
     <div class="eyebrow" id="oTitle">Game over</div>
     <div class="over-score" id="oScore">0</div>
     <div class="new-best" id="oNew" hidden>New best score</div>
+    <section class="revive-offer" id="reviveOffer" hidden aria-live="polite">
+      <div class="revive-heading">SECOND CHANCE</div>
+      <p>Clear the board and continue your run.</p>
+      <button class="btn revive-btn" id="reviveBtn" type="button">
+        <span class="revive-play" aria-hidden="true">▶</span>
+        <span>WATCH AD TO REVIVE</span>
+        <span class="revive-time" id="reviveCountdown">5</span>
+      </button>
+      <div class="revive-timer" aria-hidden="true"><i id="reviveTimerBar"></i></div>
+      <p class="revive-foot" id="reviveFoot">One revive per run</p>
+    </section>
+    <div class="revive-test" id="reviveTestPanel" hidden role="dialog" aria-modal="true" aria-label="Rewarded ad test simulation">
+      <div class="revive-test-card">
+        <div class="revive-test-label">DEVELOPER TEST AD</div>
+        <h3>Rewarded Ad Simulation</h3>
+        <p>This is a local development test. No real ad is being shown.</p>
+        <div class="revive-test-actions">
+          <button class="btn primary" id="reviveTestReward" type="button">Simulate completed ad + reward</button>
+          <button class="btn" id="reviveTestNoReward" type="button">Complete without reward</button>
+          <button class="btn" id="reviveTestFail" type="button">Simulate ad failure</button>
+          <button class="btn" id="reviveTestClose" type="button">Close ad early</button>
+        </div>
+      </div>
+    </div>
     <p id="oNote" hidden></p>
     <dl class="rows">
       <div id="oOppRow" hidden><dt id="oOppLabel">Friend</dt><dd id="oOpp">0</dd></div>

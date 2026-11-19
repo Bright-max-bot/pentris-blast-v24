@@ -1,3 +1,11 @@
+## 2.8.6 - Rewarded revive system
+
+- Solo Game Over has a 5-second window to start a rewarded revive.
+- A verified reward clears the full 8×8 board and resumes the same run, preserving score and run progress.
+- One revive per run; multiplayer excluded.
+- Local-only developer simulation supports reward, no reward, failure and early-close testing.
+- Real rewarded ads are not configured yet; provider remains unavailable until the Google rewarded-web setup is completed.
+
 ## 2.8.5 - Settings, scoring, bomb variants and Legendary Cat overhaul
 - Settings now hide difficulty (adaptive remains selected), effects intensity (High remains active), advanced relay controls and local backup/status controls. Automatic saving and relay networking remain in place.
 - Updated the synthesized background loop with a brighter, bouncy arcade-pop melody and a deterministic repeating hook.

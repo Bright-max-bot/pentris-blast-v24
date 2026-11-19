@@ -157,6 +157,7 @@ function gameOver() {
     return;
   }
   renderOver();
+  beginReviveOffer();
 }
 /** Fills and shows the end-of-game card for solo games and versus matches. */
 let ovRaf = 0;
@@ -206,12 +207,13 @@ function resetBoardState() {
   layout(); updateHud(); animateTrayIn(); kick();
 }
 function startGame() {
-  resetBoardState(); state = 'play';
+  resetReviveRun(); resetBoardState(); state = 'play';
   $('menu').hidden = true; $('over').hidden = true;
   initAudio(); startMusic(); Store.touch(true);
 }
 function restoreSession(saved) {
   const sv = validateSession(saved); if (!sv) return false;
+  resetReviveRun();
   grid = sv.grid.map(r => r.slice()); nums = sv.nums.map(r => r.slice());
   sp = Array.isArray(sv.sp) && sv.sp.length === N && sv.sp.every(r => Array.isArray(r) && r.length === N && r.every(v => v === 0 || v === 1 || v === 2)) ? sv.sp.map(r => r.slice()) : Array.from({ length: N }, () => Array(N).fill(0));
   spawn.n = nn(sv.spawn && sv.spawn.n); spawn.last = sv.spawn && Number.isFinite(+sv.spawn.last) ? +sv.spawn.last : -9; cineStop(false);
