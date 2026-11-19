@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="a947fdb4a0a7">
+<meta name="pb-build" content="b6b090c055ac">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -640,6 +640,25 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 #updBar .upd-msg { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.35; }
 #updBar .upd-msg small { display: block; font-weight: 500; color: var(--muted, #9aa3b2); font-size: 11.5px; }
 @media (prefers-reduced-motion: reduce) { #updBar { transition: none; transform: translate(-50%, 0); } }
+.revive-offer { margin: 12px 0 16px; padding: 14px; border: 1px solid rgba(242,180,65,.38); border-radius: 14px; background: linear-gradient(135deg, rgba(242,180,65,.11), rgba(91,141,239,.08)); }
+.revive-heading { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .17em; }
+.revive-offer > p { color: var(--muted); font-size: 12px; margin: 5px 0 10px; }
+.revive-btn { width: 100%; min-height: 48px; background: var(--s2); border-color: rgba(242,180,65,.5); font-weight: 800; letter-spacing: .02em; gap: 8px; }
+.revive-btn:disabled { opacity: .55; }
+.revive-play { color: var(--accent); font-size: 13px; }
+.revive-time { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 7px; background: rgba(242,180,65,.15); color: var(--accent); font: 700 13px var(--mono); }
+.revive-timer { height: 3px; margin-top: 8px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.revive-timer i { display: block; height: 100%; width: 100%; transform-origin: left center; background: var(--accent); transition: transform .06s linear; }
+.revive-foot { font-size: 10px !important; margin: 7px 0 0 !important; }
+.revive-offer.expired { opacity: 0; transform: translateY(-5px); transition: opacity .18s, transform .18s; pointer-events: none; }
+.revive-test { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(5,7,10,.88); backdrop-filter: blur(8px); }
+.revive-test-card { width: min(360px, 100%); padding: 20px; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; text-align: center; box-shadow: 0 18px 60px rgba(0,0,0,.45); }
+.revive-test-label { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+.revive-test-card h3 { margin: 8px 0; font-size: 19px; }
+.revive-test-card p { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+.revive-test-actions { display: flex; flex-direction: column; gap: 8px; }
+.revive-test-actions .btn { width: 100%; min-height: 42px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .revive-offer.expired { transition: none; } }
 </style>
 </head>
 <body>
@@ -761,6 +780,30 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
     <div class="eyebrow" id="oTitle">Game over</div>
     <div class="over-score" id="oScore">0</div>
     <div class="new-best" id="oNew" hidden>New best score</div>
+    <section class="revive-offer" id="reviveOffer" hidden aria-live="polite">
+      <div class="revive-heading">SECOND CHANCE</div>
+      <p>Clear the board and continue your run.</p>
+      <button class="btn revive-btn" id="reviveBtn" type="button">
+        <span class="revive-play" aria-hidden="true">▶</span>
+        <span>WATCH AD TO REVIVE</span>
+        <span class="revive-time" id="reviveCountdown">5</span>
+      </button>
+      <div class="revive-timer" aria-hidden="true"><i id="reviveTimerBar"></i></div>
+      <p class="revive-foot" id="reviveFoot">One revive per run</p>
+    </section>
+    <div class="revive-test" id="reviveTestPanel" hidden role="dialog" aria-modal="true" aria-label="Rewarded ad test simulation">
+      <div class="revive-test-card">
+        <div class="revive-test-label">DEVELOPER TEST AD</div>
+        <h3>Rewarded Ad Simulation</h3>
+        <p>This is a local development test. No real ad is being shown.</p>
+        <div class="revive-test-actions">
+          <button class="btn primary" id="reviveTestReward" type="button">Simulate completed ad + reward</button>
+          <button class="btn" id="reviveTestNoReward" type="button">Complete without reward</button>
+          <button class="btn" id="reviveTestFail" type="button">Simulate ad failure</button>
+          <button class="btn" id="reviveTestClose" type="button">Close ad early</button>
+        </div>
+      </div>
+    </div>
     <p id="oNote" hidden></p>
     <dl class="rows">
       <div id="oOppRow" hidden><dt id="oOppLabel">Friend</dt><dd id="oOpp">0</dd></div>
@@ -1050,7 +1093,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.5', build: '2026-11-19' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.6', build: '2026-11-19' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -3835,6 +3878,7 @@ function gameOver() {
     return;
   }
   renderOver();
+  beginReviveOffer();
 }
 /** Fills and shows the end-of-game card for solo games and versus matches. */
 let ovRaf = 0;
@@ -3884,12 +3928,13 @@ function resetBoardState() {
   layout(); updateHud(); animateTrayIn(); kick();
 }
 function startGame() {
-  resetBoardState(); state = 'play';
+  resetReviveRun(); resetBoardState(); state = 'play';
   $('menu').hidden = true; $('over').hidden = true;
   initAudio(); startMusic(); Store.touch(true);
 }
 function restoreSession(saved) {
   const sv = validateSession(saved); if (!sv) return false;
+  resetReviveRun();
   grid = sv.grid.map(r => r.slice()); nums = sv.nums.map(r => r.slice());
   sp = Array.isArray(sv.sp) && sv.sp.length === N && sv.sp.every(r => Array.isArray(r) && r.length === N && r.every(v => v === 0 || v === 1 || v === 2)) ? sv.sp.map(r => r.slice()) : Array.from({ length: N }, () => Array(N).fill(0));
   spawn.n = nn(sv.spawn && sv.spawn.n); spawn.last = sv.spawn && Number.isFinite(+sv.spawn.last) ? +sv.spawn.last : -9; cineStop(false);
@@ -4881,6 +4926,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.8.6', t: 'Rewarded revive', items: ['Solo Game Over offers a 5-second opportunity to initiate a rewarded revive in configured ad builds', 'A verified reward clears the full 8 x 8 board and continues the same run with score preserved', 'Local-only developer test simulation for reward, no reward, failure and early close', 'One revive maximum per Solo run; multiplayer is excluded'] },
   { v: '2.8.4', t: 'Update prompt', items: ['When a new version is published, a small bar offers Reload on the menu or game-over screen', 'It never interrupts a game or a versus match, and Later hides it for the visit'] },
   { v: '2.8.3', t: 'Lightning wipe', items: ['A Lightning Block now clears the ENTIRE board when its line clears, not just its row and column', 'New full-board scene: sky bolts, an electric web that spreads to every block, a shockwave and a screen-wide flash', 'Bigger thunder with a falling electric sweep, crackles that follow the shockwave and a rising chime when the board is clear', 'The wipe pays +1000 plus any number bonuses; Perfect Clear is not awarded for it'] },
   { v: '2.8.2', t: 'Animation polish', items: ['Blocks land with a squash, rebound and settle; each skin family lands differently (soft skins jiggle, stone and cyber skins snap)', 'Completed lines glow, then twist and dissolve, with an impact flash and a ripple through the neighbouring blocks', 'Combo counter bounces harder at higher tiers and each new tier gets its own flash, ring and banner', 'Special blocks in the tray pulse; menu, game over, skin and achievement screens animate in', 'All of it follows Effects (Low/Normal/High) and reduced motion']},
@@ -5423,6 +5469,110 @@ if (upd.build) {
   setInterval(() => updCheck(true), 30 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(false); });
 }
+/* ==========================================================================
+   Rewarded revive system. Test simulation is restricted to localhost and an
+   explicit query flag. The production adapter is intentionally unavailable until
+   a real rewarded-web provider is configured.
+   ========================================================================== */
+const REVIVE_DURATION_MS = 5000;
+const REVIVE_TEST_MODE = ['localhost', '127.0.0.1', '::1'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('pbReviveTest') === '1';
+const revive = { used: false, offer: false, requested: false, deadline: 0, raf: 0, test: false, run: 0, timer: 0 };
+function resetReviveRun() {
+  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
+  revive.used = false; revive.offer = false; revive.requested = false; revive.deadline = 0; revive.test = false; revive.run++;
+  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
+  $('reviveOffer').classList.remove('expired');
+}
+/** Provider boundary: connect a real rewarded-web ad SDK here after account/inventory setup. */
+const rewardedAdProvider = Object.freeze({
+  ready: () => false,
+  show: async () => ({ rewarded: false, reason: 'provider-not-configured' })
+});
+function reviveAvailable() { return REVIVE_TEST_MODE || rewardedAdProvider.ready(); }
+function beginReviveOffer() {
+  resetReviveOfferOnly();
+  if (mp.match || revive.used || !reviveAvailable()) return;
+  revive.offer = true; revive.deadline = performance.now() + REVIVE_DURATION_MS;
+  $('reviveOffer').hidden = false;
+  $('reviveTestPanel').hidden = true;
+  if (REVIVE_TEST_MODE) $('reviveFoot').textContent = 'LOCAL TEST MODE • no real ad';
+  else $('reviveFoot').textContent = 'One revive per run';
+  updateReviveTimer();
+  revive.timer = setInterval(updateReviveTimer, 40);
+}
+function resetReviveOfferOnly() {
+  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
+  revive.offer = false; revive.requested = false;
+  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
+}
+function updateReviveTimer() {
+  if (!revive.offer || revive.requested) { clearInterval(revive.timer); return; }
+  const left = Math.max(0, revive.deadline - performance.now());
+  const seconds = Math.ceil(left / 1000);
+  $('reviveCountdown').textContent = String(seconds);
+  $('reviveTimerBar').style.transform = 'scaleX(' + Math.max(0, left / REVIVE_DURATION_MS) + ')';
+  if (left <= 0) {
+    revive.offer = false; clearInterval(revive.timer);
+    const el = $('reviveOffer'); el.classList.add('expired');
+    setTimeout(() => { el.hidden = true; el.classList.remove('expired'); }, 190);
+  }
+}
+async function requestRevive() {
+  if (!revive.offer || revive.requested || revive.used || state !== 'over' || mp.match || performance.now() > revive.deadline) return;
+  revive.requested = true; clearInterval(revive.timer);
+  $('reviveBtn').disabled = true;
+  $('reviveCountdown').textContent = '…';
+  const runId = revive.run;
+  if (REVIVE_TEST_MODE) {
+    revive.test = true;
+    $('reviveTestPanel').hidden = false;
+    return;
+  }
+  const result = await rewardedAdProvider.show();
+  if (runId !== revive.run || state !== 'over') return;
+  if (result && result.rewarded) acceptReviveReward(runId, 'provider');
+  else failRevive(result && result.reason);
+}
+function acceptReviveReward(runId, source) {
+  if (source === 'test' && (!REVIVE_TEST_MODE || !revive.test)) return;
+  if (source !== 'test' && source !== 'provider') return;
+  if (runId !== revive.run || revive.used || state !== 'over' || mp.match || !revive.requested) return;
+  revive.used = true; revive.offer = false; revive.requested = false;
+  clearInterval(revive.timer); $('reviveTestPanel').hidden = true;
+  const now = performance.now(), old = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) {
+    old.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x] });
+  }
+  newBoard();
+  clears = old.map((c, i) => ({ x: c.x, y: c.y, color: c.color, t0: now + Math.max(c.x, c.y) * 18 + i % 3 * 20 }));
+  waves = []; flashes = []; fxAnims = []; texts = []; bd = null; pops.fill(0); ripT.fill(0);
+  particles = []; flyers = [];
+  if (!calm() && settings.fx > 0) old.slice(0, CFG.MAX_PARTICLES / 2).forEach(c => burst(c.x, c.y, c.color, 2));
+  ringFx(view.size / 2, view.size / 2, view.size * .48, '#f2b441');
+  floatText('SECOND CHANCE', view.size / 2, view.size / 2, '#f2b441', 30);
+  combo = 0; snap = null; aim = null; state = 'play';
+  $('over').hidden = true; $('reviveOffer').hidden = true; $('reviveBtn').disabled = false;
+  stopMusic(); initAudio(); startMusic(); updateHud(); refreshTray(); drawNext(); renderPw(); layout(); kick(950);
+  toast('Revived! Board cleared');
+  vibrate([45, 25, 90]);
+  Store.touch(true);
+  scheduleDeadCheck();
+}
+function failRevive(reason) {
+  revive.requested = false; revive.offer = false; revive.used = true;
+  $('reviveTestPanel').hidden = true; $('reviveOffer').hidden = true;
+  $('reviveBtn').disabled = false;
+  if (reason === 'closed') toast('Ad closed. Revive not earned');
+  else if (reason === 'failed') toast('Ad failed. Revive not earned');
+  else if (reason === 'no-reward') toast('Reward not earned. Game over');
+  else toast('Rewarded ad unavailable');
+}
+$('reviveBtn').addEventListener('click', requestRevive);
+$('reviveTestReward').addEventListener('click', () => acceptReviveReward(revive.run, 'test'));
+$('reviveTestNoReward').addEventListener('click', () => failRevive('no-reward'));
+$('reviveTestFail').addEventListener('click', () => failRevive('failed'));
+$('reviveTestClose').addEventListener('click', () => failRevive('closed'));
 })();
 </script>
 </body>
