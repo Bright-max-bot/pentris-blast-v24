@@ -1,22 +1,15 @@
-## 2.8.6 - Rewarded revive system
-
-- Solo Game Over has a 5-second window to start a rewarded revive.
-- A verified reward clears the full 8×8 board and resumes the same run, preserving score and run progress.
-- One revive per run; multiplayer excluded.
-- Local-only developer simulation supports reward, no reward, failure and early-close testing.
-- Real rewarded ads are not configured yet; provider remains unavailable until the Google rewarded-web setup is completed.
-
-## 2.8.5 - Settings, scoring, bomb variants and Legendary Cat overhaul
-- Settings now hide difficulty (adaptive remains selected), effects intensity (High remains active), advanced relay controls and local backup/status controls. Automatic saving and relay networking remain in place.
-- Updated the synthesized background loop with a brighter, bouncy arcade-pop melody and a deterministic repeating hook.
-- Added Cross Bomb and Mega Bomb special-block variants alongside the existing Standard Bomb and Lightning Block. Their distinct clear patterns, visuals, scores and sound effects are carried in the existing special-cell state and versus snapshots.
-- Increased Perfect Clear reward to 1,500 points; existing line-clear and combo scoring remain intact, with variant-specific bomb awards.
-- Added the Legendary Cat Meme skin, the Certified Cat Legend challenge (x10 combo plus a Perfect Clear in one game), and two new bomb-variant challenges.
-- Updated About page special-block descriptions, Perfect Clear score, automatic-save wording, and the art/effects/sound credit to Liam - PB.Developer.
-- Validation: 22/22 unit tests passed; all source JavaScript files passed `node --check`; `node build.js --check` passed. Browser E2E and real online multiplayer tests were not run in this environment.
-- Rebuilt dist from src.
-
 # Changelog
+
+## 2.9.0 - Bomb variants, Block Blast scoring, Legend Cat, music
+- **Settings**: Difficulty, Effects intensity, "Saved on this device", Backup and both relay rows are hidden but still in the page. Difficulty is forced to Auto (adaptive) and Effects to High (also for old saves). The Reset progress row was not touched.
+- **Bomb variants**: Cross Bomb (its row and column), X Bomb (both diagonals), Mega Bomb (5 x 5) next to the 3 x 3 Bomb and Lightning. Points per kind: 500 / 700 / 700 / 1200, Lightning 1500. Own sprite, glow, blast effect and sound each. Shared pure `bombReach`. Frequency table in `SPECIAL.table` (balance not play-tested at scale).
+- **Multiplayer protocol**: the `sx` special list changed from `cell*4+kind` to `cell*8+kind`. Players on different versions can disagree on special blocks until the next snapshot.
+- **Scoring (Block Blast style)**: lines pay `50*n*(n+1)` (100/300/600/1000/1500/2100), perfect clear 2000, a streak survives 3 placements without a clear (shield saves it on the 3rd), HUD shows "N left". Block Blast publishes no official numbers, so this is a documented design in that spirit, not a copy.
+- **Legend Cat**: one Legendary skin (crown, pixel shades, smirk) replaces Loaf/Box/Side-Eye/Spooked/Zoomies. Own clear animation (golden shockwave, crown, dropping shades, confetti), new particle shapes, meme captions, bass-drop meow, new sound set. Unlock: x10 streak (k1). Anyone who owned an old cat gets Legend Cat.
+- **Music**: new 118 BPM A-minor loop (bass, kick, hats, arp, pad, lead hook). **Menu**: letters drop in, BLAST shimmers, glow behind the logo, pulsing Play.
+- **Challenges**: six new special-block challenges (Boom, Variety pack, Mega boom, Storm chaser, Collector, Three-peat).
+- Tests: unit 22/22; new `t_variants.py`; `t_cats.py` rewritten; score/streak/lightning/spec/persist/ui/dev tests updated for the new rules.
+- Not verified: how it looks and sounds on a real phone, whether the music is to your taste, balance of bomb frequency and the new scoring over long play.
 
 ## 2.8.4 - Update prompt
 - When a new version is deployed, a small bar ("Version X is ready", **Later** / **Reload**) appears on the menu or game-over screen. It is held back during a game and during a versus match, "Later" hides it for the visit (per build), and Reload saves first.

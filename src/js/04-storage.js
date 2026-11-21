@@ -28,14 +28,18 @@ function migrate(raw) {
   out.xp = nn(raw.xp !== undefined ? raw.xp : pf.xp); out.best = nn(raw.best);
   out.unlocked = Object.assign({ classic: true }, flags(raw.unlocked)); out.chal = flags(raw.chal);
   out.cbest = {}; if (raw.cbest && typeof raw.cbest === 'object') Object.keys(raw.cbest).forEach(k => { if (ID_RE.test(k)) out.cbest[k] = nn(raw.cbest[k]); });
+  const OLD_CATS = ['loaf', 'catbox', 'judgy', 'spooked', 'zoomies'];          // 2.9.0: the five cat skins became one Legend Cat; anyone who owned one keeps the new one
+  if (OLD_CATS.some(id => out.unlocked[id])) out.unlocked.megacat = true;
+  OLD_CATS.forEach(id => { delete out.unlocked[id]; });
+  if (OLD_CATS.includes(raw.skin)) raw.skin = 'megacat';
   out.skin = typeof raw.skin === 'string' && out.unlocked[raw.skin] ? raw.skin : 'classic';
   const bool = (k) => (typeof se[k] === 'boolean' ? se[k] : D[k]);
   out.settings = { music: bool('music'), sfx: bool('sfx'), vibration: bool('vibration'), calm: bool('calm'),
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
     name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
     sfxVol: Number.isFinite(+se.sfxVol) && se.sfxVol !== null ? Math.max(0, Math.min(1, +se.sfxVol)) : D.sfxVol, shake: bool('shake'),
-    fx: 2, // v2.8.5: effects stay on High; control is intentionally hidden
-    relay: true, detail: bool('detail'), diff: 'auto' }; // adaptive difficulty remains selected; control is intentionally hidden
+    fx: 2,                                           // the Effects setting is hidden: always High
+    relay: true, detail: bool('detail'), diff: 'auto' };                                  // the Difficulty setting is hidden: always Auto (adaptive)
   // player rating for the adaptive dealer; older saves are estimated from their recent scores, a little on the gentle side
   if (raw.skill && Number.isFinite(+raw.skill.r)) out.skill = { r: Math.max(0, Math.min(1, +raw.skill.r)) };
   else { const h = out.hist, avg = h.length ? h.reduce((a, b) => a + b, 0) / h.length : 0; out.skill = { r: h.length >= 3 ? Math.max(0.06, Math.min(0.45, Math.sqrt(Math.max(0, avg - 250) / 3500) * 0.8)) : 0.06 }; }

@@ -29,7 +29,7 @@ with sync_playwright() as p:
     A.evaluate("window.__t.deliver({t:'rq'})") if False else None
     A.evaluate("window.__t.onWire(JSON.stringify({t:'rq'}))")
     msgs=[json.loads(m) for m in A.evaluate("window.__log")]; sn=[m for m in msgs if m['t']=='sn']
-    chk('snapshot includes the special list', sn and (7*8+4)*4+2 in sn[0].get('sx'), sn[:1])
+    chk('snapshot includes the special list', sn and (7*8+4)*8+2 in sn[0].get('sx'), sn[:1])
     B.evaluate("(m)=>window.__t.deliver(m)",sn[0])
     chk('snapshot restores friend specials', '60' in B.evaluate("window.__t.mp.opp.sp"), B.evaluate("window.__t.mp.opp.sp"))
     # lite scene in versus: input never blocked

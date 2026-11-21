@@ -42,7 +42,7 @@ with sync_playwright() as p:
     r=E("PB.dev.unlockAllSkins()"); ok('unlock all skins', E("window.__t.SKINS.every(k=>window.__t.prog.unlocked[k.id])"), r)
     pg.wait_for_timeout(1200); load(); ok('all skins persist', E("window.__t.SKINS.every(k=>window.__t.prog.unlocked[k.id])"))
     r=E("PB.dev.unlockAllAchievements()"); ok('unlock all achievements', E("window.__t.CHALLENGES.every(c=>window.__t.prog.chal[c.id])"), r)
-    ok('lists + state + stats', E("PB.dev.listAchievements().length>10 && PB.dev.listSkins().length===48 && PB.dev.getGameState().screen && PB.dev.getPlayerStats().stats.games===7"))
+    ok('lists + state + stats', E("PB.dev.listAchievements().length>10 && PB.dev.listSkins().length===44 && PB.dev.getGameState().screen && PB.dev.getPlayerStats().stats.games===7"))
     E("PB.dev.help()")
     # blocked in versus
     E("window.__s.startMatch(5)"); r=E("PB.dev.unlockSkin('neon')"); ok('refused during versus', not r['ok'] and 'versus' in r['message'])

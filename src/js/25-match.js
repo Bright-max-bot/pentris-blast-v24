@@ -122,7 +122,7 @@ function drawOpp() {
     c.fillStyle = ch === '.' ? '#1c2129' : (PALETTE[ch.charCodeAt(0) - 48] || '#888');
     c.fillRect(x * s + 0.6, y * s + 0.6, s - 1.2, s - 1.2);
     const k = ch === '.' ? 0 : (mp.opp.sp || {})[y * N + x];
-    if (k) { c.fillStyle = k === 2 ? '#9ff0ff' : k === 3 ? '#ffe28a' : k === 4 ? '#dba2ff' : '#ff7a2e'; c.beginPath(); c.arc((x + 0.5) * s, (y + 0.5) * s, s * 0.22, 0, 7); c.fill(); }
+    if (k) { c.fillStyle = k === 2 ? '#9ff0ff' : SP_INFO[k] ? SP_INFO[k].col : '#ff7a2e'; c.beginPath(); c.arc((x + 0.5) * s, (y + 0.5) * s, s * 0.22, 0, 7); c.fill(); }
   }
 }
 /** The friend's special block went off: a quick matching flash on their board (the result itself is already in their shadow board). */
@@ -130,7 +130,7 @@ let oppZapT = 0;
 function oppSpecialFx(acts) {
   const cv = $('oppCv'), cls = acts.some(a => a.k === 2) ? 'zapL' : 'zapB';
   cv.classList.add(cls); clearTimeout(oppZapT); oppZapT = setTimeout(() => cv.classList.remove('zapL', 'zapB'), 450);
-  const kinds = acts.map(a => a.k); const detail = kinds.includes(2) ? ' used a Lightning Block' : kinds.includes(4) ? ' detonated a Mega Bomb' : kinds.includes(3) ? ' triggered a Cross Bomb' : ' detonated a Bomb Block'; toast(mp.oppName + detail);
+  const b = acts.find(a => a.k !== 2); toast(mp.oppName + (cls === 'zapL' ? ' wiped their board with a Lightning Block' : ' set off a ' + (SP_INFO[b ? b.k : 1] || SP_INFO[1]).name + ' Block'));
 }
 
 /* ---------- versus dialog ---------- */

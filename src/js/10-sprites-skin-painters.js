@@ -39,6 +39,23 @@ function catHead(g, s, c, spiky) {
   } else roundRect(g, 1.5, s * 0.17, s - 3, s * 0.8, s * 0.3);
   g.fillStyle = gr; g.fill(); g.stroke();
 }
+/** A little gold crown. w is its width; (cx, cy) is its centre when given, otherwise it is drawn around the origin. */
+function catCrown(g, w, cx, cy) {
+  g.save(); if (cx !== undefined) g.translate(cx, cy); const h = w * 0.62;
+  g.beginPath(); g.moveTo(-w / 2, h / 2); g.lineTo(-w / 2, -h * 0.1); g.lineTo(-w * 0.25, h * 0.15); g.lineTo(0, -h / 2); g.lineTo(w * 0.25, h * 0.15); g.lineTo(w / 2, -h * 0.1); g.lineTo(w / 2, h / 2); g.closePath();
+  const gr = g.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#fff0a0'); gr.addColorStop(0.5, '#ffc928'); gr.addColorStop(1, '#c98a00');
+  g.fillStyle = gr; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1, w * 0.06); g.strokeStyle = '#7a4d00'; g.stroke();
+  [['#ff4d6d', 0], ['#5ee7ff', -w * 0.3], ['#5ee7ff', w * 0.3]].forEach(([col, dx]) => { g.fillStyle = col; g.beginPath(); g.arc(dx, h * 0.22, w * 0.06, 0, 7); g.fill(); });
+  g.restore();
+}
+/** Pixel-style "deal with it" sunglasses, w wide, centred on (cx, cy) or the origin. */
+function catShades(g, w, a, cx, cy) {
+  g.save(); if (cx !== undefined) g.translate(cx, cy); g.globalAlpha *= a; const h = w * 0.2, y0 = -h / 2;
+  g.fillStyle = '#0b0b10'; g.fillRect(-w / 2, y0, w, h * 0.36);
+  g.fillRect(-w * 0.46, y0, w * 0.4, h); g.fillRect(w * 0.06, y0, w * 0.4, h);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-w * 0.4, y0 + h * 0.12, w * 0.1, h * 0.2); g.fillRect(w * 0.12, y0 + h * 0.12, w * 0.1, h * 0.2);
+  g.restore();
+}
 function catNose(g, s) {
   g.fillStyle = '#ff7fa6'; g.beginPath(); g.moveTo(s * 0.46, s * 0.58); g.lineTo(s * 0.54, s * 0.58); g.lineTo(s * 0.5, s * 0.63); g.closePath(); g.fill();
 }
@@ -496,26 +513,15 @@ const SKIN_PAINTERS = {
     g.strokeStyle = rb; g.lineWidth = Math.max(2, s * 0.07); roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.18); g.stroke();
     g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.07 : s * 0.17; g.lineTo(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r); } g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, s * 0.03); g.stroke();
   },
-  loaf(g, s, c) {
+  /** Legend Cat (Legendary): a smug golden-crowned cat in pixel sunglasses. c is the fur, so every shape keeps its colour. */
+  megacat(g, s, c) {
     catHead(g, s, c);
-    g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1.5, s * 0.05); g.lineCap = 'round';
-    [0.32, 0.68].forEach(x => { g.beginPath(); g.arc(s * x, s * 0.52, s * 0.075, Math.PI, 0); g.stroke(); });
-    g.fillStyle = 'rgba(255,120,150,.4)'; [0.2, 0.8].forEach(x => { g.beginPath(); g.ellipse(s * x, s * 0.62, s * 0.07, s * 0.04, 0, 0, 7); g.fill(); });
-    catNose(g, s); g.beginPath(); g.arc(s * 0.46, s * 0.66, s * 0.04, 0, Math.PI); g.arc(s * 0.54, s * 0.66, s * 0.04, 0, Math.PI); g.stroke();
-    catWhiskers(g, s, 0.5);
-    g.fillStyle = shade(c, 0.35); g.strokeStyle = shade(c, -0.5); g.lineWidth = Math.max(1, s * 0.035);
-    [0.32, 0.68].forEach(x => { g.beginPath(); g.ellipse(s * x, s * 0.93, s * 0.13, s * 0.06, 0, Math.PI, 0); g.fill(); g.stroke(); });
-  },
-  judgy(g, s, c) {
-    catHead(g, s, c);
-    [0.33, 0.67].forEach(x => {
-      g.beginPath(); g.ellipse(s * x, s * 0.52, s * 0.12, s * 0.1, 0, 0, 7); g.fillStyle = '#fffbe0'; g.fill(); g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1, s * 0.035); g.stroke();
-      g.beginPath(); g.ellipse(s * (x + 0.055), s * 0.55, s * 0.04, s * 0.06, 0, 0, 7); g.fillStyle = '#111'; g.fill();
-      g.beginPath(); g.ellipse(s * x, s * 0.52, s * 0.125, s * 0.105, 0, Math.PI, 0); g.closePath(); g.fillStyle = shade(c, 0.05); g.fill(); g.stroke();
-    });
-    g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1.5, s * 0.045); g.lineCap = 'round';
-    g.beginPath(); g.moveTo(s * 0.56, s * 0.36); g.lineTo(s * 0.8, s * 0.31); g.stroke();
-    catNose(g, s); g.beginPath(); g.moveTo(s * 0.43, s * 0.7); g.lineTo(s * 0.57, s * 0.7); g.stroke(); catWhiskers(g, s, 0.6);
+    catCrown(g, s * 0.62, s * 0.5, s * 0.1);
+    catShades(g, s * 0.82, 1, s * 0.5, s * 0.5);
+    catNose(g, s); g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1.2, s * 0.04); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(s * 0.4, s * 0.72); g.quadraticCurveTo(s * 0.5, s * 0.78, s * 0.6, s * 0.7); g.lineTo(s * 0.63, s * 0.67); g.stroke();      // smirk
+    catWhiskers(g, s, 0.8);
+    g.fillStyle = '#fff'; [[0.84, 0.82, 0.05], [0.14, 0.9, 0.03]].forEach(q => { const x = s * q[0], y = s * q[1], r = s * q[2]; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.5, y - r * 0.5); g.lineTo(x + r * 2, y); g.lineTo(x + r * 0.5, y + r * 0.5); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.5, y + r * 0.5); g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.5, y - r * 0.5); g.closePath(); g.fill(); });
   },
   sorcerer(g, s, c) {
     const r = s * 0.12, m = Math.max(1, s * 0.035), cx = s / 2, cy = s / 2;
@@ -543,58 +549,6 @@ const SKIN_PAINTERS = {
     g.beginPath(); g.moveTo(cx, cy - d); g.lineTo(cx + d, cy); g.lineTo(cx, cy + d); g.lineTo(cx - d, cy); g.closePath(); g.fillStyle = '#0c3b22'; g.fill(); g.strokeStyle = '#3dff8a'; g.lineWidth = Math.max(1.2, s * 0.045); g.lineJoin = 'round'; g.stroke();
     g.beginPath(); g.moveTo(cx, cy - d * 0.45); g.lineTo(cx + d * 0.45, cy); g.lineTo(cx, cy + d * 0.45); g.lineTo(cx - d * 0.45, cy); g.closePath(); g.fillStyle = '#b6ffd0'; g.fill();
   },
-  zoomies(g, s, c) {
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1.2, s * 0.04); g.lineCap = 'round';
-    [0.35, 0.5, 0.65].forEach(y => { g.beginPath(); g.moveTo(s * 0.0, s * y); g.lineTo(s * 0.18, s * y); g.stroke(); });
-    catHead(g, s, c);
-    [0.34, 0.66].forEach(x => {
-      g.beginPath(); g.arc(s * x, s * 0.47, s * 0.13, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1, s * 0.035); g.stroke();
-      g.beginPath(); g.arc(s * (x + 0.01), s * 0.47, s * 0.04, 0, 7); g.fillStyle = '#111'; g.fill();
-    });
-    catNose(g, s);
-    g.beginPath(); g.ellipse(s * 0.5, s * 0.75, s * 0.12, s * 0.09, 0, 0, Math.PI); g.fillStyle = '#4a0f1e'; g.fill(); g.strokeStyle = '#2a1a10'; g.stroke();
-    g.beginPath(); g.ellipse(s * 0.5, s * 0.8, s * 0.06, s * 0.035, 0, 0, Math.PI); g.fillStyle = '#ff7fa6'; g.fill();
-    catWhiskers(g, s, 0.7);
-  },
-  legendcat(g, s, c) {
-    const r = s * 0.16, cx = s * 0.5, cy = s * 0.53;
-    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#fff4a8'); gr.addColorStop(0.42, '#ff9bd5'); gr.addColorStop(1, '#7bdfff');
-    roundRect(g, 1, 1, s - 2, s - 2, r); g.fillStyle = '#25183d'; g.fill(); g.strokeStyle = '#ffe58b'; g.lineWidth = Math.max(1.5, s * 0.055); g.stroke();
-    g.save(); g.shadowColor = '#ffcf64'; g.shadowBlur = s * 0.2; g.fillStyle = gr; g.strokeStyle = '#39224b'; g.lineWidth = Math.max(1.2, s * 0.035);
-    g.beginPath(); g.moveTo(s * .16, s * .43); g.lineTo(s * .2, s * .12); g.lineTo(s * .43, s * .29); g.quadraticCurveTo(cx, s * .2, s * .57, s * .29); g.lineTo(s * .8, s * .12); g.lineTo(s * .84, s * .43); g.quadraticCurveTo(s * .94, s * .76, cx, s * .84); g.quadraticCurveTo(s * .06, s * .76, s * .16, s * .43); g.closePath(); g.fill(); g.stroke(); g.restore();
-    // Huge meme eyes, tiny nose and an exaggerated open-mouth reaction.
-    [s * .34, s * .66].forEach((x, i) => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, s * .48, s * .115, s * .16, i ? .12 : -.12, 0, 7); g.fill(); g.fillStyle = '#25183d'; g.beginPath(); g.arc(x + (i ? -1 : 1) * s * .012, s * .5, s * .052, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - s * .018, s * .455, s * .018, 0, 7); g.fill(); });
-    g.fillStyle = '#ffb4ca'; g.beginPath(); g.moveTo(cx, s * .59); g.lineTo(s * .455, s * .635); g.lineTo(s * .545, s * .635); g.closePath(); g.fill();
-    g.fillStyle = '#38142c'; g.beginPath(); g.ellipse(cx, s * .72, s * .095, s * .105, 0, 0, 7); g.fill(); g.fillStyle = '#ff7cae'; g.beginPath(); g.ellipse(cx, s * .765, s * .05, s * .035, 0, 0, Math.PI); g.fill();
-    g.strokeStyle = '#fff0b0'; g.lineWidth = Math.max(1, s * .022); g.beginPath(); g.moveTo(s * .2, s * .61); g.lineTo(s * .06, s * .57); g.moveTo(s * .2, s * .67); g.lineTo(s * .05, s * .7); g.moveTo(s * .8, s * .61); g.lineTo(s * .94, s * .57); g.moveTo(s * .8, s * .67); g.lineTo(s * .95, s * .7); g.stroke();
-    g.fillStyle = '#fff2a8'; g.font = 'bold ' + Math.max(6, s * .12) + 'px sans-serif'; g.textAlign = 'center'; g.fillText('?!', s * .5, s * .19);
-  },
-  spooked(g, s, c) {
-    catHead(g, s, c, true);
-    [0.34, 0.66].forEach(x => {
-      g.beginPath(); g.arc(s * x, s * 0.5, s * 0.14, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1, s * 0.035); g.stroke();
-      g.beginPath(); g.arc(s * x, s * 0.5, s * 0.032, 0, 7); g.fillStyle = '#111'; g.fill();
-    });
-    catNose(g, s);
-    g.beginPath(); g.ellipse(s * 0.5, s * 0.77, s * 0.07, s * 0.1, 0, 0, 7); g.fillStyle = '#4a0f1e'; g.fill(); g.stroke();
-    g.fillStyle = '#fff'; [-1, 1].forEach(d => { g.beginPath(); g.moveTo(s * (0.5 + d * 0.035), s * 0.7); g.lineTo(s * (0.5 + d * 0.065), s * 0.7); g.lineTo(s * (0.5 + d * 0.05), s * 0.75); g.closePath(); g.fill(); });
-    g.fillStyle = '#7be3ff'; g.beginPath(); g.moveTo(s * 0.86, s * 0.2); g.quadraticCurveTo(s * 0.93, s * 0.32, s * 0.86, s * 0.36); g.quadraticCurveTo(s * 0.79, s * 0.32, s * 0.86, s * 0.2); g.fill();
-    catWhiskers(g, s, 0.7);
-  },
-  catbox(g, s, c) {
-    g.lineJoin = 'round';
-    g.fillStyle = shade(c, -0.1); g.strokeStyle = shade(c, -0.5); g.lineWidth = Math.max(1.2, s * 0.045);
-    [[0.16, 0.34, 0.2, 0.05, 0.42, 0.24], [0.84, 0.34, 0.8, 0.05, 0.58, 0.24]].forEach(e => { g.beginPath(); g.moveTo(s * e[0], s * e[1]); g.lineTo(s * e[2], s * e[3]); g.lineTo(s * e[4], s * e[5]); g.closePath(); g.fill(); g.stroke(); });
-    roundRect(g, 1, s * 0.24, s - 2, s * 0.74, s * 0.1);
-    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#d9ad6c'); gr.addColorStop(1, '#a8773a'); g.fillStyle = gr; g.fill(); g.strokeStyle = '#6d4a22'; g.stroke();
-    g.fillStyle = '#2a1a10'; roundRect(g, s * 0.1, s * 0.34, s * 0.8, s * 0.2, s * 0.06); g.fill();
-    [0.32, 0.68].forEach(x => { g.beginPath(); g.ellipse(s * x, s * 0.44, s * 0.09, s * 0.07, 0, 0, 7); g.fillStyle = '#ffe27a'; g.fill(); g.fillStyle = '#111'; g.fillRect(s * x - s * 0.015, s * 0.38, s * 0.03, s * 0.12); });
-    g.fillStyle = 'rgba(245,225,170,.55)'; g.fillRect(s * 0.42, s * 0.24, s * 0.16, s * 0.74);
-    g.strokeStyle = 'rgba(80,50,20,.35)'; g.lineWidth = Math.max(1, s * 0.03); [0.7, 0.8, 0.9].forEach(y => { g.beginPath(); g.moveTo(s * 0.12, s * y); g.lineTo(s * 0.38, s * y); g.stroke(); });
-    g.fillStyle = shade(c, 0.1); g.strokeStyle = shade(c, -0.5); g.lineWidth = Math.max(1.2, s * 0.04);
-    g.beginPath(); g.ellipse(s * 0.74, s * 0.83, s * 0.13, s * 0.1, 0, 0, 7); g.fill(); g.stroke();
-    g.beginPath(); [0.69, 0.74, 0.79].forEach(x => { g.moveTo(s * x, s * 0.8); g.lineTo(s * x, s * 0.88); }); g.stroke();
-  },
 };
 function paintSkin(id, g, s, c) { (SKIN_PAINTERS[id] || SKIN_PAINTERS.classic)(g, s, c); }
 function paintBomb(g, s, fx) {
@@ -619,7 +573,7 @@ function sprite(kind, s) {
   c = document.createElement('canvas'); c.width = c.height = px;
   const g = c.getContext('2d'); g.setTransform(px / s, 0, 0, px / s, 0, 0);
   if (kind === 'bomb') paintBomb(g, s, SKIN_FX[skin]);
-  else if (kind === 'sb' || kind === 'sl' || kind === 'scb' || kind === 'smb') paintSpecial(g, s, kind);
+  else if (kind === 'sb' || kind === 'sl' || kind === 'sc' || kind === 'sx' || kind === 'sm') paintSpecial(g, s, kind);
   else if (kind.charAt(0) === 'n') paintBadge(g, s, +kind.slice(1));
   else paintSkin(skin, g, s, kind);
   sprites.set(key, c); return c;
@@ -634,7 +588,7 @@ function drawBlock(c, x, y, s, color, alpha = 1, scale = 1) {
 const drawBadge = (c, x, y, s, v, alpha = 1) => drawBlock(c, x, y, s, 'n' + v, alpha);
 function drawPiece(c, p, ox, oy, s, alpha = 1) {
   p.cells.forEach(([x, y], i) => {
-    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? (specialSprite(p.spK)) : p.color, alpha);
+    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? SPR[p.spK] : p.color, alpha);
     if (i === p.numI) drawBadge(c, ox + x * s, oy + y * s, s, p.numV, alpha);
   });
 }

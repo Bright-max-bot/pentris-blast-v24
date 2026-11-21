@@ -3,7 +3,7 @@
 // - the page itself: network first (so a new deploy shows up on the next visit), cached copy when offline
 // - icons and manifest: cache first
 // - /api/*, /version.json (update check) and Vercel Analytics are never cached or intercepted, so online versus and stats behave as before
-const CACHE = 'pentris-blast-pwa-4';
+const CACHE = 'pentris-blast-pwa-3';
 const PRECACHE = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

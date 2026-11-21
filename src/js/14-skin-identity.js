@@ -8,7 +8,7 @@ const FAMILY_OF = {};
 [['eclipse', 'eclipse'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
  ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void'],
  ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
- ['cat', 'loaf catbox judgy spooked zoomies legendcat']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
+ ['cat', 'megacat']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
 let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin
 const curId = () => fxId || skin, famOf = id => FAMILY_OF[id || curId()] || 'classic';
 const withSkin = (id, fn) => { const o = fxId; fxId = id; try { return fn(); } finally { fxId = o; } };
@@ -17,8 +17,8 @@ const easeIO = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 let fxAnims = [];                                              // board-level signature animations in progress
 
 /* ---------- signature clear animations ---------- */
-const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop' };
-const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620 };
+const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme' };
+const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620, meme: 1000 };
 /** Pushes a plain particle (respecting the particle cap and the effects-intensity setting). */
 function pPush(arr, o) { if (arr.length > CFG.MAX_PARTICLES + 30) return; arr.push(Object.assign({ vx: 0, vy: 0, g: 0, d: 1.8, r: 0, vr: 0, life: 1, sz: 3, k: 'dot' }, o)); }
 const fxN = n => Math.max(1, Math.round(n * FX_MUL[settings.fx]));
@@ -130,6 +130,20 @@ const SIG = {
   puff(c, a, u) {
     const r = a.R * (0.5 + 1.1 * easeOut(u)), g = c.createRadialGradient(a.x, a.y, r * 0.2, a.x, a.y, r); g.addColorStop(0, a.c0); g.addColorStop(1, 'rgba(0,0,0,0)');
     c.globalAlpha = 0.3 * (1 - u); c.fillStyle = g; c.beginPath(); c.arc(a.x, a.y, r, 0, 6.3); c.fill();
+  },
+  /** Legend Cat: golden shockwave, a spinning crown rising from the clear, sunglasses that drop in and a ring of confetti stars. */
+  meme(c, a, u) {
+    const R = a.R, x = a.x, y = a.y, fade = u > 0.8 ? 1 - (u - 0.8) / 0.2 : 1;
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.sin(clamp01(u / 0.35) * Math.PI / 2) * (1 - clamp01((u - 0.2) / 0.5)) * 0.8;
+    const g = c.createRadialGradient(x, y, 0, x, y, R * (0.4 + 1.3 * easeOut(clamp01(u / 0.6)))); g.addColorStop(0, '#fff6c0'); g.addColorStop(0.5, 'rgba(255,200,60,.6)'); g.addColorStop(1, 'rgba(255,111,181,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, R * 1.8, 0, 6.3); c.fill();
+    c.strokeStyle = '#ffd54a'; c.lineWidth = 2 + 4 * (1 - u); c.globalAlpha = (1 - u) * 0.9; c.beginPath(); c.arc(x, y, R * (0.3 + 1.4 * easeOut(u)), 0, 6.3); c.stroke();
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = fade;
+    const cr = clamp01((u - 0.05) / 0.5), cs = a.cell * (0.9 + 0.3 * Math.min(a.lines, 4) / 4) * (0.4 + 0.6 * easeOut(cr));
+    c.save(); c.translate(x, y - a.cell * 0.6 - u * a.cell * 1.4); c.rotate(Math.sin(u * 9) * 0.18); catCrown(c, cs); c.restore();
+    const sd = clamp01((u - 0.15) / 0.35), bounce = sd < 1 ? 1 - Math.pow(1 - sd, 3) : 1 + 0.05 * Math.sin((u - 0.5) * 30) * (1 - u);
+    if (sd > 0) { c.save(); c.translate(x, y - a.R * 0.8 + bounce * a.R * 0.8 + a.cell * 0.4); catShades(c, a.cell * 1.7, 1); c.restore(); }
+    for (let i = 0; i < 10; i++) { const p = clamp01((u - i * 0.015) / 0.8), ang = a.seed + i / 10 * 6.283, rr = R * (0.4 + 1.3 * easeOut(p)); c.globalAlpha = (1 - p) * fade; c.fillStyle = [a.c0, a.c1, a.c2][i % 3]; c.save(); c.translate(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr * 0.8 + p * p * a.cell * 1.5); c.rotate(p * 8 + i); c.fillRect(-a.cell * 0.07, -a.cell * 0.14, a.cell * 0.14, a.cell * 0.28); c.restore(); }
   },
   pop(c, a, u) {
     for (let j = 0; j < 4; j++) { const p = (u - j * 0.12) / 0.5; if (p < 0 || p > 1) continue; const ang = a.seed + j * 1.9, px = a.x + Math.cos(ang) * a.R * 0.8 * (j % 2 ? 1 : 0.5), py = a.y + Math.sin(ang) * a.R * 0.6; c.globalAlpha = 1 - p; c.strokeStyle = j % 2 ? a.c0 : a.c1; c.lineWidth = 2.5 * (1 - p) + 0.8; c.beginPath(); c.arc(px, py, a.cell * (0.15 + 0.75 * easeOut(p)), 0, 6.3); c.stroke(); c.fillStyle = '#fff'; c.globalAlpha = (1 - p) * 0.8; c.beginPath(); c.arc(px - a.cell * 0.1, py - a.cell * 0.1, a.cell * 0.05, 0, 6.3); c.fill(); }

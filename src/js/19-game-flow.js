@@ -26,7 +26,7 @@ function placePiece(i, gx, gy) {
       grid[gy + y][gx + x] = p.color; pops[(gy + y) * N + gx + x] = now;
       nums[gy + y][gx + x] = i2 === p.numI ? p.numV : 0; sp[gy + y][gx + x] = i2 === p.spI ? p.spK : 0; fresh.add((gy + y) * N + gx + x);
     });
-    if (p.spK && p.spK !== 2) sfx.fuse();
+    if (isBombKind(p.spK)) sfx.fuse(p.spK);
     placeFx(p, gx, gy);
     const rows = [], cols = [], doomed = new Map();
     for (let y = 0; y < N; y++) if (grid[y].every(Boolean)) rows.push(y);
@@ -36,28 +36,23 @@ function placePiece(i, gx, gy) {
     rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
     cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
     const plan = lines ? specialPlan((x, y) => !!grid[y][x], (x, y) => sp[y][x], rows, cols) : { extra: new Set(), acts: [] };
-    (plan.effects || []).forEach(({ act: a, cells }) => cells.forEach(k => {
-      const ex = k % N, ey = (k / N) | 0, cheb = Math.max(Math.abs(ex - a.x), Math.abs(ey - a.y));
-      const delay = a.k === 2 ? 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35) : 60 + cheb * (a.k === 4 ? 22 : 35);
-      addCell(ex, ey, delay);
-    }));
-    const bombs = plan.acts.filter(a => a.k !== 2), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0;
-    G.crossBombs = (G.crossBombs || 0) + bombs.filter(a => a.k === 3).length;
-    G.megaBombs = (G.megaBombs || 0) + bombs.filter(a => a.k === 4).length;
+    plan.acts.forEach(a => { plan.extra.forEach(k => {                         // bomb: its 3 x 3 area; Lightning: every block on the board
+      const ex = k % N, ey = (k / N) | 0, reach = bombReach(a.k, a.x, a.y, ex, ey);
+      if (a.k === 2) addCell(ex, ey, 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35)); else if (reach >= 0) addCell(ex, ey, 60 + reach * 35);
+    }); });
+    const bombs = plan.acts.filter(a => isBombKind(a.k)), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0; plan.acts.forEach(a => { G.kinds = (G.kinds | 0) | (1 << a.k); G.specials = (G.specials | 0) + 1; });
     let numSum = 0, filled = 0, sx = 0, sy = 0;
     doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; sx += (k % N) + 0.5; sy += ((k / N) | 0) + 0.5; });
     if (doomed.size) { cx = sx / doomed.size * view.cell; cy = sy / doomed.size * view.cell; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) filled++;
-    const bombPoints = bombs.reduce((n, a) => n + (a.k === 3 ? SPECIAL.crossPts : a.k === 4 ? SPECIAL.megaPts : SPECIAL.bombPts), 0);
-    const bombLabel = bombs.length ? bombs.map(a => a.k === 3 ? 'Cross Bomb' : a.k === 4 ? 'Mega Bomb' : 'Bomb').join(' + ') : '';
-    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, bombPoints, bombLabel, lights: lights.length });
+    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, bombPts: bombs.reduce((t, a) => t + SPECIAL.pts[a.k], 0), lights: lights.length });
     parts = sc.parts; total = sc.total;
     if (lines) {
       cleared = true; prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
       if (!hold) { rows.forEach(y => waves.push({ k: 'r', i: y, t0: now + 60 })); cols.forEach(x => waves.push({ k: 'c', i: x, t0: now + 60 })); }
       doomed.forEach((d, k) => {
         const x = k % N, y = (k / N) | 0;
-        clears.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
+        clears.push({ x, y, color: sp[y][x] ? SPR[sp[y][x]] : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
       });
       if (!calm() && settings.fx > 0) {                       // neighbours of the cleared cells ripple outward as if the board settles
         const ks = [...doomed.keys()];
@@ -66,7 +61,7 @@ function placePiece(i, gx, gy) {
           if (dm <= 2) ripT[yy * N + xx] = now + 140 + dm * 55 + (hold ? 1500 : 0);
         }
       }
-      combo = sc.combo; gameBestCombo = Math.max(gameBestCombo, combo);
+      combo = sc.combo; G.missed = 0; gameBestCombo = Math.max(gameBestCombo, combo);
       if (combo > prog.stats.bestCombo) prog.stats.bestCombo = combo;
       if (!mp.match && !G.shield && (combo === 4 || combo === 8 || combo === 12 || combo === 16)) { G.shield = 1; floatText('Shield ready', cx, cy + view.cell * 2.3, '#7be3ff', 20); }
       if (parts.some(q => q.label === 'Perfect clear')) { G.sweeps++; perfect = true; }
@@ -83,9 +78,11 @@ function placePiece(i, gx, gy) {
       for (let b = 0; b < lines - 1; b++) burst(Math.random() * N, Math.random() * N, p.color, 6);
     } else {
       const mx = (gx + p.w / 2) * view.cell, my = (gy + p.h / 2) * view.cell - view.cell;
-      if (!mp.match && combo >= 2 && G.shield > 0) {            // the shield absorbs one move without a clear
-        G.shield--; G.saves++; floatText('Streak saved!', mx, my, '#7be3ff', 26); ringFx(mx, my + view.cell, view.cell * 3.2, '#7be3ff'); toast('Streak saved by your shield');
-      } else { if (combo >= 4) floatText('Streak ended', mx, my, '#b9c0cc', 18); combo = 0; }
+      // Block Blast style grace: a streak survives two placements without a clear and only ends on the third.
+      if (combo > 0 && ++G.missed < 3) { if (combo >= 2) floatText('Streak holds - ' + (3 - G.missed) + ' left', mx, my, '#d6dde8', 17); }
+      else if (!mp.match && combo >= 2 && G.shield > 0) {      // the shield absorbs the move that would have ended the streak
+        G.shield--; G.saves++; G.missed = 2; floatText('Streak saved!', mx, my, '#7be3ff', 26); ringFx(mx, my + view.cell, view.cell * 3.2, '#7be3ff'); toast('Streak saved by your shield');
+      } else { if (combo >= 4) floatText('Streak ended', mx, my, '#b9c0cc', 18); combo = 0; G.missed = 0; }
       movesSinceClear++; noteMove(false); vibrate(15); sfx.place();
     }
   }
@@ -157,7 +154,6 @@ function gameOver() {
     return;
   }
   renderOver();
-  beginReviveOffer();
 }
 /** Fills and shows the end-of-game card for solo games and versus matches. */
 let ovRaf = 0;
@@ -207,15 +203,14 @@ function resetBoardState() {
   layout(); updateHud(); animateTrayIn(); kick();
 }
 function startGame() {
-  resetReviveRun(); resetBoardState(); state = 'play';
+  resetBoardState(); state = 'play';
   $('menu').hidden = true; $('over').hidden = true;
   initAudio(); startMusic(); Store.touch(true);
 }
 function restoreSession(saved) {
   const sv = validateSession(saved); if (!sv) return false;
-  resetReviveRun();
   grid = sv.grid.map(r => r.slice()); nums = sv.nums.map(r => r.slice());
-  sp = Array.isArray(sv.sp) && sv.sp.length === N && sv.sp.every(r => Array.isArray(r) && r.length === N && r.every(v => v === 0 || v === 1 || v === 2)) ? sv.sp.map(r => r.slice()) : Array.from({ length: N }, () => Array(N).fill(0));
+  sp = Array.isArray(sv.sp) && sv.sp.length === N && sv.sp.every(r => Array.isArray(r) && r.length === N && r.every(v => v === 0 || SP_INFO[v] !== undefined)) ? sv.sp.map(r => r.slice()) : Array.from({ length: N }, () => Array(N).fill(0));
   spawn.n = nn(sv.spawn && sv.spawn.n); spawn.last = sv.spawn && Number.isFinite(+sv.spawn.last) ? +sv.spawn.last : -9; cineStop(false);
   syncOccupancy();
   tray = sv.tray; nextSet = sv.nextSet; score = nn(sv.score); shown = score; combo = nn(sv.combo);

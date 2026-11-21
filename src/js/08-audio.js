@@ -4,9 +4,15 @@
    ========================================================================== */
 const audio = { ctx: null, music: null, sfx: null, timer: null, nextT: 0, step: 0 };
 const midiToHz = m => 440 * Math.pow(2, (m - 69) / 12);
-const CHORDS = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
-const ARPEGGIO = [0, 2, 1, 2, 0, 2, 1, 2];
-const HOOK = [12, 16, 19, 16, 14, 16, 21, 19, 12, 16, 19, 23, 21, 19, 16, 14];
+/* Background track (2.9.0): 118 BPM, A minor pop loop, 8 bars: a bass line, a four-on-the-floor kick, hats, a plucked arp and a singable lead hook. */
+const BPM = 118, STEP_S = 60 / BPM / 4;
+const CHORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]], BASS = [45, 41, 48, 43];
+const HOOK = [                                                                   // per bar: [step, midi, length in steps]
+  [[0, 76, 2], [3, 79, 1], [4, 81, 2], [7, 79, 1], [8, 76, 3], [12, 72, 2], [14, 74, 2]],
+  [[0, 77, 2], [3, 81, 1], [4, 84, 2], [7, 81, 1], [8, 77, 3], [12, 76, 2], [14, 74, 2]],
+  [[0, 79, 2], [3, 76, 1], [4, 72, 2], [6, 76, 2], [8, 79, 3], [12, 84, 2], [14, 79, 2]],
+  [[0, 74, 2], [3, 79, 1], [4, 83, 2], [7, 79, 1], [8, 74, 2], [10, 71, 2], [12, 74, 4]]
+];
 
 function initAudio() {
   if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
@@ -34,26 +40,26 @@ function tone(freq, t, dur, type, vol, dest) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
 }
+/** One drum or noise hit straight into the music bus. */
+function musicHit(t, dur, vol, type, f0) {
+  const c = audio.ctx;
+  if (!noiseBuf || noiseBuf.sampleRate !== c.sampleRate) { noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 1.6), c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = noiseBuf; f.type = type; f.frequency.value = f0; f.Q.value = 0.9;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); n.connect(f); f.connect(g); g.connect(audio.music); n.start(t, Math.random() * 0.5); n.stop(t + dur + 0.02);
+}
 function scheduleMusic() {
   const a = audio; if (!a.ctx) return;
-  const beat = 60 / 108 / 2; // bright, bouncy 108 BPM arcade-pop groove
-  while (a.nextT < a.ctx.currentTime + 0.5) {
-    const step = a.step % 32, bar = Math.floor(step / 8) % 4, i = step % 8, ch = CHORDS[bar];
-    const t = a.nextT;
-    // Bell-like syncopated arpeggio and a memorable two-bar lead hook.
-    tone(midiToHz(ch[ARPEGGIO[i]] + 12), t, beat * 1.45, 'triangle', 0.17, a.music);
-    if (step % 2 === 0) tone(midiToHz(ch[0] - 12), t, beat * 1.65, 'sine', 0.23, a.music);
-    if (step % 4 === 0) {
-      tone(midiToHz(ch[0] - 24), t, beat * 0.42, 'sine', 0.16, a.music); // soft kick
-      tone(1450, t + 0.012, 0.035, 'square', 0.018, a.music);             // quiet click
-    }
-    if (step % 4 === 2) tone(4200, t + 0.01, 0.025, 'triangle', 0.012, a.music); // light hat
-    if (step % 2 === 0) {
-      const lead = HOOK[(step / 2) % HOOK.length];
-      tone(midiToHz(lead), t + beat * 0.18, beat * 0.82, 'sine', 0.105, a.music);
-    }
-    if (i === 0) tone(midiToHz(ch[1] + 12), t + beat * 0.06, beat * 3.4, 'triangle', 0.055, a.music);
-    a.step++; a.nextT += beat;
+  while (a.nextT < a.ctx.currentTime + 0.45) {
+    const t = a.nextT, i = a.step % 16, barN = Math.floor(a.step / 16) % 8, bar = barN % 4, ch = CHORDS[bar], second = barN >= 4;
+    if (i % 4 === 0) { const o = a.ctx.createOscillator(), g = a.ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(a.music); o.start(t); o.stop(t + 0.22); }
+    if (i === 4 || i === 12) musicHit(t, 0.12, 0.16, 'bandpass', 1800);
+    if (i % 2 === 0) musicHit(t, 0.04, i % 4 === 2 ? 0.1 : 0.05, 'highpass', 7000);
+    if ([0, 3, 6, 8, 11, 14].includes(i)) tone(midiToHz(BASS[bar] + (i === 3 || i === 11 ? 12 : 0)), t, STEP_S * 1.8, 'sawtooth', 0.12, a.music);
+    if (i % 2 === 0) tone(midiToHz(ch[(i / 2 | 0) % 3] + 12), t, STEP_S * 1.5, 'triangle', 0.1, a.music);                 // plucked arp
+    if (i === 0) ch.forEach(m => tone(midiToHz(m), t, STEP_S * 14, 'sine', 0.07, a.music));                                // soft pad
+    HOOK[bar].forEach(([st, m, len]) => { if (st === i) { tone(midiToHz(m), t, STEP_S * len * 0.95, 'square', second ? 0.075 : 0.06, a.music); if (second) tone(midiToHz(m + 4 - (m % 12 === 11 ? 1 : 0)), t, STEP_S * len * 0.9, 'triangle', 0.05, a.music); } });
+    a.step++; a.nextT += STEP_S;
   }
 }
 function startMusic() {
@@ -85,6 +91,10 @@ function catSound(kind) {
     g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(vol, when + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
     o.connect(bp); bp.connect(g); g.connect(out); o.start(when); o.stop(when + dur + 0.05);
   };
+  if (kind === 'legend') {                                                    // a bass drop, a three-note horn stab and a meow
+    sfxOsc(t, 0.5, 120, 38, 'sine', 0.5); [392, 494, 587].forEach(f => { sfxOsc(t + 0.05, 0.32, f, f * 0.99, 'sawtooth', 0.09, [3000, 900]); });
+    one(t + 0.12, 380, 760, 520, 0.4, 0.45); return;
+  }
   if (kind === 'mrrp') one(t, 380, 640, 520, 0.22, 0.5);
   else if (kind === 'mrow') one(t, 330, 300, 190, 0.75, 0.5);
   else if (kind === 'zoom') { one(t, 520, 900, 700, 0.15, 0.45); one(t + 0.17, 560, 980, 760, 0.15, 0.45); }
@@ -139,13 +149,19 @@ function sfxOsc(t, dur, f0, f1, type, vol, lp, att) {
   n.connect(g); g.connect(audio.sfx); o.start(t); o.stop(t + dur + 0.05);
 }
 Object.assign(sfx, {
-  fuse() { if (!sfxReady()) return; sfxNoise(audio.ctx.currentTime + 0.01, 0.32, 0.07, 'highpass', 5200, 7000); },
-  blast() {
+  fuse(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
-    sfxNoise(t, 0.7, 0.55, 'lowpass', 2000, 70); sfxOsc(t, 0.6, 130, 34, 'sine', 0.55); sfxNoise(t, 0.06, 0.3, 'highpass', 2500);
+    sfxNoise(t, 0.32, 0.07, 'highpass', 5200, 7000);
+    if (k === 3) sfxOsc(t, 0.2, 880, 1320, 'square', 0.04); else if (k === 4) sfxOsc(t, 0.2, 1320, 660, 'square', 0.04); else if (k === 5) sfxOsc(t, 0.4, 90, 180, 'sawtooth', 0.07, [300, 900]);
   },
-  crossBomb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.42, 0.42, 'bandpass', 2600, 180, 0.8); sfxOsc(t, 0.48, 210, 48, 'sine', 0.42); sfxOsc(t + 0.035, 0.22, 760, 180, 'triangle', 0.12); },
-  megaBomb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.85, 0.5, 'lowpass', 3000, 55); sfxOsc(t, 0.82, 165, 28, 'sine', 0.6); sfxOsc(t + 0.08, 0.55, 880, 110, 'sawtooth', 0.08, [1800, 160]); },
+  /** Bomb blast; k picks the flavour: 1 classic, 3 cross (two-tone zap), 4 X (falling zap), 5 mega (huge and deep). */
+  blast(k) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; k = k || 1;
+    if (k === 5) { sfxNoise(t, 1.1, 0.7, 'lowpass', 2400, 50); sfxOsc(t, 0.9, 110, 28, 'sine', 0.7); sfxOsc(t + 0.05, 0.5, 60, 24, 'triangle', 0.4); sfxNoise(t, 0.08, 0.4, 'highpass', 2000); sfxNoise(t + 0.18, 0.5, 0.25, 'bandpass', 900, 200, 1.5); return; }
+    sfxNoise(t, 0.7, 0.55, 'lowpass', 2000, 70); sfxOsc(t, 0.6, 130, 34, 'sine', 0.55); sfxNoise(t, 0.06, 0.3, 'highpass', 2500);
+    if (k === 3) { sfxOsc(t, 0.22, 600, 1500, 'sawtooth', 0.12, [1500, 4000]); sfxOsc(t + 0.05, 0.22, 900, 300, 'sawtooth', 0.1, [2500, 800]); }
+    else if (k === 4) { sfxOsc(t, 0.3, 1800, 240, 'square', 0.1, [3500, 500]); sfxOsc(t + 0.06, 0.3, 1200, 160, 'square', 0.07, [3000, 400]); }
+  },
   /** Rising electric charge. k scales the level (the short versus version is quieter). */
   charge(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, d = k < 1 ? 0.55 : 1.0;

@@ -102,8 +102,6 @@ $('statReset').onclick = () => {
 
 /* ---------- settings dialog ---------- */
 function syncSettingsUi() {
-  // v2.8.5 keeps the adaptive dealer and High effects active while their controls are hidden.
-  settings.diff = 'auto'; settings.fx = 2;
   document.querySelectorAll('.switch').forEach(sw => sw.setAttribute('aria-checked', String(!!settings[sw.dataset.k])));
   const setRange = (el, v) => { el.value = Math.round(v * 100); el.style.setProperty('--p', Math.round(v * 100) + '%'); };
   setRange($('vol'), settings.volume); setRange($('sfxVol'), settings.sfxVol);
@@ -139,7 +137,7 @@ $('vol').addEventListener('input', e => { settings.volume = e.target.value / 100
 $('sfxVol').addEventListener('input', e => { settings.sfxVol = e.target.value / 100; applyVolume(); saveSettings(); flashSaved(); syncSettingsUi(); });
 $('sfxVol').addEventListener('change', () => { initAudio(); if (settings.sfx) sfx.pick(); });           // let go of the slider: hear the new level
 $('fxSeg').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; settings.fx = 2; saveSettings(); flashSaved(); syncSettingsUi();
+  const b = e.target.closest('button'); if (!b) return; settings.fx = +b.dataset.fx; saveSettings(); flashSaved(); syncSettingsUi();
 });
 $('muteAll').addEventListener('click', () => {
   const on = !settings.music && !settings.sfx; settings.music = settings.sfx = on; saveSettings(); flashSaved(); initAudio();
@@ -151,7 +149,7 @@ Object.keys(THEMES).forEach(t => {
   const b = document.createElement('button'); b.dataset.t = t; b.style.background = THEMES[t][0]; b.setAttribute('aria-label', t + ' theme');
   b.onclick = () => { settings.theme = t; applyLook(); syncSettingsUi(); saveSettings(); flashSaved(); }; $('themes').appendChild(b);
 });
-$('diffSel').addEventListener('change', () => { settings.diff = 'auto'; syncSettingsUi(); saveSettings(); });
+$('diffSel').addEventListener('change', e => { settings.diff = PROFILES.some(q => q.id === e.target.value) ? e.target.value : 'auto'; saveSettings(); flashSaved(); syncSettingsUi(); toast('Difficulty: ' + diffName()); });
 $('score').parentNode.addEventListener('click', () => { if (lastMove && state === 'play') { const short = l => l.replace('Piece placed', 'Blocks').replace(/ \(.*\)/, ''); toast(lastMove.parts.map(q => short(q.label) + ' +' + q.v).join('  ') + '  = ' + lastMove.total); } });
 $('turnCheck').addEventListener('click', async () => {
   const b = $('turnCheck'); b.disabled = true; turnTest = 'Requesting credentials...'; renderTurnStatus();

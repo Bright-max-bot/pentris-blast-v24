@@ -17,13 +17,13 @@ async def main():
         r = await S(dict(cells=4, rows=0, cols=0, combo=0, numbers=0, board=False)); ok('plain placement = cells', r['total'] == 40 and r['combo'] == 0, r)
         r = await S(dict(cells=5, rows=1, cols=0, combo=0, numbers=0, board=False)); ok('1 row: 50 + 100 = 150, combo 1', r['total'] == 150 and r['combo'] == 1, r)
         r = await S(dict(cells=5, rows=1, cols=1, combo=0, numbers=0, board=False)); ok('row + column = double: 50 + 300 = 350', r['total'] == 350, r)
-        r = await S(dict(cells=4, rows=3, cols=0, combo=0, numbers=0, board=False)); ok('triple: 40 + 500 = 540', r['total'] == 540, r)
-        r = await S(dict(cells=4, rows=2, cols=2, combo=0, numbers=0, board=False)); ok('quad (2 rows + 2 cols): 40 + 800 = 840', r['total'] == 840, r)
+        r = await S(dict(cells=4, rows=3, cols=0, combo=0, numbers=0, board=False)); ok('triple: 40 + 600 = 640', r['total'] == 640, r)
+        r = await S(dict(cells=4, rows=2, cols=2, combo=0, numbers=0, board=False)); ok('quad (2 rows + 2 cols): 40 + 1000 = 1040', r['total'] == 1040, r)
         r = await S(dict(cells=5, rows=1, cols=0, combo=1, numbers=0, board=False)); ok('combo 2 (1.5x of 100): 50 + 100 + 50 = 200', r['total'] == 200 and r['combo'] == 2, r)
         r = await S(dict(cells=5, rows=1, cols=0, combo=3, numbers=0, board=False)); ok('combo 4 (2.5x of 100): 50 + 100 + 150 = 300', r['total'] == 300, r)
         r = await S(dict(cells=5, rows=1, cols=0, combo=20, numbers=0, board=False)); ok('combo capped at x4: 50 + 100 + 300 = 450', r['total'] == 450, r)
         r = await S(dict(cells=1, rows=0, cols=0, combo=5, numbers=0, board=False)); ok('non-clearing move resets combo to 0', r['combo'] == 0 and r['total'] == 10, r)
-        r = await S(dict(cells=1, rows=1, cols=0, combo=0, numbers=7, board=True)); ok('numbers x10 and perfect clear +1000: 10 + 100 + 70 + 1000 = 1180', r['total'] == 1180, r)
+        r = await S(dict(cells=1, rows=1, cols=0, combo=0, numbers=7, board=True)); ok('numbers x10 and perfect clear +2000: 10 + 100 + 70 + 2000 = 2180', r['total'] == 2180, r)
         same = await P.evaluate("() => { const a = JSON.stringify(window.__t.scoreMove({cells:6,rows:2,cols:1,combo:2,numbers:3,board:false})); let ok = true; for (let i=0;i<50;i++) if (JSON.stringify(window.__t.scoreMove({cells:6,rows:2,cols:1,combo:2,numbers:3,board:false})) !== a) ok=false; return ok; }")
         ok('deterministic (50 identical calls)', same)
         # ---- end to end through placePiece
@@ -40,7 +40,7 @@ async def main():
         ok('breakdown card lists the parts and its total equals the score awarded', bd and sum(p['v'] for p in bd['parts']) == bd['total'] == 120 and [p['label'] for p in bd['parts']] == ['Piece placed', 'Single clear'], bd)
         # plain move resets combo, awards cells
         await P.evaluate("window.__t.placePiece(1, 0, 0)"); sc2 = await P.evaluate("window.__t.score"); cb2 = await P.evaluate("window.__t.combo")
-        ok('plain move: +20, combo reset to 0', sc2 - sc == 20 and cb2 == 0, (sc2 - sc, cb2))
+        ok('plain move: +20, streak kept by the 3-move grace (reset after the grace runs out)', sc2 - sc == 20 and cb2 == 1, (sc2 - sc, cb2)); await P.evaluate("window.__t.G.missed = 2")
         # row + column in one move: row 7 and column 7 each missing one cell (7,7 shared) -> use a dot
         rows2 = ['#......#'] + ['.......#'] * 6 + ['#######.']
         dot = await P.evaluate("window.__t.SHAPES.findIndex(s => s.n === 1)")
@@ -62,23 +62,23 @@ async def main():
         await P.evaluate("(a) => { const t = window.__t; t.setGrid(['........','........','........','........','........','........','........','#######.']); t.setTray([a, a, a]); t.setScore(0); t.setCombo(0); }", dot)
         await P.evaluate("window.__t.placePiece(0, 7, 7)")
         sc = await P.evaluate("window.__t.score"); bd = await P.evaluate("window.__t.bd")
-        ok('emptying the board adds +1000 perfect clear', sc == 10 + 100 + 1000 and bd['parts'][-1]['label'] == 'Perfect clear', (sc, bd['parts']))
+        ok('emptying the board adds +2000 perfect clear', sc == 10 + 100 + 2000 and bd['parts'][-1]['label'] == 'Perfect clear', (sc, bd['parts']))
         # numbers: a numbered cell in the cleared row pays value x 10 once
         await P.evaluate("(a) => { const t = window.__t; t.setGrid(['........','........','........','........','........','........','........','#######.']); t.nums[7][3] = 4; t.setTray([a, a, a]); t.setScore(0); t.setCombo(0); }", dot)
         await P.evaluate("window.__t.placePiece(0, 7, 7)")
         sc = await P.evaluate("window.__t.score")
-        ok('number bonus: 10 + 100 + 40 + 1000 (board empty) = 1150', sc == 1150, sc)
+        ok('number bonus: 10 + 100 + 40 + 2000 (board empty) = 2150', sc == 2150, sc)
 
         S2 = lambda m: P.evaluate("(m) => window.__t.scoreMove(m)", m)
-        r = await S2(dict(cells=5, rows=3, cols=2, combo=0, numbers=0, board=False)); ok('5 lines: 50 + 1000', r['total'] == 1050, r)
-        r = await S2(dict(cells=5, rows=4, cols=2, combo=0, numbers=0, board=False)); ok('6 lines: 50 + 1200', r['total'] == 1250, r)
-        r = await S2(dict(cells=1, rows=1, cols=0, combo=1, numbers=0, board=True)); ok('perfect clear is not multiplied by combo', r['total'] == 10 + 100 + 50 + 1000, r)
+        r = await S2(dict(cells=5, rows=3, cols=2, combo=0, numbers=0, board=False)); ok('5 lines: 50 + 1500', r['total'] == 1550, r)
+        r = await S2(dict(cells=5, rows=4, cols=2, combo=0, numbers=0, board=False)); ok('6 lines: 50 + 2100', r['total'] == 2150, r)
+        r = await S2(dict(cells=1, rows=1, cols=0, combo=1, numbers=0, board=True)); ok('perfect clear is not multiplied by combo', r['total'] == 10 + 100 + 50 + 2000, r)
         # bomb: 10 per destroyed cell, no double count, perfect clear when it empties the board
         await P.evaluate("(a) => { const t = window.__t; t.startGame(); t.setGrid(['........','........','........','........','........','........','......##','......##']); t.setTray([null,null,null]); t.setScore(0); t.setCombo(0); }", 0)
         await P.evaluate("() => { const t = window.__t; t.tray[0] = t.makeBomb(); }")
         await P.evaluate("window.__t.placePiece(0, 6, 6)")
         sc = await P.evaluate("window.__t.score"); bd = await P.evaluate("window.__t.bd")
-        ok('bomb on 4 cells emptying the board: 40 + 1000', sc == 1040 and [p['label'] for p in bd['parts']][-1] == 'Perfect clear', (sc, bd))
+        ok('bomb on 4 cells emptying the board: 40 + 2000', sc == 2040 and [p['label'] for p in bd['parts']][-1] == 'Perfect clear', (sc, bd))
         # best score kept separate in versus
         ok('no JS errors during scoring tests', not errs, errs)
         print('\n'.join(res)); print('FAILED' if any(r.startswith('FAIL') for r in res) else 'ALL PASSED')

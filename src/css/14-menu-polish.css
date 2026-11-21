@@ -1,0 +1,17 @@
+/*# 14-menu-polish.css - 2.9.0 main menu and logo polish: letters drop in, BLAST shimmers, a glow breathes behind the logo, the Play button pulses */
+.hero { position: relative; }
+.hero::before { content: ""; position: absolute; left: 50%; top: 38%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 196, 80, .28), rgba(120, 140, 255, .14) 45%, rgba(0, 0, 0, 0) 70%); animation: heroGlow 4.2s ease-in-out infinite; }
+@keyframes heroGlow { 50% { transform: scale(1.18); opacity: .7; } }
+.wm-a i { animation: letterIn .7s cubic-bezier(.2, 1.4, .4, 1) both, hop 5.5s ease-in-out infinite; animation-delay: calc(.25s + var(--n) * 70ms), calc(2.2s + var(--n) * 90ms); }
+@keyframes letterIn { from { opacity: 0; transform: translateY(-46px) scale(.6) rotate(-14deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+.wm-b { position: relative; background: linear-gradient(100deg, #bff4ff 0 38%, #ffffff 50%, #bff4ff 62% 100%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 #0b3f7a); text-shadow: none; animation: blastIn .6s .85s cubic-bezier(.2, 1.5, .4, 1) both, blastShimmer 4.5s 1.6s linear infinite; }
+@keyframes blastIn { from { opacity: 0; transform: scale(2.2); letter-spacing: .4em; } to { opacity: 1; transform: none; } }
+@keyframes blastShimmer { from { background-position: 160% 0; } to { background-position: -90% 0; } }
+.puzzle { animation: bobY 5s ease-in-out infinite; }
+#playBtn { animation: playPulse 2.6s ease-in-out 1.2s infinite; }
+@keyframes playPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 90, .0); } 50% { box-shadow: 0 0 0 10px rgba(255, 210, 90, .16), 0 0 22px rgba(255, 210, 90, .3); } }
+.calm .hero::before, .calm .wm-a i, .calm .wm-b, .calm #playBtn { animation: none !important; }
+.calm .wm-b { background: none; -webkit-text-fill-color: #bff4ff; color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; }
+@media (prefers-reduced-motion: reduce) { .hero::before, .wm-a i, .wm-b, #playBtn { animation: none !important; } .wm-b { background: none; -webkit-text-fill-color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; } }

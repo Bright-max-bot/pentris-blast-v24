@@ -44,12 +44,7 @@ const SKINS = [
   { id: 'eclipse', name: 'Eclipse', chal: 'm3' },
   { id: 'singularity', name: 'Singularity', chal: 'm4' },
   { id: 'zenith', name: 'Zenith', chal: 'm5' },
-  { id: 'loaf', name: 'Loaf Cat', chal: 'k1' },
-  { id: 'catbox', name: 'Box Cat', chal: 'k2' },
-  { id: 'judgy', name: 'Side-Eye Cat', chal: 'k3' },
-  { id: 'spooked', name: 'Spooked Cat', chal: 'k4' },
-  { id: 'zoomies', name: 'Zoomies Cat', chal: 'k5' },
-  { id: 'legendcat', name: 'Legendary Cat Meme', chal: 'k6' },
+  { id: 'megacat', name: 'Legend Cat', chal: 'k1' },
   { id: 'regent', name: 'Verdant Regent', chal: 'd1' },
   { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' }
 ];
@@ -81,14 +76,9 @@ const SKIN_FX = {
   celestial: { c: ['#fff1a8', '#ffffff', '#ffd36b'], k: 'star', g: -0.1, big: 1.3 }, phoenix: { c: ['#ffd54a', '#ff5a1f', '#ffffff', '#ff3d1a'], k: 'dot', g: -0.7, big: 1.5 },
   nebula: { c: ['#ff4fa3', '#4f8cff', '#ffffff', '#b478ff'], k: 'star', g: 0.05, big: 1.4 }, eclipse: { c: ['#ffd666', '#ffaa3c', '#ffffff'], k: 'ring', g: 0, big: 1.2 },
   singularity: { c: ['#9664ff', '#ffffff', '#5ac8ff'], k: 'ring', g: 0, inward: true }, zenith: { c: ['#ffffff', '#ffd36b', '#ff5d73', '#5bb8ff', '#5fe3a1'], k: 'star', g: 0.1, big: 1.5 },
-  loaf: { c: ['#ff9db8', '#ffffff', '#ffd9a8'], k: ['heart', 'glyph'], ch: ['z', 'Z', 'mrrp'], g: -0.35, big: 1.5, meow: 'mrrp', words: ['purr...', 'nap time', 'mrrp', 'loaf mode'] },
-  catbox: { c: ['#c99a5b', '#7be3b0', '#ffffff'], k: ['paw', 'fish'], g: 0.8, big: 1.45, meow: 'meow', words: ['if it fits...', 'I sits.', 'mine now', 'box good'] },
-  judgy: { c: ['#ffe27a', '#ffffff', '#c9ccd6'], k: 'glyph', ch: ['?', '...', 'hm', '?!'], g: 0.15, big: 1.5, meow: 'mrow', words: ['hmm.', 'really?', 'sus.', '*stare*'] },
-  spooked: { c: ['#ff5d73', '#ffe27a', '#ffffff'], k: ['glyph', 'star'], ch: ['!', '!!', 'AH'], g: 0.1, spd: 1.6, big: 1.6, meow: 'hiss', words: ['HISS!', 'AAAA!', 'NOPE!', 'WHAT WAS THAT'] },
   sorcerer: { c: ['#39ff7a', '#b8ffd2', '#ffffff', '#12c45a', '#c8ff3a'], k: ['bolt', 'rune', 'bolt', 'streak', 'shard'], g: -0.04, spd: 1.7, big: 1.3, inward: false, sig: 1, ch: ['A', 'X', 'P'], words: ['ARCANE', 'SIGIL', 'SORCERY', 'BY STEEL AND SPELL'] },
   regent: { c: ['#3dff8a', '#b6ffd0', '#0fa85a', '#ffffff'], k: ['streak', 'glyph', 'ring', 'shard'], g: 0.1, spd: 1.5, big: 1.35, inward: true, ch: ['◆', '✦', '+'], words: ['KNEEL', 'OBEY', 'ALL ACCORDING TO PLAN', 'BOW'] },
-  zoomies: { c: ['#ffd54a', '#7be3ff', '#ff8fb1', '#ffffff'], k: ['streak', 'paw', 'star'], g: 0, spd: 2, big: 1.4, meow: 'zoom', words: ['ZOOM!', 'NYOOM', '3 AM', '*thump thump*'] },
-  legendcat: { c: ['#ffe36e', '#ff78c8', '#8de8ff', '#ffffff'], k: ['star', 'glyph', 'paw', 'ring'], g: -0.18, spd: 1.8, big: 1.7, meow: 'mrow', words: ['BRO WHAT?!', 'ABSOLUTE CINEMA', 'NO WAY.', 'LOCKED IN.', 'MEOW MOMENT', 'THE CAT IS COOKING'] }
+  megacat: { c: ['#ffd54a', '#ff6fb5', '#5ee7ff', '#ffffff'], k: ['star', 'shades', 'crown', 'paw', 'glyph'], ch: ['$', 'OMG', 'GG', '!!'], g: 0.25, spd: 1.5, big: 1.5, meow: 'legend', words: ['DEAL WITH IT', 'LEGENDARY', 'NO CAP', 'EZ', 'MEOW-VELOUS', 'BIG PAWS ONLY'] }
 };
 
 /** Skins attached to challenges that were already completed (including before those skins existed). */

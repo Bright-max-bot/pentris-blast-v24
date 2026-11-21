@@ -59,6 +59,3 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 @media (max-width: 380px) { .ab-list li, .ab-modes > div { grid-template-columns: 1fr; gap: 2px; } .ab-title strong { font-size: 19px; } }
 @media (prefers-reduced-motion: reduce) { .modal.open .about .blk { animation: none; } .saved { transition: none; } }
 
-
-/* v2.8.5: hidden advanced controls remain in the DOM for compatibility. */
-.setpanel [hidden] { display: none !important; }

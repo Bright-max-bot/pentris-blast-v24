@@ -1,4 +1,4 @@
-# Feature inventory (what actually exists in v2.8.5)
+# Feature inventory (what actually exists in v2.9.0)
 
 Verified present in the source. Items the brief mentions that do **not** exist are listed at the end.
 
@@ -15,11 +15,3 @@ Verified present in the source. Items the brief mentions that do **not** exist a
 **Backend**: `api/turn.js`.
 
 **Not present** (so not invented): hold piece, piece rotation, gravity, falling pieces, Achievements as a separate system (challenges/tiers exist), separate Profile page, server-authoritative scoring, room-manager server, offline-only vs online "mode" servers.
-
-
-## v2.8.5 additions
-- Cross Bomb and Mega Bomb special block variants.
-- Hidden advanced settings controls with adaptive difficulty and High effects forced internally.
-- Upbeat synthesized arcade-pop music loop.
-- Legendary Cat Meme skin and Certified Cat Legend challenge.
-- Perfect Clear reward increased to 1,500 points.

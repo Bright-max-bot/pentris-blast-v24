@@ -41,7 +41,7 @@ with sync_playwright() as p:
     g3=['....#...','....#...','.#..#...','....#...','....#.#.','........','........','####.###']
     r=place(pg,{'grid':g3,'k':2},4,7)
     chk('lightning: every block on the board is gone', all(set(row)=={'0'} for row in r['grid']), r['grid'])
-    chk('lightning score = 10 + 100 + 1000 (no Perfect Clear bonus for a wipe)', r['score']==1110, r['score'])
+    chk('lightning score = 10 + 100 + 1500 (no Perfect Clear bonus for a wipe)', r['score']==1610, r['score'])
     chk('cinematic started in solo', r['n']==True, r['n'])
     pg.wait_for_timeout(100)
     r2=pg.evaluate("({blk:window.__s2.cine.block, on:window.__s2.cine.on})")

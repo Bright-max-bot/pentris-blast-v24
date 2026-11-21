@@ -93,12 +93,12 @@ const SND = (() => {
       perfect() { for (let i = 0; i < 10; i++) T(7 + i, i * .055, .1, 'sine', .12, { to: hz(7 + i) * 1.6 }); T(21, .6, .6, 'sine', .08); },
       combo() { T(7, 0, .08, 'sine', .14, { to: hz(7) * 1.7 }); T(11, .06, .1, 'sine', .14, { to: hz(11) * 1.7 }); }
     },
-    cat: {
-      place() { T(7, 0, .06, 'sine', .1, { to: hz(7) * 1.3 }); },
-      clear(n) { for (let i = 0; i < 2 + Math.min(n, 3); i++) T(7 + i * 2, i * .07, .08, 'sine', .11, { to: hz(7 + i * 2) * 1.4 }); },
-      special() { T(-7, 0, .3, 'sine', .22, { to: hz(-7) * .5 }); N(0, .25, .08, { type: 'lowpass', f0: 1400, f1: 150 }); },
-      perfect() { for (let i = 0; i < 8; i++) T(7 + i, i * .07, .1, 'sine', .1, { to: hz(7 + i) * 1.4 }); },
-      combo() { T(11, 0, .08, 'sine', .1, { to: hz(11) * 1.4 }); T(14, .07, .1, 'sine', .1, { to: hz(14) * 1.4 }); }
+    cat: {                                                         // Legend Cat: bouncy, bright, a little cheeky
+      place() { T(7, 0, .07, 'triangle', .13, { to: hz(7) * 1.5 }); T(14, .035, .05, 'sine', .07); },
+      clear(n) { for (let i = 0; i < 3 + Math.min(n, 4); i++) T(7 + i * 2, i * .06, .1, 'triangle', .12, { to: hz(7 + i * 2) * 1.35 }); T(19 + Math.min(n, 4) * 2, .3, .25, 'sine', .08); N(0, .08, .03, { type: 'highpass', f0: 5000 }); },
+      special() { T(-7, 0, .3, 'sine', .24, { to: hz(-7) * .5 }); N(0, .3, .1, { type: 'lowpass', f0: 1600, f1: 120 }); T(12, .05, .2, 'sawtooth', .08, { to: hz(12) * 1.5 }); },
+      perfect() { for (let i = 0; i < 10; i++) T(7 + i, i * .06, .12, 'triangle', .11, { to: hz(7 + i) * 1.4 }); T(0, 0, .5, 'sine', .22, { to: hz(0) * .4 }); T(19, .65, .5, 'sine', .1); },
+      combo() { T(11, 0, .09, 'triangle', .12, { to: hz(11) * 1.5 }); T(14, .07, .09, 'triangle', .12, { to: hz(14) * 1.5 }); T(18, .14, .14, 'triangle', .12, { to: hz(18) * 1.5 }); }
     }
   };
   return {

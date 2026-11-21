@@ -40,7 +40,7 @@ with sync_playwright() as p:
     r=pg.evaluate("""()=>{const t=window.__t; t.setCombo(1); const n0=window.__t.texts?window.__t.texts().length:null; t.setCombo(3); return document.getElementById('streakBox').className}""")
     print('combo box', r)
     # 4. tray special pulse
-    pg.evaluate("""()=>{const X=window.__s2; Object.assign(X.SPECIAL,{light:1,bomb:0,minGap:0,maxPerGame:99}); window.__t.startGame();}""")
+    pg.evaluate("""()=>{const X=window.__s2; X.SPECIAL.table.length=0; X.SPECIAL.table.push([2,1]); Object.assign(X.SPECIAL,{minGap:0,maxPerGame:99}); window.__t.startGame();}""")
     ds=pg.evaluate("[...document.querySelectorAll('.slot')].map(s=>s.dataset.sp||'')")
     chk('tray slot flags a special piece', '2' in ds, ds)
     pg.evaluate("Object.assign(window.__s2.SPECIAL,{light:0.02,bomb:0.005,minGap:2,maxPerGame:6})")

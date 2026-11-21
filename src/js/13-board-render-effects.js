@@ -70,7 +70,7 @@ function drawBoard(t) {
     if (rt) { const u = (t - rt) / 280; if (u >= 1) ripT[y * N + x] = 0; else if (u > 0) sc *= 1 + 0.07 * Math.sin(u * Math.PI); }
     const sk = sp[y][x], squash = sqx !== 1 || sqy !== 1;
     if (squash) { c.save(); c.translate((x + 0.5) * s, (y + 1) * s); c.scale(sqx, sqy); c.translate(-(x + 0.5) * s, -(y + 1) * s); }
-    drawBlock(c, x * s, y * s, s, sk ? specialSprite(sk) : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
+    drawBlock(c, x * s, y * s, s, sk ? SPR[sk] : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
     if (sk) specialAnim(c, x, y, s, t, sk); else if (idle) idleCell(c, fam, x, y, s, t, CELL_H[y * N + x], ic);
     if (glow > 0.01) { c.globalAlpha = glow; c.fillStyle = '#fff'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); c.globalAlpha = 1; }
     if (hr && (hr.includes(y) || hc.includes(x))) { c.fillStyle = 'rgba(255,240,180,' + (0.2 + 0.2 * pl) + ')'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); }
@@ -79,7 +79,7 @@ function drawBoard(t) {
   }
   if (drag && drag.valid) drag.p.cells.forEach(([x, y], i) => {
     c.globalAlpha = 0.26 + 0.12 * pl; c.fillStyle = drag.p.color; roundRect(c, (drag.gx + x) * s - 2, (drag.gy + y) * s - 2, s + 4, s + 4, s * 0.28); c.fill(); c.globalAlpha = 1;
-    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? specialSprite(drag.p.spK) : drag.p.color, 0.55);
+    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? SPR[drag.p.spK] : drag.p.color, 0.55);
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; roundRect(c, (drag.gx + x) * s + 1.5, (drag.gy + y) * s + 1.5, s - 3, s - 3, s * 0.18); c.stroke();
     if (i === drag.p.numI) drawBadge(c, (drag.gx + x) * s, (drag.gy + y) * s, s, drag.p.numV, 0.6);
   });
@@ -178,7 +178,7 @@ function burst(x, y, color, n = 6, soft, into, cellPx) {
   const arr = into || particles;
   if (arr.length > CFG.MAX_PARTICLES || calm()) return;
   n = Math.max(1, Math.round(n * FX_MUL[settings.fx]));
-  if (color === 'bomb' || color === 'sb') color = '#e8604c'; else if (color === 'sl') color = '#7be3ff';
+  if (color === 'bomb' || color === 'sb') color = '#e8604c'; else if (color === 'sl') color = '#7be3ff'; else if (color === 'sc') color = '#ffd23a'; else if (color === 'sx') color = '#d36bff'; else if (color === 'sm') color = '#ff4d5e';
   const f = curFx(), cell = cellPx || view.cell, sp = (soft ? 0.12 : 0.2) * f.spd;
   if (f.rar >= 3 && !soft) n = Math.round(n * (f.rar >= 4 ? 1.8 : 1.5));
   for (let i = 0; i < n; i++) {
@@ -207,6 +207,8 @@ function drawParticle(c, p) {
     case 'heart': { const r = p.sz * 1.1; c.save(); c.translate(p.x, p.y); c.rotate(p.r * 0.12); c.beginPath(); c.moveTo(0, r * 0.9); c.bezierCurveTo(-r * 1.6, -r * 0.1, -r * 0.7, -r * 1.2, 0, -r * 0.4); c.bezierCurveTo(r * 0.7, -r * 1.2, r * 1.6, -r * 0.1, 0, r * 0.9); c.fill(); c.restore(); break; }
     case 'paw': { const r = p.sz * 1.2; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.beginPath(); c.ellipse(0, r * 0.35, r * 0.75, r * 0.6, 0, 0, 6.3); c.fill(); [[-0.85, -0.3], [-0.3, -0.85], [0.3, -0.85], [0.85, -0.3]].forEach(q => { c.beginPath(); c.ellipse(q[0] * r, q[1] * r, r * 0.28, r * 0.36, 0, 0, 6.3); c.fill(); }); c.restore(); break; }
     case 'fish': { const r = p.sz * 1.5; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.beginPath(); c.ellipse(0, 0, r, r * 0.5, 0, 0, 6.3); c.fill(); c.beginPath(); c.moveTo(r * 0.8, 0); c.lineTo(r * 1.6, -r * 0.55); c.lineTo(r * 1.6, r * 0.55); c.closePath(); c.fill(); c.restore(); break; }
+    case 'shades': { c.save(); c.translate(p.x, p.y); c.rotate(p.r * 0.2); catShades(c, p.sz * 4.2, 1); c.restore(); break; }
+    case 'crown': { c.save(); c.translate(p.x, p.y); c.rotate(p.r * 0.2); catCrown(c, p.sz * 3.2); c.restore(); break; }
     case 'glyph': c.font = '800 ' + Math.round(p.sz * 3.4) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeText(p.ch, p.x, p.y); c.fillText(p.ch, p.x, p.y); break;
     case 'bolt': { const a = c.globalAlpha, w = Math.max(1.5, p.sz * 0.5); c.save(); c.translate(p.x, p.y); c.lineJoin = 'round'; c.lineCap = 'round';
       c.beginPath(); p.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.lineWidth = w * 2.6; c.globalAlpha = a * 0.35; c.stroke();

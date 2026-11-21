@@ -39,7 +39,7 @@ function setGlow(t) {
 function updateHud() {
   const t = streakTier(combo), T = STREAK_TIERS[t], nx = STREAK_TIERS[t + 1], box = $('streakBox');
   $('best').textContent = best; $('combo').textContent = combo > 1 ? 'x' + combo : '-';
-  $('comboK').textContent = combo > 1 ? T.name + ' ' + comboMult(combo).toFixed(1) + 'x' : 'Streak';
+  $('comboK').textContent = combo > 1 ? T.name + ' ' + comboMult(combo).toFixed(1) + 'x' + (G.missed ? ' \u00b7 ' + (3 - G.missed) + ' left' : '') : 'Streak';
   box.dataset.st = t; box.style.setProperty('--sc', T.col); box.style.setProperty('--p', combo > 1 ? (nx ? (combo - T.at) / (nx.at - T.at) : 1) : 0);
   $('shield').hidden = !(G.shield > 0);
   setGlow(t);

@@ -3,7 +3,8 @@ from playwright.async_api import async_playwright
 URL = 'http://localhost:8790/t.html'
 res, errs = [], []
 def ok(n, c, x=''): res.append(('PASS ' if c else 'FAIL ') + n + ((' :: ' + str(x)) if x != '' else ''))
-PLACE = """(n) => { const t = window.__t; let done = 0; t.tray.forEach(p => { if (p) { p.spK = 0; p.spI = -1; } });   // random deals can carry a special; this test is about ordinary scoring for (let k = 0; k < n; k++) { const i = t.tray.findIndex(p => p && !p.bomb); if (i < 0) break; const p = t.tray[i]; let ok = false;
+PLACE = """(n) => { const t = window.__t; let done = 0; t.tray.forEach(p => { if (p) { p.spK = 0; p.spI = -1; } });   // random deals can carry a special; this test is about ordinary scoring
+ for (let k = 0; k < n; k++) { const i = t.tray.findIndex(p => p && !p.bomb); if (i < 0) break; const p = t.tray[i]; let ok = false;
   for (let y = 0; y <= 8 - p.h && !ok; y++) for (let x = 0; x <= 8 - p.w && !ok; x++) if (t.fits(p, x, y)) { t.placePiece(i, x, y); ok = true; done++; } if (!ok) break; } return done; }"""
 async def boot(c):
     P = await c.new_page(); P.on('pageerror', lambda e: errs.append(str(e))); await P.goto(URL); await P.wait_for_function("!document.getElementById('playBtn').disabled"); return P
@@ -44,11 +45,11 @@ async def main():
         ok('game over counted exactly once, survives two reloads', g1 == g0 + 1 and r['games'] == g1, (g0, g1, r['games']))
         ok('high score and statistics persisted', r['best'] >= sc and r['bestScore'] >= sc, r)
         ok('finished game is not offered for restore, rating persisted', r['label'] == 'Play' and abs(r['rating'] - r1) < 1e-9, (r['label'], r['rating'], r1))
-        # difficulty setting persists through the UI
-        await P.evaluate("document.getElementById('mSetBtn').click()"); await P.select_option('#diffSel', 'expert'); await P.wait_for_timeout(300); await P.evaluate("window.__t.Store.flush()"); await P.wait_for_timeout(500)
+        # difficulty and effects are hidden settings forced to Auto / High
+        await P.evaluate("window.__t.settings.diff = 'expert'; window.__t.settings.fx = 0; window.__t.Store.touch(true)"); await P.wait_for_timeout(300); await P.evaluate("window.__t.Store.flush()"); await P.wait_for_timeout(500)
         await P.reload(); await P.wait_for_function("!document.getElementById('playBtn').disabled")
-        r = json.loads(await P.evaluate("JSON.stringify({d: window.__t.settings.diff, b: window.__t.levelBounds(), n: window.__t.diffName()})"))
-        ok('difficulty choice (Expert) persisted and applied', r['d'] == 'expert' and r['b'] == [0.8, 1] and r['n'] == 'Expert', r)
+        r = json.loads(await P.evaluate("JSON.stringify({fx: window.__t.settings.fx, d: window.__t.settings.diff, b: window.__t.levelBounds(), n: window.__t.diffName()})"))
+        ok('hidden Difficulty stays Auto and Effects stay High even if an old save says otherwise', r['d'] == 'auto' and r['fx'] == 2, r)
         # versus keeps its own record: best score untouched by versus play
         r = json.loads(await P.evaluate("""(() => { const t = window.__t; const before = [t.best, t.prog.stats.bestScore]; t.mp.match = true; t.resetBoardState(); t.state = 'play';
            for (let k = 0; k < 9; k++) { const i = t.tray.findIndex(p => p && !p.bomb); if (i < 0) break; const p = t.tray[i]; let d = false; for (let y = 0; y <= 8 - p.h && !d; y++) for (let x = 0; x <= 8 - p.w && !d; x++) if (t.fits(p, x, y)) { t.placePiece(i, x, y); d = true; } }

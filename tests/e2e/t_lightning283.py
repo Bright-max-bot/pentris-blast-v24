@@ -29,7 +29,7 @@ with sync_playwright() as p:
     chk('electric web covers the board (links > 10)', 10 < r['links'] <= 56, r['links'])
     labels = r['parts']
     chk('score parts: piece + single clear + Lightning + number bonus, no Perfect clear', 'Perfect clear' not in labels and any('Lightning' in l for l in labels) and 'Number bonus' in labels, labels)
-    chk('score = 10 + 100 + 1000 + 160 (numbers 3+8+5 = 16 x 10)', r['sc'] == 1270, r['sc'])
+    chk('score = 10 + 100 + 1500 + 160 (numbers 3+8+5 = 16 x 10)', r['sc'] == 1770, r['sc'])
     chk('Perfect Clear statistic not incremented by a wipe', r['sweeps'] == 0, r['sweeps'])
     order = pg.evaluate("""()=>{const X=window.__s2, cl=X.getClears().slice(); const src=cl.find(c=>c.color==='sl')||cl[0]; const d=c=>Math.hypot(c.x-src.x,c.y-src.y);
         const s=cl.slice().sort((a,b)=>d(a)-d(b)); let mono=true; for(let i=1;i<s.length;i++) if(s[i].t0 < s[i-1].t0 - 0.001) mono=false; const ts=cl.map(c=>c.t0); return {mono, spread: Math.max(...ts)-Math.min(...ts), src:[src.x,src.y]}}""")
@@ -44,7 +44,7 @@ with sync_playwright() as p:
         grid:window.__t.grid.flat().filter(Boolean).length})""")
     chk('scene ends, input restored, zoom reset', not r['on'] and not r['blk'] and r['tf'] == '', r)
     chk('wipe chime played once at the end', r['calls']['chime'] == 1, r['calls'])
-    chk('score counted exactly once and board still empty', r['sc'] == 1270 and r['grid'] == 0, r)
+    chk('score counted exactly once and board still empty', r['sc'] == 1770 and r['grid'] == 0, r)
     chk('game continues: next piece can be placed', pg.evaluate("()=>{const t=window.__t; const before=t.score; t.placePiece(1,0,0); return t.score-before}") == 10)
     # lite mode: effects off
     pg.evaluate("window.__t.settings.fx=0")

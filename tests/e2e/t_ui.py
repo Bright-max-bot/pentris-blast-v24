@@ -30,7 +30,7 @@ with sync_playwright() as p:
     E("window.__t.showMenu()"); pg.click('#mSetBtn'); pg.wait_for_timeout(300)
     ok('version dynamic in About', True)
     pg.evaluate("document.getElementById('sfxVol').value=30; document.getElementById('sfxVol').dispatchEvent(new Event('input',{bubbles:true}))")
-    pg.click('[data-k=shake]'); pg.click('#fxSeg [data-fx="2"]'); pg.click('[data-k=calm]')
+    pg.click('[data-k=shake]'); pg.click('[data-k=calm]'); ok('hidden effects intensity stays High', E("window.__t.settings.fx===2 && document.getElementById('fxSeg').closest('.set-row,[hidden]').hidden"))
     ok('saved indicator shows', E("document.getElementById('setSaved').classList.contains('on')"))
     ok('sfx slider readout', E("document.getElementById('sfxOut').textContent")=='30%')
     pg.click('#muteAll'); ok('mute all turns both off', E("!window.__t.settings.music && !window.__t.settings.sfx"), E("JSON.stringify(window.__t.settings)"))

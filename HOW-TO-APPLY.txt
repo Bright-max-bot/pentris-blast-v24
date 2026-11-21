@@ -1,13 +1,8 @@
-Pentris Blast v2.8.5 update package.
-
-This ZIP contains the updated project source, rebuilt dist/ output, docs and tests.
-
-Before replacing your local project, back it up. The uploaded v2.8.4 archive did not contain api/turn.js, so KEEP your existing local api/turn.js and Vercel environment variables. See MISSING-FILES.txt.
-
-To rebuild locally:
-  npm ci
-  npm run build
-  npm run check
-  npm run test:unit
-
-Deploy the dist/ folder using the existing Vercel configuration after restoring the API function. No real API secrets are included.
+Pentris Blast 2.9.0 update
+1. Unzip this over your project folder (replace files when asked).
+2. In cmd, inside the project folder:
+     git add -A
+     git commit -m "2.9.0 bomb variants, scoring, Legend Cat, music"
+     git push
+3. Vercel rebuilds automatically (npm run build -> dist). Players see the "new version" bar.
+Do not delete your vercel.json or .well-known/assetlinks.json.

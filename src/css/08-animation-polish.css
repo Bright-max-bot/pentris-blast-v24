@@ -6,7 +6,7 @@
 #streakBox.tierUp { animation: tierUp .8s ease-out; }
 @keyframes spPulse { 50% { box-shadow: 0 0 0 1px var(--spc), 0 0 16px var(--spc); } }
 .slot[data-sp] { animation: spPulse 1.3s ease-in-out infinite; }
-.slot[data-sp="1"] { --spc: rgba(255,130,50,.9); } .slot[data-sp="2"] { --spc: rgba(110,225,255,.9); }
+.slot[data-sp="1"] { --spc: rgba(255,130,50,.9); } .slot[data-sp="2"] { --spc: rgba(110,225,255,.9); } .slot[data-sp="3"] { --spc: rgba(255,210,60,.9); } .slot[data-sp="4"] { --spc: rgba(211,107,255,.9); } .slot[data-sp="5"] { --spc: rgba(255,77,94,.9); }
 @keyframes screenIn { from { opacity: 0; transform: scale(.985); } }
 @keyframes riseIn { from { opacity: 0; transform: translateY(12px); } }
 .screen:not([hidden]) { animation: screenIn .3s cubic-bezier(.2,.9,.3,1) both; }
@@ -48,13 +48,3 @@
   .modal.open, .modal.open .panel, #menu .menu-body > * { animation: none !important; }
 }
 
-
-/* v2.8.5 special variants and a slightly more expressive title mark. */
-.slot[data-sp="3"] { --spc: rgba(255,220,120,.95); }
-.slot[data-sp="4"] { --spc: rgba(205,145,255,.95); }
-.wordmark { text-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 22px rgba(242,180,65,.13); }
-#puzzle { filter: drop-shadow(0 8px 18px rgba(0,0,0,.22)); }
-#menu .menu-body > .wordmark { animation: titleFloat 4.5s ease-in-out infinite; }
-@keyframes titleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-.calm #menu .menu-body > .wordmark { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { #menu .menu-body > .wordmark { animation: none !important; } }
