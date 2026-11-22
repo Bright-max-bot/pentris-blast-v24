@@ -14,6 +14,14 @@ const SCHEMA = 4, LS_SAVE = 'pentrisBlastSave', ID_RE = /^[a-z0-9_]{1,24}$/;
 const nn = (v, d = 0) => (Number.isFinite(+v) && +v >= 0 ? Math.floor(+v) : d);
 const flags = o => { const r = {}; if (o && typeof o === 'object') Object.keys(o).forEach(k => { if (ID_RE.test(k) && o[k] === true) r[k] = true; }); return r; };
 /** Validates and upgrades any saved shape (legacy v1 keys included) into the current schema; null if unusable. */
+/** Personal records: numbers only, never negative, history capped at 10 and newest first. The score record is never lower than the saved best score. */
+function sanitizeRec(r, best) {
+  const o = r && typeof r === 'object' ? r : {}, out = defaultRec();
+  ['score', 'combo', 'lines', 'bombs', 'lights', 'time'].forEach(k => { out[k] = nn(o[k]); });
+  out.score = Math.max(out.score, nn(best));
+  if (Array.isArray(o.hist)) out.hist = o.hist.filter(h => h && Number.isFinite(+h.t) && +h.t > 0 && Number.isFinite(+h.s) && +h.s > 0).map(h => ({ t: Math.floor(+h.t), s: Math.floor(+h.s), p: nn(h.p) })).sort((a, b) => b.t - a.t).slice(0, 10);
+  return out;
+}
 function migrate(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const v = nn(raw.schema, 1), d = defaultProgress(), D = DEFAULT_SETTINGS;
@@ -43,6 +51,7 @@ function migrate(raw) {
   // player rating for the adaptive dealer; older saves are estimated from their recent scores, a little on the gentle side
   if (raw.skill && Number.isFinite(+raw.skill.r)) out.skill = { r: Math.max(0, Math.min(1, +raw.skill.r)) };
   else { const h = out.hist, avg = h.length ? h.reduce((a, b) => a + b, 0) / h.length : 0; out.skill = { r: h.length >= 3 ? Math.max(0.06, Math.min(0.45, Math.sqrt(Math.max(0, avg - 250) / 3500) * 0.8)) : 0.06 }; }
+  out.rec = sanitizeRec(raw.rec, out.best);
   out.session = validateSession(raw.session);
   return out;
 }
@@ -52,6 +61,8 @@ function mergeSaves(a, b) {
   Object.keys(r.stats).forEach(k => { if (k !== 'pw') r.stats[k] = Math.max(a.stats[k], b.stats[k]); });
   Object.keys(r.stats.pw).forEach(k => { r.stats.pw[k] = Math.max(a.stats.pw[k], b.stats.pw[k]); });
   r.xp = Math.max(a.xp, b.xp); r.best = Math.max(a.best, b.best);
+  { const A = sanitizeRec(a.rec, 0), B = sanitizeRec(b.rec, 0), seen = new Set(); r.rec = defaultRec(); ['score', 'combo', 'lines', 'bombs', 'lights', 'time'].forEach(k => { r.rec[k] = Math.max(A[k], B[k]); });
+    r.rec.hist = A.hist.concat(B.hist).filter(h => { const k = h.t + ':' + h.s; if (seen.has(k)) return false; seen.add(k); return true; }).sort((x, y) => y.t - x.t).slice(0, 10); }
   r.unlocked = Object.assign({}, a.unlocked, b.unlocked); r.chal = Object.assign({}, a.chal, b.chal);
   Object.keys(Object.assign({}, a.cbest, b.cbest)).forEach(k => { r.cbest[k] = Math.max(a.cbest[k] || 0, b.cbest[k] || 0); });
   if (!r.unlocked[r.skin]) r.skin = 'classic';
@@ -157,11 +168,11 @@ function validateSession(raw) {
 /** Live game state to a save record. */
 const snapshot = () => ({ schema: SCHEMA, rev: Store.rev, epoch: Store.epoch, updated: Date.now(), device: Store.device,
   profile: { name: settings.name, xp: prog.xp, level: levelInfo(prog.xp).lv }, best, settings: Object.assign({}, settings),
-  stats: prog.stats, hist: prog.hist, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: prog.skin, skill: prog.skill, session: captureSession() });
+  stats: prog.stats, hist: prog.hist, rec: prog.rec, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: prog.skin, skill: prog.skill, session: captureSession() });
 
 const boot0 = migrate(readMirror()) || migrate({});
 const settings = Object.assign({}, boot0.settings);
-const prog = { stats: boot0.stats, hist: boot0.hist, xp: boot0.xp, unlocked: boot0.unlocked, chal: boot0.chal, cbest: boot0.cbest, skin: boot0.skin, skill: boot0.skill };
+const prog = { stats: boot0.stats, hist: boot0.hist, rec: boot0.rec, xp: boot0.xp, unlocked: boot0.unlocked, chal: boot0.chal, cbest: boot0.cbest, skin: boot0.skin, skill: boot0.skill };
 const saveSettings = () => Store.touch(true);
 const saveProgress = () => Store.touch();
 let best = boot0.best;

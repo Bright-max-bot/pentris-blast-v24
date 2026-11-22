@@ -40,7 +40,7 @@ function endDrag(e, cancelled) {
     placePiece(d.i, d.gx, d.gy);
   } else {
     if (!cancelled && state === 'play' && e && view.rect && e.clientX > view.rect.left - view.cell && e.clientX < view.rect.right + view.cell &&
-        e.clientY > view.rect.top - view.cell * 2 && e.clientY < view.rect.bottom + view.cell) pace.fails = Math.min(8, pace.fails + 1);   // dropped on the board but it did not fit
+        e.clientY > view.rect.top - view.cell * 2 && e.clientY < view.rect.bottom + view.cell) { pace.fails = Math.min(8, pace.fails + 1); nudgeBoard(); }   // dropped on the board but it did not fit
     const r = d.slot.getBoundingClientRect(), p = d.p, cell = view.cell;
     const trayCell = Math.min(d.slot.clientWidth, d.slot.clientHeight) / 5.4;
     d.slot.flying = true;

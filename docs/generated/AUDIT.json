@@ -32,12 +32,14 @@
     "DEFAULT_SETTINGS",
     "PROFILES",
     "THEMES",
+    "defaultRec",
     "defaultProgress"
    ],
    "classes": []
   },
   "04-storage": {
    "functions": [
+    "sanitizeRec",
     "migrate",
     "mergeSaves",
     "readMirror",
@@ -88,6 +90,7 @@
    "vars": [
     "TIERS",
     "newG",
+    "kindCount",
     "G",
     "CHALLENGES",
     "CH",
@@ -123,6 +126,7 @@
     "initAudio",
     "applyVolume",
     "tone",
+    "musicHit",
     "scheduleMusic",
     "startMusic",
     "stopMusic",
@@ -135,8 +139,11 @@
    "vars": [
     "audio",
     "midiToHz",
+    "BPM",
+    "STEP_S",
     "CHORDS",
-    "ARPEGGIO",
+    "BASS",
+    "HOOK",
     "sfxReady",
     "catT",
     "sfx",
@@ -208,6 +215,8 @@
     "roundRect",
     "shade",
     "catHead",
+    "catCrown",
+    "catShades",
     "catNose",
     "catWhiskers",
     "paintSkin",
@@ -233,6 +242,7 @@
   },
   "11-game-state-hud": {
    "functions": [
+    "pbSync",
     "refreshTray",
     "curFx",
     "setGlow",
@@ -246,6 +256,7 @@
     "shown",
     "combo",
     "state",
+    "pbOn",
     "gameLines",
     "gameBestCombo",
     "bestAtStart",
@@ -278,7 +289,6 @@
    ],
    "vars": [
     "SC",
-    "LINE_PTS",
     "linePts",
     "CLEAR_NAME"
    ],
@@ -289,6 +299,7 @@
     "perfectFx",
     "comboFx",
     "animateTrayIn",
+    "nudgeBoard",
     "shakeBoard",
     "drawBoard",
     "frame",
@@ -302,6 +313,7 @@
    ],
    "vars": [
     "MILESTONES",
+    "msFired",
     "calm",
     "lastT",
     "twT",
@@ -384,10 +396,13 @@
   },
   "18-special-blocks": {
    "functions": [
+    "bombReach",
     "applySpecials",
     "specialPlan",
     "paintSpecial",
     "specialAnim",
+    "areaFx",
+    "drawAreaHits",
     "bombBlockFx",
     "cineStart",
     "cineStrike",
@@ -399,10 +414,15 @@
    ],
    "vars": [
     "SPECIAL",
+    "SP_INFO",
+    "SPR",
+    "isBombKind",
     "spawn",
     "spList",
     "qOk",
+    "BOMB_LOOK",
     "flashes",
+    "areaHits",
     "CINE_T",
     "cine",
     "cineVeil",
@@ -416,6 +436,9 @@
    "functions": [
     "placePiece",
     "afterMove",
+    "scoreMilestoneFx",
+    "runTick",
+    "finishRecords",
     "countGame",
     "levelInfo",
     "addXp",
@@ -427,6 +450,10 @@
     "restoreSession"
    ],
    "vars": [
+    "msScore",
+    "SCORE_MILESTONES",
+    "runLast",
+    "lastRun",
     "ovRaf"
    ],
    "classes": []
@@ -689,6 +716,19 @@
    "functions": [],
    "vars": [],
    "classes": []
+  },
+  "33-update": {
+   "functions": [
+    "updOffer",
+    "updHide",
+    "updCheck"
+   ],
+   "vars": [
+    "upd",
+    "updBar",
+    "updSkip"
+   ],
+   "classes": []
   }
  },
  "dependencies": {
@@ -700,7 +740,7 @@
    "09-board-dealer(12)",
    "01-config(7)",
    "02-utils(6)",
-   "03-state(4)",
+   "03-state(5)",
    "23-net-core(2)",
    "18-special-blocks(2)",
    "06-challenges(1)",
@@ -714,7 +754,7 @@
    "08-audio(1)"
   ],
   "06-challenges": [
-   "11-game-state-hud(22)",
+   "11-game-state-hud(21)",
    "04-storage(10)",
    "02-utils(4)",
    "08-audio(2)",
@@ -727,7 +767,7 @@
    "01-config(1)"
   ],
   "08-audio": [
-   "15-sound-identity(10)",
+   "15-sound-identity(15)",
    "04-storage(6)",
    "13-board-render-effects(3)",
    "11-game-state-hud(1)",
@@ -748,19 +788,20 @@
    "02-utils(3)",
    "04-storage(3)",
    "20-powerups(3)",
-   "05-skins-tasks(1)",
-   "18-special-blocks(1)"
+   "18-special-blocks(2)",
+   "05-skins-tasks(1)"
   ],
   "11-game-state-hud": [
    "10-sprites-skin-painters(14)",
-   "02-utils(5)",
+   "02-utils(6)",
+   "13-board-render-effects(6)",
    "01-config(4)",
-   "13-board-render-effects(4)",
+   "04-storage(3)",
    "05-skins-tasks(3)",
-   "04-storage(2)",
+   "06-challenges(3)",
+   "23-net-core(1)",
    "09-board-dealer(1)",
    "14-skin-identity(1)",
-   "06-challenges(1)",
    "18-special-blocks(1)"
   ],
   "12-scoring": [
@@ -768,29 +809,29 @@
    "18-special-blocks(2)"
   ],
   "13-board-render-effects": [
-   "11-game-state-hud(107)",
-   "10-sprites-skin-painters(53)",
+   "11-game-state-hud(121)",
+   "10-sprites-skin-painters(58)",
    "01-config(22)",
    "14-skin-identity(16)",
+   "18-special-blocks(16)",
    "09-board-dealer(12)",
-   "18-special-blocks(11)",
-   "04-storage(9)",
+   "04-storage(10)",
+   "08-audio(5)",
    "20-powerups(5)",
-   "08-audio(4)",
    "02-utils(3)",
    "12-scoring(1)"
   ],
   "14-skin-identity": [
-   "02-utils(20)",
+   "02-utils(30)",
    "01-config(7)",
+   "10-sprites-skin-painters(6)",
    "09-board-dealer(6)",
    "13-board-render-effects(4)",
-   "10-sprites-skin-painters(4)",
    "11-game-state-hud(4)",
    "04-storage(3)"
   ],
   "15-sound-identity": [
-   "01-config(41)",
+   "01-config(42)",
    "08-audio(9)",
    "14-skin-identity(2)"
   ],
@@ -812,29 +853,29 @@
    "13-board-render-effects(1)"
   ],
   "18-special-blocks": [
-   "01-config(23)",
-   "13-board-render-effects(18)",
-   "10-sprites-skin-painters(11)",
-   "11-game-state-hud(11)",
-   "04-storage(9)",
-   "08-audio(6)",
+   "01-config(29)",
+   "13-board-render-effects(22)",
+   "11-game-state-hud(16)",
+   "04-storage(15)",
+   "10-sprites-skin-painters(13)",
+   "08-audio(7)",
    "02-utils(3)",
    "09-board-dealer(2)",
    "23-net-core(1)"
   ],
   "19-game-flow": [
-   "11-game-state-hud(94)",
+   "11-game-state-hud(123)",
    "09-board-dealer(58)",
    "23-net-core(41)",
-   "01-config(40)",
-   "04-storage(34)",
-   "13-board-render-effects(29)",
-   "02-utils(27)",
-   "10-sprites-skin-painters(25)",
-   "18-special-blocks(17)",
+   "02-utils(40)",
+   "04-storage(38)",
+   "06-challenges(35)",
+   "13-board-render-effects(35)",
+   "01-config(34)",
+   "10-sprites-skin-painters(28)",
+   "18-special-blocks(23)",
+   "08-audio(16)",
    "20-powerups(15)",
-   "08-audio(15)",
-   "06-challenges(14)",
    "25-match(7)",
    "12-scoring(4)",
    "14-skin-identity(3)",
@@ -870,7 +911,8 @@
    "18-special-blocks(1)",
    "20-powerups(1)",
    "01-config(1)",
-   "19-game-flow(1)"
+   "19-game-flow(1)",
+   "13-board-render-effects(1)"
   ],
   "22-layout": [
    "10-sprites-skin-painters(35)",
@@ -911,6 +953,7 @@
    "24-net-events(5)",
    "10-sprites-skin-painters(5)",
    "19-game-flow(4)",
+   "18-special-blocks(4)",
    "27-screens(2)",
    "04-storage(2)",
    "05-skins-tasks(1)",
@@ -944,7 +987,7 @@
    "09-board-dealer(1)"
   ],
   "28-dialogs": [
-   "04-storage(63)",
+   "04-storage(66)",
    "02-utils(41)",
    "08-audio(15)",
    "23-net-core(13)",
@@ -953,7 +996,7 @@
    "06-challenges(8)",
    "16-skin-preview(8)",
    "27-screens(5)",
-   "03-state(4)",
+   "03-state(5)",
    "13-board-render-effects(3)",
    "10-sprites-skin-painters(2)",
    "09-board-dealer(2)",
@@ -961,7 +1004,7 @@
    "22-layout(1)"
   ],
   "29-logo-save-about": [
-   "04-storage(41)",
+   "04-storage(44)",
    "02-utils(28)",
    "13-board-render-effects(10)",
    "03-state(5)",
@@ -1003,15 +1046,23 @@
    "13-board-render-effects(1)",
    "19-game-flow(1)",
    "24-net-events(1)"
+  ],
+  "33-update": [
+   "02-utils(4)",
+   "23-net-core(2)",
+   "11-game-state-hud(1)",
+   "01-config(1)",
+   "04-storage(1)"
   ]
  },
- "domIdsDefinedInTemplate": 209,
- "domIdsReferenced": 160,
+ "domIdsDefinedInTemplate": 231,
+ "domIdsReferenced": 174,
  "domIdsReferencedButNotStatic": [],
  "storage": [
   "key",
   "'pentrisBlastDevice'",
-  "TURN_CACHE_KEY"
+  "TURN_CACHE_KEY",
+  "'pb_upd_later'"
  ],
  "storageConsts": [
   "TURN_CACHE_KEY = 'pb_metered_ice_v2'"
@@ -1093,7 +1144,8 @@
   "29-logo-save-about": 7,
   "30-boot": 0,
   "31-dev-console": 0,
-  "32-init": 2
+  "32-init": 2,
+  "33-update": 3
  },
  "timers": {
   "01-config": {
@@ -1255,6 +1307,11 @@
    "setTimeout": 1,
    "setInterval": 0,
    "raf": 1
+  },
+  "33-update": {
+   "setTimeout": 3,
+   "setInterval": 1,
+   "raf": 0
   }
  }
 }

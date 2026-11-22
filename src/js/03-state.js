@@ -12,10 +12,12 @@ const PROFILES = Object.freeze([
   { id: 'expert',       name: 'Expert',       lo: 0.8, hi: 1 }
 ]);
 const THEMES = { amber: ['#f2b441', '#1a1405'], teal: ['#3fb59a', '#04140f'], blue: ['#5b8def', '#050d1f'], coral: ['#e8604c', '#1f0905'] };
+/** Solo personal records (2.9.1). Multiplayer never touches these. time is in seconds; hist = last 10 high-score records, newest first: { t: date (ms), s: score, p: previous record }. */
+const defaultRec = () => ({ score: 0, combo: 0, lines: 0, bombs: 0, lights: 0, time: 0, hist: [] });
 const defaultProgress = () => ({
   stats: { games: 0, lines: 0, bonus: 0, bombs: 0, bestCombo: 0, bestScore: 0, wins: 0, losses: 0, draws: 0, disc: 0, blocks: 0, longest: 0,
            sGames: 0, sScore: 0, sN: 0, mGames: 0, mBest: 0, mMargin: 0, pw: { bomb: 0, undo: 0, shuffle: 0, rescue: 0 } },
-  hist: [], xp: 0,
+  hist: [], xp: 0, rec: defaultRec(),
   unlocked: { classic: true },
   chal: {}, cbest: {},
   skin: 'classic', skill: { r: 0.06 }

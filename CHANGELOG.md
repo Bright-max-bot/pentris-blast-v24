@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.1 - Personal bests and game feel
+- **Records (solo only)**: `prog.rec` inside the existing save (no new storage key): score, combo, lines, bombs, lightning, longest run (seconds) and a 10-entry high-score history `{t, s, p}` newest first. Saved through the normal save path, merged across tabs with max/union, included in backup export/import and reset with Statistics. Old saves load fine (score record starts at the saved best).
+- **Detection**: runs once per finished solo game (inside the existing `countGame` guard). A record needs a strictly higher value, a tie does not count, zero never counts, the first ever score is shown as "First record set" without a made-up comparison. The previous record is the best as it was when the run began (`bestAtStart`, kept in the saved session).
+- **Run stats**: new `G.nb` (bomb blocks), `G.nl` (lightning blocks) and `G.ms` (active play time; a gap between moves counts at most 60 s).
+- **UI**: NEW PB tag by the Best box (once per run, no repeat flashing, solo only); game-over card with previous record, improvement, percent, survival, bombs, lightning and a "New records" line; records and history in Statistics.
+- **Game feel**: combo milestones x2/x3/x5/x8/x10+ scale with the streak and fire once per streak, follow the Effects setting and reduced motion; bomb blasts highlight the cells they hit; floating texts no longer stack; score milestone notes; combo bonus shown apart from the base score; soft nudge and tone for a piece that does not fit; new personal-best chime.
+- Not changed: multiplayer, scoring formulas, combo calculation, special block rules, settings defaults. There is no Revive feature in this project, so none was touched.
+
 ## 2.9.0 - Bomb variants, Block Blast scoring, Legend Cat, music
 - **Settings**: Difficulty, Effects intensity, "Saved on this device", Backup and both relay rows are hidden but still in the page. Difficulty is forced to Auto (adaptive) and Effects to High (also for old saves). The Reset progress row was not touched.
 - **Bomb variants**: Cross Bomb (its row and column), X Bomb (both diagonals), Mega Bomb (5 x 5) next to the 3 x 3 Bomb and Lightning. Points per kind: 500 / 700 / 700 / 1200, Lightning 1500. Own sprite, glow, blast effect and sound each. Shared pure `bombReach`. Frequency table in `SPECIAL.table` (balance not play-tested at scale).

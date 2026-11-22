@@ -62,7 +62,7 @@ function applyLook() {
 /** Pushes a loaded or restored save into the running game and refreshes every screen that shows it. */
 function applySave(sv) {
   Object.assign(settings, sv.settings);
-  prog.stats = sv.stats; prog.hist = sv.hist; prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin; prog.skill = sv.skill || { r: 0.06 };
+  prog.stats = sv.stats; prog.hist = sv.hist; prog.rec = sv.rec || sanitizeRec(null, sv.best); prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin; prog.skill = sv.skill || { r: 0.06 };
   best = sv.best; skin = sv.skin;
   applyLook(); applyVolume(); syncSettingsUi(); if (tray) { layout(); updateHud(); }
   if (!$('menu').hidden) showMenu();
@@ -113,7 +113,7 @@ function confirmBox(title, text, okLabel, onOk) {
 $('resetBtn').onclick = () => confirmBox('Reset all progress?', 'This deletes your level, statistics, skins, challenge progress and settings on this device. Export a backup first if you might want them back.', 'Reset everything', () => {
   Store.epoch++; Store.bkAt = 0;
   Object.assign(settings, DEFAULT_SETTINGS); Object.assign(prog, defaultProgress()); best = 0; skin = 'classic';
-  applySave({ settings: Object.assign({}, DEFAULT_SETTINGS), stats: prog.stats, hist: prog.hist, xp: 0, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: 'classic', best: 0 });
+  applySave({ settings: Object.assign({}, DEFAULT_SETTINGS), stats: prog.stats, hist: prog.hist, rec: prog.rec, xp: 0, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: 'classic', best: 0 });
   Store.touch(true); toast('All progress reset');
 });
 

@@ -8,24 +8,35 @@ function perfectFx() {
   view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash');
   famClear(c, c, 7, [], true); sfx.perfect(); vibrate([40, 30, 80, 30, 120]);
 }
-const MILESTONES = { 3: 'GREAT', 5: 'AMAZING', 8: 'INCREDIBLE', 12: 'UNSTOPPABLE', 16: 'GODLIKE', 20: 'LEGENDARY' };
+const MILESTONES = { 3: 'GREAT', 5: 'AMAZING', 8: 'INCREDIBLE', 10: 'ON FIRE', 12: 'UNSTOPPABLE', 16: 'GODLIKE', 20: 'LEGENDARY' };
 /** Announces the combo; milestones get extra particles, a board flash and a louder chime. */
+let msFired = 0;                                                       // highest milestone already celebrated in the current streak
+/** Announces the combo (presentation only, the combo value is untouched). x2 pops, x3 and x5 get bigger words, x8 a double ring, x10+ a short celebration.
+ *  Each milestone fires once per streak; particles, flashes and shake follow the Effects setting (fx 0 low / 1 normal / 2 high). */
 function comboFx(cx, cy) {
-  const hue = STREAK_TIERS[streakTier(combo)].col;
-  floatText('Streak x' + combo, cx, cy, hue, 24);
+  if (combo < msFired) msFired = 0;
+  const hue = STREAK_TIERS[streakTier(combo)].col, fx = settings.fx, big = combo >= 10 ? 3 : combo >= 5 ? 2 : combo >= 3 ? 1 : 0;
+  floatText('Streak x' + combo, cx, cy, hue, 22 + big * 3);
   const m = MILESTONES[combo];
-  if (!m) return;
-  floatText(m, view.size / 2, view.size / 2 - view.cell * 2.2, '#ffffff', 34);
-  for (let i = 0; i < 4; i++) burst(Math.random() * N, Math.random() * N, hue, 8);
-  ringFx(view.size / 2, view.size / 2, view.size * 0.6, hue);
-  if (!calm()) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
+  if (!m || combo <= msFired) return;
+  msFired = combo;
+  floatText(m, view.size / 2, view.size / 2 - view.cell * 2.2, '#ffffff', 30 + big * 3);
   sfx.combo(combo); vibrate([20, 30, 20, 30, 60]);
+  if (calm()) return;
+  const mid = view.size / 2, n = Math.round((combo >= 8 ? 6 : 3) * FX_MUL[fx]);
+  for (let i = 0; i < n; i++) burst(Math.random() * N, Math.random() * N, hue, 6);
+  if (combo >= 5) ringFx(mid, mid, view.size * 0.6, hue);
+  if (combo >= 8 && fx > 0) ringFx(mid, mid, view.size * 0.38, '#ffffff', true);
+  if (fx > 0 || combo >= 5) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
+  if (combo >= 8 && fx === 2) shakeBoard();
 }
 function animateTrayIn() {
   view.slots.forEach(s => { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); });
   setTimeout(() => view.slots.forEach(s => s.classList.remove('enter')), 400);
 }
 const calm = () => settings.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/** A tiny sideways nudge and a soft tone when a piece is dropped where it does not fit. */
+function nudgeBoard() { sfx.nope(); if (calm()) return; view.board.classList.remove('nudge'); void view.board.offsetWidth; view.board.classList.add('nudge'); }
 function shakeBoard() {
   if (calm() || !settings.shake) return; view.board.classList.remove('shake'); void view.board.offsetWidth; view.board.classList.add('shake'); }
 
@@ -127,6 +138,7 @@ function drawBoard(t) {
     c.fillStyle = tx.color; c.fillText(tx.t, tx.x, tx.y);
   });
   c.globalAlpha = 1;
+  if (areaHits.length) drawAreaHits(c, t);
   if (flashes.length) drawFlashes(c, t);
   if (cine.on) drawCine(c, t);
 }
@@ -158,7 +170,7 @@ function frame(t) {
   if (state === 'play' && t - twT > 900) { twT = t; const fx = curFx(); if (fx.rar >= 3 && fx.c && !calm() && particles.length < 30) twinkle(fx); }
   if (state === 'play' && t - idleT > 80 && settings.fx > 0 && (IDLE_FAMS.has(famOf()) || famOf() === 'soft' || famOf() === 'cat') && !calm()) { idleT = t; dirty = true; }
   if (state === 'play' && !calm() && settings.fx > 0 && hasSpecial && t - spT > 70) { spT = t; dirty = true; }
-  if (grid && (dirty || drag || flashes.length || cine.on || fxAnims.length || clears.length || waves.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
+  if (grid && (dirty || drag || flashes.length || areaHits.length || cine.on || fxAnims.length || clears.length || waves.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
   requestAnimationFrame(frame);
 }
 function ringFx(px, py, R, color, inward, into) {
@@ -236,7 +248,13 @@ function twinkle(f) {
     return;
   }
 }
-const floatText = (t, x, y, color = '#fff', size = 20) => texts.push({ t, x: Math.max(view.size * 0.2, Math.min(view.size * 0.8, x)), y, life: 1, color, size });
+/** Floating text. A new text that would sit on top of a fresh one is pushed up (or aside), and at most 7 live at once, so nothing piles up on the board. */
+const floatText = (t, x, y, color = '#fff', size = 20) => {
+  x = Math.max(view.size * 0.2, Math.min(view.size * 0.8, x));
+  for (let n = 0; n < 4; n++) { const hit = texts.find(q => q.life > 0.55 && Math.abs(q.y - y) < size * 0.95 && Math.abs(q.x - x) < Math.max(q.t.length, t.length) * size * 0.3); if (!hit) break; y = hit.y - size * 1.05; }
+  if (texts.length >= 7) texts.shift();
+  texts.push({ t, x, y: Math.max(size, y), life: 1, color, size });
+};
 let toastTimer;
 function toast(msg) {
   const e = $('toast'); e.textContent = msg; e.style.opacity = 1;

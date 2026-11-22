@@ -1,6 +1,14 @@
 //# 11-game-state-hud.js - Game state variables, landing table, tray refresh, streak tiers, HUD
 /* ---------- game state ---------- */
 let tray, nextSet, score = 0, shown = 0, combo = 0, state = 'menu';   // state: menu | play | paused | over
+/** NEW PB tag: solo only, shown once the previous best (as it was when the run started) is passed and kept until the run ends. */
+let pbOn = false;
+function pbSync(quiet) {
+  const on = !mp.match && bestAtStart > 0 && score > bestAtStart, tag = $('pbTag');
+  if (on === pbOn && !quiet) return;
+  pbOn = on; tag.hidden = !on;
+  if (on && !quiet && !calm()) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); if (settings.fx > 0) toast('New personal best!'); }
+}
 let gameLines = 0, gameBestCombo = 0, bestAtStart = 0, gameCounted = false;
 let drag = null, particles = [], waves = [], texts = [], clears = [], flyers = [], bd = null, lastMove = null;
 const pops = new Array(N * N).fill(0), ripT = new Array(N * N).fill(0);
@@ -37,6 +45,7 @@ function setGlow(t) {
   if (col) { b.dataset.glow = mode; b.style.setProperty('--gc', col); b.style.setProperty('--gs', size + 'px'); } else delete b.dataset.glow;
 }
 function updateHud() {
+  pbSync();
   const t = streakTier(combo), T = STREAK_TIERS[t], nx = STREAK_TIERS[t + 1], box = $('streakBox');
   $('best').textContent = best; $('combo').textContent = combo > 1 ? 'x' + combo : '-';
   $('comboK').textContent = combo > 1 ? T.name + ' ' + comboMult(combo).toFixed(1) + 'x' + (G.missed ? ' \u00b7 ' + (3 - G.missed) + ' left' : '') : 'Streak';

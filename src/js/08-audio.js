@@ -149,6 +149,10 @@ function sfxOsc(t, dur, f0, f1, type, vol, lp, att) {
   n.connect(g); g.connect(audio.sfx); o.start(t); o.stop(t + dur + 0.05);
 }
 Object.assign(sfx, {
+  /** Soft low blip for a drop that does not fit. */
+  nope() { if (!sfxReady()) return; sfxOsc(audio.ctx.currentTime + 0.01, 0.12, 220, 150, 'triangle', 0.1); },
+  /** New personal best: a short rising three-note chime. */
+  pb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.02; [79, 84, 88, 91].forEach((m, i) => tone(midiToHz(m), t + i * 0.09, 0.3, 'triangle', 0.17, audio.sfx)); tone(midiToHz(67), t, 0.5, 'sine', 0.14, audio.sfx); },
   fuse(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
     sfxNoise(t, 0.32, 0.07, 'highpass', 5200, 7000);

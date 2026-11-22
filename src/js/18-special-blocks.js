@@ -108,10 +108,23 @@ function specialAnim(c, x, y, s, t, k) {
 
 /* ---------- Bomb Block explosion ---------- */
 const flashes = [];                                                    // short radial flashes {t0, dur, x, y, r, rgb}
+const areaHits = [];                                                   // brief highlights of the cells a bomb reaches {x, y, t0, dur, rgb}
+/** Lights up the cells a bomb blast covers so the player sees exactly what it hit. Capped so several bombs cannot pile up. */
+function areaFx(k, ax, ay) {
+  if (calm() || areaHits.length > 80) return; const I = SP_INFO[k], t0 = performance.now();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = bombReach(k, ax, ay, x, y); if (r >= 0) areaHits.push({ x, y, t0: t0 + r * 45, dur: 420, rgb: I.rgb }); }
+}
+function drawAreaHits(c, t) {
+  const s = view.cell;
+  for (let i = areaHits.length - 1; i >= 0; i--) {
+    const h = areaHits[i], u = (t - h.t0) / h.dur; if (u >= 1) { areaHits.splice(i, 1); continue; } if (u < 0) continue;
+    c.fillStyle = 'rgba(' + h.rgb + ',' + (0.5 * (1 - u) * Math.min(1, u * 8)).toFixed(3) + ')'; c.fillRect(h.x * s + 1, h.y * s + 1, s - 2, s - 2);
+  }
+}
 function bombBlockFx(x, y, k) {
   k = k || 1; const I = SP_INFO[k], s = view.cell, px = (x + 0.5) * s, py = (y + 0.5) * s;
   floatText(I.blast + '  +' + SPECIAL.pts[k], px, py - s * 0.9, I.col, k === 5 ? 30 : 26);
-  sfx.blast(k); shakeBoard(); vibrate(k === 5 ? [60, 30, 120, 30, 60] : [50, 30, 90]);
+  areaFx(k, x, y); sfx.blast(k); if (settings.fx > 0) shakeBoard(); vibrate(k === 5 ? [60, 30, 120, 30, 60] : [50, 30, 90]);
   if (calm()) return;
   const R = k === 5 ? 6.5 : k === 1 ? 4.2 : 3.4;
   flashes.push({ t0: performance.now(), dur: k === 5 ? 520 : 380, x: px, y: py, r: s * R, rgb: I.rgb });
@@ -121,7 +134,7 @@ function bombBlockFx(x, y, k) {
     dirs.forEach(d => { for (let i = 1; i <= 8; i++) { const bx = px + d[0] * i * s, by = py + d[1] * i * s; if (bx < -s || by < -s || bx > N * s + s || by > N * s + s) break; flashes.push({ t0: performance.now() + i * 35, dur: 260, x: bx, y: by, r: s * 1.5, rgb: I.rgb }); } });
   }
   if (particles.length > CFG.MAX_PARTICLES) return;
-  const nD = Math.round((k === 5 ? 30 : 16) * FX_MUL[settings.fx]), nS = Math.round(7 * FX_MUL[settings.fx]), cols = [I.col, '#ffd36a', '#e8604c', '#ffffff'];
+  const nD = Math.round((k === 5 ? 30 : 16) * FX_MUL[settings.fx] * (areaHits.length > 40 ? 0.5 : 1)), nS = Math.round(7 * FX_MUL[settings.fx]), cols = [I.col, '#ffd36a', '#e8604c', '#ffffff'];
   for (let i = 0; i < nD; i++) { const a = Math.random() * 6.283, v = s * (0.1 + Math.random() * 0.22); particles.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.06, g: 1, d: 1.5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1, color: cols[i % 4], sz: s * (0.1 + Math.random() * 0.12), k: i % 3 ? 'sq' : 'streak', R: 0 }); }
   for (let i = 0; i < nS; i++) { const a = Math.random() * 6.283, v = s * (0.03 + Math.random() * 0.07); particles.push({ x: px + Math.cos(a) * s * 0.3, y: py + Math.sin(a) * s * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.03, g: -0.12, d: 0.8, r: 0, vr: 0, life: 1, color: '#6d6672', sz: s * (0.35 + Math.random() * 0.3), k: 'dot', R: 0 }); }
 }

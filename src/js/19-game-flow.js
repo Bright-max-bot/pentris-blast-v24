@@ -1,6 +1,6 @@
 //# 19-game-flow.js - placePiece, afterMove, game over, over screen, start/reset, session restore
 function placePiece(i, gx, gy) {
-  takeSnap();
+  takeSnap(); runTick();
   const p = tray[i]; tray[i] = null;
   const now = performance.now(), fresh = new Set(), fillBefore = fillRatio();
   let lines = 0, parts, total, cleared = false, cx = 0, cy = 0, perfect = false, hold = false;
@@ -40,7 +40,7 @@ function placePiece(i, gx, gy) {
       const ex = k % N, ey = (k / N) | 0, reach = bombReach(a.k, a.x, a.y, ex, ey);
       if (a.k === 2) addCell(ex, ey, 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35)); else if (reach >= 0) addCell(ex, ey, 60 + reach * 35);
     }); });
-    const bombs = plan.acts.filter(a => isBombKind(a.k)), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0; plan.acts.forEach(a => { G.kinds = (G.kinds | 0) | (1 << a.k); G.specials = (G.specials | 0) + 1; });
+    const bombs = plan.acts.filter(a => isBombKind(a.k)), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0; plan.acts.forEach(a => { G.kinds = (G.kinds | 0) | (1 << a.k); G.specials = (G.specials | 0) + 1; if (a.k === 2) G.nl = (G.nl | 0) + 1; else G.nb = (G.nb | 0) + 1; });
     let numSum = 0, filled = 0, sx = 0, sy = 0;
     doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; sx += (k % N) + 0.5; sy += ((k / N) | 0) + 0.5; });
     if (doomed.size) { cx = sx / doomed.size * view.cell; cy = sy / doomed.size * view.cell; }
@@ -90,6 +90,8 @@ function placePiece(i, gx, gy) {
   // The itemised breakdown is kept for a tap on the SCORE box, so nothing covers the board.
   lastMove = { parts, total };
   if (perfect) perfectFx();
+  scoreMilestoneFx();
+  { const cp = parts.find(q => /^Combo/.test(q.label)); if (cp && cp.v >= 50 && lines && !hold) floatText('+' + cp.v + ' combo bonus', cx, cy + view.cell * 1.05, '#ffd36a', 16); }   // base and bonus shown apart
   if (lines) {
     const say = () => {
       floatText('+' + total, cx, cy, '#f2b441', 30 + Math.min(lines, 4) * 6);
@@ -123,13 +125,40 @@ function afterMove() {
   if (refilled) animateTrayIn();
   renderPw(); scheduleDeadCheck();
 }
+let msScore = 0;                                                       // highest score milestone already shown this run
+const SCORE_MILESTONES = [5000, 10000, 25000, 50000, 100000, 250000, 500000];
+/** A small one-off note when the score passes a round number. */
+function scoreMilestoneFx() {
+  let m = 0; for (const v of SCORE_MILESTONES) if (score >= v && v > msScore) m = v;
+  if (!m) return; msScore = m;
+  if (state === 'play') floatText(m.toLocaleString('en-US') + ' points', view.size / 2, view.cell * 0.9, '#9ff0ff', 20);
+}
+/* ---------- 2.9.1 personal records (solo only) ---------- */
+let runLast = 0, lastRun = null;
+/** Adds the active play time since the last tick to G.ms. A gap is capped at 60 s, so leaving the game open on the board does not inflate survival time. */
+function runTick() { const n = performance.now(); if (runLast) G.ms = (G.ms | 0) + Math.min(60000, Math.max(0, n - runLast)); runLast = n; }
+/** Called once per finished solo game (from countGame, which is guarded by gameCounted). Compares the run with the saved records, saves them and builds the summary for the game-over card. */
+function finishRecords() {
+  runTick();
+  const r = prog.rec, prev = bestAtStart, secs = Math.round((G.ms | 0) / 1000);
+  const vals = { combo: gameBestCombo, lines: gameLines, bombs: G.nb | 0, lights: G.nl | 0, time: secs };
+  const run = { score, prev, secs, combo: vals.combo, lines: vals.lines, bombs: vals.bombs, lights: vals.lights, newBest: score > 0 && score > prev, first: prev === 0, broken: [], diff: score - prev, pct: null };
+  if (run.newBest) {
+    if (prev > 0) run.pct = Math.round((score - prev) / prev * 1000) / 10;
+    if (r.score < score) r.score = score;
+    if (!r.hist.length || r.hist[0].s !== score) { r.hist.unshift({ t: Date.now(), s: score, p: prev }); r.hist.length = Math.min(r.hist.length, 10); }
+  }
+  Object.keys(vals).forEach(k => { const v = vals[k], p0 = r[k]; if (v > p0 && v > 0) { run.broken.push({ k, v, p: p0 }); r[k] = v; } });
+  if (score > best) best = score;                          // normally already true (placePiece keeps it live); this covers any other scoring path
+  lastRun = run; Store.touch(true);
+}
 /** Records a finished game exactly once (guarded by gameCounted), however it ended. */
 function countGame() {
   if (gameCounted) return;
   gameCounted = true;
   const st = prog.stats; st.games++; st.longest = Math.max(st.longest, G.moves);
   if (mp.match) { st.mGames++; st.mBest = Math.max(st.mBest, score); }
-  else { st.sGames++; st.sN++; st.sScore += score; prog.hist.push(score); if (prog.hist.length > 12) prog.hist.shift(); }
+  else { st.sGames++; st.sN++; st.sScore += score; prog.hist.push(score); if (prog.hist.length > 12) prog.hist.shift(); finishRecords(); }
   updateRating();
   addXp(10 + (score / 10 | 0) + gameLines * 2);
   checkUnlocks();
@@ -170,7 +199,23 @@ function renderOver() {
   const solo = !mp.match;
   const card = $('over').querySelector('.over-card');
   countUp($('oScore'), score); $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
+  const run = solo && lastRun && lastRun.score === score ? lastRun : null, fmt = v => Number(v).toLocaleString('en-US');
   $('oNew').hidden = !(solo && score > bestAtStart && score > 0);
+  $('oPb').hidden = !(run && run.newBest);
+  if (run && run.newBest) {
+    $('oPbUp').textContent = run.first ? 'First record set' : '\u25b2 +' + fmt(run.diff);
+    $('oPbPrev').textContent = run.first ? '-' : fmt(run.prev); $('oPbPct').textContent = run.pct === null ? '-' : '+' + run.pct + '%';
+    if (!calm()) { const b = $('oPb'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    sfx.pb();
+  }
+  ['oPrevRow', 'oSoloRows', 'oBombRow', 'oLightRow'].forEach(id => { $(id).hidden = !solo; });
+  if (solo) {
+    $('oPrev').textContent = bestAtStart > 0 ? fmt(bestAtStart) + (run && !run.newBest && score < bestAtStart ? '  (\u2212' + fmt(bestAtStart - score) + ')' : '') : '-';
+    const secs = run ? run.secs : Math.round((G.ms | 0) / 1000); $('oTime').textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+    $('oBombs').textContent = G.nb | 0; $('oLights').textContent = G.nl | 0;
+  }
+  const bro = run ? run.broken.map(b => ({ combo: 'Best combo x' + b.v, lines: b.v + ' lines in a run', bombs: b.v + ' bomb blocks', lights: b.v + ' lightning blocks', time: 'Longest run ' + Math.floor(b.v / 60) + ':' + String(b.v % 60).padStart(2, '0') }[b.k])) : [];
+  $('oBroken').hidden = !bro.length; $('oBroken').textContent = bro.length ? 'New records: ' + bro.join(' \u00b7 ') : '';
   $('oDiffRow').hidden = !solo; $('oDiff').textContent = profileOf(pace.D).name;
   $('oOppRow').hidden = solo; $('againBtn').hidden = !solo;
   $('oNote').hidden = solo;
@@ -195,7 +240,7 @@ function renderOver() {
 function resetBoardState() {
   newBoard();
   score = 0; shown = 0; combo = 0; gameLines = 0; gameBestCombo = 0; bestAtStart = best;
-  gameCounted = false; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG(); spawn.n = 0; spawn.last = -9; cineStop(false); flashes.length = 0;
+  msScore = 0; msFired = 0; pbOn = false; $('pbTag').hidden = true; gameCounted = false; lastRun = null; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG(); spawn.n = 0; spawn.last = -9; cineStop(false); flashes.length = 0;
   pw = Object.assign({}, PW_LIMITS[mp.match ? 'versus' : 'solo']); snap = null; aim = null; clearTimeout(overTimer); renderPw();
   particles = []; fxAnims = []; texts = []; clears = []; bd = null; pops.fill(0); ripT.fill(0); lastTier = 0;
   $('score').textContent = 0; resetPace();
@@ -203,7 +248,7 @@ function resetBoardState() {
   layout(); updateHud(); animateTrayIn(); kick();
 }
 function startGame() {
-  resetBoardState(); state = 'play';
+  resetBoardState(); state = 'play'; runLast = performance.now();
   $('menu').hidden = true; $('over').hidden = true;
   initAudio(); startMusic(); Store.touch(true);
 }
@@ -217,7 +262,7 @@ function restoreSession(saved) {
   gameLines = nn(sv.gameLines); gameBestCombo = nn(sv.gameBestCombo); bestAtStart = nn(sv.bestAtStart);
   G = Object.assign(newG(), sv.G || {}); pw = Object.assign({}, PW_LIMITS.solo, sv.pw || {});
   trayRound = nn(sv.trayRound); movesSinceClear = nn(sv.movesSinceClear); recentClears = Array.isArray(sv.recentClears) ? sv.recentClears.slice(-10) : [];
-  gameCounted = false; mp.match = false; mp.ended = false; mp.me.over = false; mp.opp.over = false;
+  gameCounted = false; lastRun = null; runLast = performance.now(); mp.match = false; pbSync(true); msScore = SCORE_MILESTONES.filter(v => v <= score).pop() || 0; msFired = 0; mp.ended = false; mp.me.over = false; mp.opp.over = false;
   resetPace(); if (sv.pace && typeof sv.pace === 'object') { const f = v => (Number.isFinite(+v) ? Math.max(0, Math.min(1, +v)) : null); const D2 = f(sv.pace.D), a2 = f(sv.pace.assist), p2 = f(sv.pace.perf); if (D2 !== null) pace.D = D2; if (a2 !== null) pace.assist = a2; if (p2 !== null) pace.perf = p2; }
   state = 'play'; $('menu').hidden = true; $('over').hidden = true; $('score').textContent = score;
   refreshTray(); drawNext(); renderPw(); layout(); updateHud(); kick();

@@ -4,14 +4,14 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 
 ## Summary
 
-- Parts: 32 JavaScript, 12 CSS
-- DOM ids defined in the template: 209; referenced from code: 160
+- Parts: 33 JavaScript, 15 CSS
+- DOM ids defined in the template: 231; referenced from code: 174
 - Referenced but not defined in the static template (created dynamically or missing): none
 - Inline `on*=` handlers in the template: 0
 - Globals exposed on `window`: PB
 - IndexedDB opens: 'pentrisBlast'
 - Storage constants: TURN_CACHE_KEY = 'pb_metered_ice_v2'
-- Storage calls: key; 'pentrisBlastDevice'; TURN_CACHE_KEY
+- Storage calls: key; 'pentrisBlastDevice'; TURN_CACHE_KEY; 'pb_upd_later'
 
 ## Network message types seen per networking part
 
@@ -26,23 +26,23 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 |---|---|---|---|---|
 | 01-config | 0 | 5 | 0 | 0/0/0 |
 | 02-utils | 1 | 7 | 0 | 0/0/0 |
-| 03-state | 0 | 4 | 0 | 0/0/0 |
-| 04-storage | 5 | 17 | 11 | 3/0/0 |
+| 03-state | 0 | 5 | 0 | 0/0/0 |
+| 04-storage | 6 | 17 | 11 | 3/0/0 |
 | 05-skins-tasks | 3 | 3 | 0 | 0/0/0 |
-| 06-challenges | 4 | 8 | 0 | 2/0/0 |
+| 06-challenges | 4 | 9 | 0 | 2/0/0 |
 | 07-shapes | 3 | 11 | 0 | 0/0/0 |
-| 08-audio | 11 | 8 | 0 | 0/1/0 |
+| 08-audio | 12 | 11 | 0 | 0/1/0 |
 | 09-board-dealer | 30 | 22 | 0 | 0/0/0 |
-| 10-sprites-skin-painters | 13 | 8 | 0 | 0/0/0 |
-| 11-game-state-hud | 5 | 29 | 0 | 1/0/0 |
-| 12-scoring | 1 | 4 | 0 | 0/0/0 |
-| 13-board-render-effects | 13 | 9 | 0 | 2/0/1 |
+| 10-sprites-skin-painters | 15 | 8 | 0 | 0/0/0 |
+| 11-game-state-hud | 6 | 30 | 0 | 1/0/0 |
+| 12-scoring | 1 | 3 | 0 | 0/0/0 |
+| 13-board-render-effects | 14 | 10 | 0 | 2/0/1 |
 | 14-skin-identity | 6 | 13 | 0 | 0/0/0 |
 | 15-sound-identity | 3 | 8 | 2 | 0/0/0 |
 | 16-skin-preview | 7 | 4 | 2 | 0/0/3 |
 | 17-number-tiles | 1 | 0 | 0 | 0/0/0 |
-| 18-special-blocks | 12 | 11 | 0 | 0/0/0 |
-| 19-game-flow | 11 | 1 | 0 | 0/0/2 |
+| 18-special-blocks | 15 | 16 | 0 | 0/0/0 |
+| 19-game-flow | 14 | 5 | 0 | 0/0/2 |
 | 20-powerups | 13 | 10 | 8 | 1/0/0 |
 | 21-input | 2 | 0 | 7 | 0/0/0 |
 | 22-layout | 1 | 2 | 4 | 1/0/1 |
@@ -56,41 +56,43 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 | 30-boot | 0 | 0 | 0 | 0/0/0 |
 | 31-dev-console | 0 | 1 | 0 | 0/0/0 |
 | 32-init | 0 | 0 | 2 | 1/0/1 |
+| 33-update | 3 | 3 | 3 | 3/1/0 |
 
 ## Cross-part dependencies (part -> parts whose names it uses)
 
 - **01-config** -> (none)
 - **02-utils** -> (none)
 - **03-state** -> (none)
-- **04-storage** -> 11-game-state-hud(17), 09-board-dealer(12), 01-config(7), 02-utils(6), 03-state(4), 23-net-core(2), 18-special-blocks(2), 06-challenges(1), 20-powerups(1), 19-game-flow(1)
+- **04-storage** -> 11-game-state-hud(17), 09-board-dealer(12), 01-config(7), 02-utils(6), 03-state(5), 23-net-core(2), 18-special-blocks(2), 06-challenges(1), 20-powerups(1), 19-game-flow(1)
 - **05-skins-tasks** -> 04-storage(15), 06-challenges(3), 13-board-render-effects(2), 08-audio(1)
-- **06-challenges** -> 11-game-state-hud(22), 04-storage(10), 02-utils(4), 08-audio(2), 09-board-dealer(1), 05-skins-tasks(1), 10-sprites-skin-painters(1)
+- **06-challenges** -> 11-game-state-hud(21), 04-storage(10), 02-utils(4), 08-audio(2), 09-board-dealer(1), 05-skins-tasks(1), 10-sprites-skin-painters(1)
 - **07-shapes** -> 02-utils(4), 01-config(1)
-- **08-audio** -> 15-sound-identity(10), 04-storage(6), 13-board-render-effects(3), 11-game-state-hud(1), 10-sprites-skin-painters(1)
+- **08-audio** -> 15-sound-identity(15), 04-storage(6), 13-board-render-effects(3), 11-game-state-hud(1), 10-sprites-skin-painters(1)
 - **09-board-dealer** -> 01-config(66), 02-utils(31), 07-shapes(18), 04-storage(10), 23-net-core(7), 03-state(6), 11-game-state-hud(2), 06-challenges(1), 18-special-blocks(1)
-- **10-sprites-skin-painters** -> 02-utils(3), 04-storage(3), 20-powerups(3), 05-skins-tasks(1), 18-special-blocks(1)
-- **11-game-state-hud** -> 10-sprites-skin-painters(14), 02-utils(5), 01-config(4), 13-board-render-effects(4), 05-skins-tasks(3), 04-storage(2), 09-board-dealer(1), 14-skin-identity(1), 06-challenges(1), 18-special-blocks(1)
+- **10-sprites-skin-painters** -> 02-utils(3), 04-storage(3), 20-powerups(3), 18-special-blocks(2), 05-skins-tasks(1)
+- **11-game-state-hud** -> 10-sprites-skin-painters(14), 02-utils(6), 13-board-render-effects(6), 01-config(4), 04-storage(3), 05-skins-tasks(3), 06-challenges(3), 23-net-core(1), 09-board-dealer(1), 14-skin-identity(1), 18-special-blocks(1)
 - **12-scoring** -> 11-game-state-hud(8), 18-special-blocks(2)
-- **13-board-render-effects** -> 11-game-state-hud(107), 10-sprites-skin-painters(53), 01-config(22), 14-skin-identity(16), 09-board-dealer(12), 18-special-blocks(11), 04-storage(9), 20-powerups(5), 08-audio(4), 02-utils(3), 12-scoring(1)
-- **14-skin-identity** -> 02-utils(20), 01-config(7), 09-board-dealer(6), 13-board-render-effects(4), 10-sprites-skin-painters(4), 11-game-state-hud(4), 04-storage(3)
-- **15-sound-identity** -> 01-config(41), 08-audio(9), 14-skin-identity(2)
+- **13-board-render-effects** -> 11-game-state-hud(121), 10-sprites-skin-painters(58), 01-config(22), 14-skin-identity(16), 18-special-blocks(16), 09-board-dealer(12), 04-storage(10), 08-audio(5), 20-powerups(5), 02-utils(3), 12-scoring(1)
+- **14-skin-identity** -> 02-utils(30), 01-config(7), 10-sprites-skin-painters(6), 09-board-dealer(6), 13-board-render-effects(4), 11-game-state-hud(4), 04-storage(3)
+- **15-sound-identity** -> 01-config(42), 08-audio(9), 14-skin-identity(2)
 - **16-skin-preview** -> 14-skin-identity(11), 01-config(10), 08-audio(9), 02-utils(8), 13-board-render-effects(5), 04-storage(4), 10-sprites-skin-painters(3), 05-skins-tasks(3), 28-dialogs(3), 27-screens(1)
 - **17-number-tiles** -> 01-config(3), 09-board-dealer(3), 13-board-render-effects(1)
-- **18-special-blocks** -> 01-config(23), 13-board-render-effects(18), 10-sprites-skin-painters(11), 11-game-state-hud(11), 04-storage(9), 08-audio(6), 02-utils(3), 09-board-dealer(2), 23-net-core(1)
-- **19-game-flow** -> 11-game-state-hud(94), 09-board-dealer(58), 23-net-core(41), 01-config(40), 04-storage(34), 13-board-render-effects(29), 02-utils(27), 10-sprites-skin-painters(25), 18-special-blocks(17), 20-powerups(15), 08-audio(15), 06-challenges(14), 25-match(7), 12-scoring(4), 14-skin-identity(3), 05-skins-tasks(2), 24-net-events(2), 22-layout(2), 17-number-tiles(1), 07-shapes(1)
+- **18-special-blocks** -> 01-config(29), 13-board-render-effects(22), 11-game-state-hud(16), 04-storage(15), 10-sprites-skin-painters(13), 08-audio(7), 02-utils(3), 09-board-dealer(2), 23-net-core(1)
+- **19-game-flow** -> 11-game-state-hud(123), 09-board-dealer(58), 23-net-core(41), 02-utils(40), 04-storage(38), 06-challenges(35), 13-board-render-effects(35), 01-config(34), 10-sprites-skin-painters(28), 18-special-blocks(23), 08-audio(16), 20-powerups(15), 25-match(7), 12-scoring(4), 14-skin-identity(3), 05-skins-tasks(2), 24-net-events(2), 22-layout(2), 17-number-tiles(1), 07-shapes(1)
 - **20-powerups** -> 11-game-state-hud(43), 09-board-dealer(31), 10-sprites-skin-painters(18), 04-storage(17), 13-board-render-effects(16), 01-config(10), 08-audio(8), 18-special-blocks(7), 02-utils(5), 06-challenges(4), 24-net-events(3), 23-net-core(2), 14-skin-identity(2), 05-skins-tasks(1), 25-match(1), 19-game-flow(1)
-- **21-input** -> 10-sprites-skin-painters(23), 11-game-state-hud(15), 09-board-dealer(4), 08-audio(2), 18-special-blocks(1), 20-powerups(1), 01-config(1), 19-game-flow(1)
+- **21-input** -> 10-sprites-skin-painters(23), 11-game-state-hud(15), 09-board-dealer(4), 08-audio(2), 18-special-blocks(1), 20-powerups(1), 01-config(1), 19-game-flow(1), 13-board-render-effects(1)
 - **22-layout** -> 10-sprites-skin-painters(35), 08-audio(5), 23-net-core(4), 11-game-state-hud(4), 01-config(3), 02-utils(1), 25-match(1), 04-storage(1)
 - **23-net-core** -> 24-net-events(14), 13-board-render-effects(5), 26-matchmaking(5), 25-match(5), 04-storage(3), 02-utils(3), 19-game-flow(2), 07-shapes(1)
 - **24-net-events** -> 23-net-core(127), 01-config(22), 25-match(11), 02-utils(6), 11-game-state-hud(4), 18-special-blocks(4), 09-board-dealer(1)
-- **25-match** -> 23-net-core(79), 02-utils(40), 01-config(18), 11-game-state-hud(15), 08-audio(8), 13-board-render-effects(6), 24-net-events(5), 10-sprites-skin-painters(5), 19-game-flow(4), 27-screens(2), 04-storage(2), 05-skins-tasks(1), 22-layout(1)
+- **25-match** -> 23-net-core(79), 02-utils(40), 01-config(18), 11-game-state-hud(15), 08-audio(8), 13-board-render-effects(6), 24-net-events(5), 10-sprites-skin-painters(5), 19-game-flow(4), 18-special-blocks(4), 27-screens(2), 04-storage(2), 05-skins-tasks(1), 22-layout(1)
 - **26-matchmaking** -> 23-net-core(31), 25-match(27), 02-utils(27), 13-board-render-effects(5), 24-net-events(4), 08-audio(3), 04-storage(3), 27-screens(2), 19-game-flow(1)
 - **27-screens** -> 02-utils(33), 04-storage(7), 11-game-state-hud(7), 19-game-flow(5), 10-sprites-skin-painters(4), 23-net-core(4), 05-skins-tasks(4), 06-challenges(3), 08-audio(3), 25-match(2), 13-board-render-effects(2), 28-dialogs(2), 29-logo-save-about(2), 09-board-dealer(1)
-- **28-dialogs** -> 04-storage(63), 02-utils(41), 08-audio(15), 23-net-core(13), 05-skins-tasks(11), 11-game-state-hud(10), 06-challenges(8), 16-skin-preview(8), 27-screens(5), 03-state(4), 13-board-render-effects(3), 10-sprites-skin-painters(2), 09-board-dealer(2), 29-logo-save-about(2), 22-layout(1)
-- **29-logo-save-about** -> 04-storage(41), 02-utils(28), 13-board-render-effects(10), 03-state(5), 27-screens(5), 01-config(3), 08-audio(2), 11-game-state-hud(2), 28-dialogs(1), 22-layout(1), 19-game-flow(1), 05-skins-tasks(1)
+- **28-dialogs** -> 04-storage(66), 02-utils(41), 08-audio(15), 23-net-core(13), 05-skins-tasks(11), 11-game-state-hud(10), 06-challenges(8), 16-skin-preview(8), 27-screens(5), 03-state(5), 13-board-render-effects(3), 10-sprites-skin-painters(2), 09-board-dealer(2), 29-logo-save-about(2), 22-layout(1)
+- **29-logo-save-about** -> 04-storage(44), 02-utils(28), 13-board-render-effects(10), 03-state(5), 27-screens(5), 01-config(3), 08-audio(2), 11-game-state-hud(2), 28-dialogs(1), 22-layout(1), 19-game-flow(1), 05-skins-tasks(1)
 - **30-boot** -> 09-board-dealer(3), 11-game-state-hud(2), 20-powerups(1)
 - **31-dev-console** -> 04-storage(39), 06-challenges(11), 05-skins-tasks(8), 11-game-state-hud(7), 28-dialogs(4), 23-net-core(3), 09-board-dealer(2), 27-screens(1)
 - **32-init** -> 04-storage(17), 02-utils(5), 29-logo-save-about(4), 23-net-core(3), 01-config(2), 27-screens(2), 05-skins-tasks(1), 22-layout(1), 11-game-state-hud(1), 28-dialogs(1), 13-board-render-effects(1), 19-game-flow(1), 24-net-events(1)
+- **33-update** -> 02-utils(4), 23-net-core(2), 11-game-state-hud(1), 01-config(1), 04-storage(1)
 
 ## Top-level declarations per part
 
@@ -110,11 +112,11 @@ Other: `$`, `easeOut`, `storage`, `popcount`, `clamp01`, `seedFor`, `rnd`
 
 Functions: -
 
-Other: `DEFAULT_SETTINGS`, `PROFILES`, `THEMES`, `defaultProgress`
+Other: `DEFAULT_SETTINGS`, `PROFILES`, `THEMES`, `defaultRec`, `defaultProgress`
 
 ### 04-storage
 
-Functions: `migrate`, `mergeSaves`, `readMirror`, `captureSession`, `validateSession`
+Functions: `sanitizeRec`, `migrate`, `mergeSaves`, `readMirror`, `captureSession`, `validateSession`
 
 Other: `TURN_RE`, `SCHEMA`, `LS_SAVE`, `ID_RE`, `nn`, `flags`, `newest`, `idbReq`, `Store`, `snapshot`, `boot0`, `settings`, `prog`, `saveSettings`, `saveProgress`, `best`, `skin`
 
@@ -128,7 +130,7 @@ Other: `SKINS`, `RARITIES`, `SKIN_FX`
 
 Functions: `trackGame`, `checkChallenges`, `completeChallenge`, `nextReward`
 
-Other: `TIERS`, `newG`, `G`, `CHALLENGES`, `CH`, `chalProgress`, `rewardQueue`, `rewardBusy`
+Other: `TIERS`, `newG`, `kindCount`, `G`, `CHALLENGES`, `CH`, `chalProgress`, `rewardQueue`, `rewardBusy`
 
 ### 07-shapes
 
@@ -138,9 +140,9 @@ Other: `rect`, `parseShape`, `normalize`, `rotate90`, `mirror`, `shapeKey`, `SHA
 
 ### 08-audio
 
-Functions: `initAudio`, `applyVolume`, `tone`, `scheduleMusic`, `startMusic`, `stopMusic`, `catSound`, `catVoice`, `sfxNoise`, `sfxOsc`, `vibrate`
+Functions: `initAudio`, `applyVolume`, `tone`, `musicHit`, `scheduleMusic`, `startMusic`, `stopMusic`, `catSound`, `catVoice`, `sfxNoise`, `sfxOsc`, `vibrate`
 
-Other: `audio`, `midiToHz`, `CHORDS`, `ARPEGGIO`, `sfxReady`, `catT`, `sfx`, `canVibrate`
+Other: `audio`, `midiToHz`, `BPM`, `STEP_S`, `CHORDS`, `BASS`, `HOOK`, `sfxReady`, `catT`, `sfx`, `canVibrate`
 
 ### 09-board-dealer
 
@@ -150,27 +152,27 @@ Other: `grid`, `nums`, `sp`, `occ`, `hasSpecial`, `isSolvable`, `isDealable`, `f
 
 ### 10-sprites-skin-painters
 
-Functions: `roundRect`, `shade`, `catHead`, `catNose`, `catWhiskers`, `paintSkin`, `paintBomb`, `paintBadge`, `sprite`, `drawBlock`, `drawPiece`, `fitCanvas`, `drawCentered`
+Functions: `roundRect`, `shade`, `catHead`, `catCrown`, `catShades`, `catNose`, `catWhiskers`, `paintSkin`, `paintBomb`, `paintBadge`, `sprite`, `drawBlock`, `drawPiece`, `fitCanvas`, `drawCentered`
 
 Other: `view`, `bctx`, `sprites`, `dirty`, `animUntil`, `kick`, `SKIN_PAINTERS`, `drawBadge`
 
 ### 11-game-state-hud
 
-Functions: `refreshTray`, `curFx`, `setGlow`, `updateHud`, `tierFx`
+Functions: `pbSync`, `refreshTray`, `curFx`, `setGlow`, `updateHud`, `tierFx`
 
-Other: `tray`, `nextSet`, `score`, `shown`, `combo`, `state`, `gameLines`, `gameBestCombo`, `bestAtStart`, `gameCounted`, `drag`, `particles`, `waves`, `texts`, `clears`, `flyers`, `bd`, `lastMove`, `pops`, `ripT`, `LAND`, `hexRgb`, `drawNext`, `comboMult`, `STREAK_TIERS`, `streakTier`, `FX_CACHE`, `lastTier`, `tierTimer`
+Other: `tray`, `nextSet`, `score`, `shown`, `combo`, `state`, `pbOn`, `gameLines`, `gameBestCombo`, `bestAtStart`, `gameCounted`, `drag`, `particles`, `waves`, `texts`, `clears`, `flyers`, `bd`, `lastMove`, `pops`, `ripT`, `LAND`, `hexRgb`, `drawNext`, `comboMult`, `STREAK_TIERS`, `streakTier`, `FX_CACHE`, `lastTier`, `tierTimer`
 
 ### 12-scoring
 
 Functions: `scoreMove`
 
-Other: `SC`, `LINE_PTS`, `linePts`, `CLEAR_NAME`
+Other: `SC`, `linePts`, `CLEAR_NAME`
 
 ### 13-board-render-effects
 
-Functions: `perfectFx`, `comboFx`, `animateTrayIn`, `shakeBoard`, `drawBoard`, `frame`, `ringFx`, `boltParticle`, `burst`, `placeFx`, `drawParticle`, `twinkle`, `toast`
+Functions: `perfectFx`, `comboFx`, `animateTrayIn`, `nudgeBoard`, `shakeBoard`, `drawBoard`, `frame`, `ringFx`, `boltParticle`, `burst`, `placeFx`, `drawParticle`, `twinkle`, `toast`
 
-Other: `MILESTONES`, `calm`, `lastT`, `twT`, `idleT`, `spT`, `FX_MUL`, `floatText`, `toastTimer`
+Other: `MILESTONES`, `msFired`, `calm`, `lastT`, `twT`, `idleT`, `spT`, `FX_MUL`, `floatText`, `toastTimer`
 
 ### 14-skin-identity
 
@@ -198,15 +200,15 @@ Other: -
 
 ### 18-special-blocks
 
-Functions: `applySpecials`, `specialPlan`, `paintSpecial`, `specialAnim`, `bombBlockFx`, `cineStart`, `cineStrike`, `cineTick`, `cineStop`, `cineArcs`, `drawCine`, `drawFlashes`
+Functions: `bombReach`, `applySpecials`, `specialPlan`, `paintSpecial`, `specialAnim`, `areaFx`, `drawAreaHits`, `bombBlockFx`, `cineStart`, `cineStrike`, `cineTick`, `cineStop`, `cineArcs`, `drawCine`, `drawFlashes`
 
-Other: `SPECIAL`, `spawn`, `spList`, `qOk`, `flashes`, `CINE_T`, `cine`, `cineVeil`, `clamp01q`, `cineAt`, `strokePts`
+Other: `SPECIAL`, `SP_INFO`, `SPR`, `isBombKind`, `spawn`, `spList`, `qOk`, `BOMB_LOOK`, `flashes`, `areaHits`, `CINE_T`, `cine`, `cineVeil`, `clamp01q`, `cineAt`, `strokePts`
 
 ### 19-game-flow
 
-Functions: `placePiece`, `afterMove`, `countGame`, `levelInfo`, `addXp`, `gameOver`, `countUp`, `renderOver`, `resetBoardState`, `startGame`, `restoreSession`
+Functions: `placePiece`, `afterMove`, `scoreMilestoneFx`, `runTick`, `finishRecords`, `countGame`, `levelInfo`, `addXp`, `gameOver`, `countUp`, `renderOver`, `resetBoardState`, `startGame`, `restoreSession`
 
-Other: `ovRaf`
+Other: `msScore`, `SCORE_MILESTONES`, `runLast`, `lastRun`, `ovRaf`
 
 ### 20-powerups
 
@@ -285,4 +287,10 @@ Other: `PBdev`
 Functions: -
 
 Other: -
+
+### 33-update
+
+Functions: `updOffer`, `updHide`, `updCheck`
+
+Other: `upd`, `updBar`, `updSkip`
 

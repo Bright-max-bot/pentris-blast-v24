@@ -79,7 +79,13 @@ function renderStats() {
   const decided = st.wins + st.losses + st.draws, rate = decided ? Math.round(st.wins / decided * 100) : 0;
   const bars = prog.hist.length ? prog.hist.map(v => '<i title="' + v + '" style="height:' + Math.max(4, v / Math.max(1, ...prog.hist) * 100) + '%"></i>').join('') : '';
   const part = v => decided ? (v / decided * 100) + '%' : '0';
-  $('statBody').innerHTML =
+  const R = prog.rec, f = v => Number(v).toLocaleString('en-US'), mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const rc = (ico, k, v) => '<div class="rec"><svg class="ico"><use href="#' + ico + '"/></svg><span>' + k + '</span><b>' + v + '</b></div>';
+  const hist = R.hist.length ? '<table class="rec-hist"><tbody>' + R.hist.map(h => '<tr><td>' + new Date(h.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</td><td>' + f(h.s) + '</td></tr>').join('') + '</tbody></table>' : '<p class="note">No record-breaking runs saved yet.</p>';
+  const records = '<div class="sec">Personal records (solo)</div><div class="rec-hero"><span class="eyebrow">High score</span><b>' + f(Math.max(best, R.score)) + '</b></div><div class="rec-grid">' +
+      rc('i-flame', 'Best combo', R.combo ? 'x' + R.combo : '-') + rc('i-lines', 'Most lines', R.lines || '-') + rc('i-bomb', 'Most bombs', R.bombs || '-') + rc('i-bolt', 'Most lightning', R.lights || '-') + rc('i-clock', 'Longest run', R.time ? mmss(R.time) : '-') + '</div>' +
+      '<div class="sec">High score history</div>' + hist + '<p class="note">Only your solo runs. Bombs and lightning are special blocks set off in one run.</p>';
+  $('statBody').innerHTML = records +
     '<div class="sec">Overview</div><div class="cards">' + card('Highest score', Math.max(best, st.bestScore)) + card('Games played', st.games) + card('Highest combo', 'x' + st.bestCombo) +
       card('Lines cleared', st.lines) + card('Blocks placed', st.blocks) + card('Longest survival', st.longest + ' moves') + '</div>' +
     '<div class="sec">Single player</div><div class="cards">' + card('Games', st.sGames) + card('Average score', st.sN ? Math.round(st.sScore / st.sN) : '-') + '</div>' +
@@ -97,7 +103,7 @@ $('statReset').onclick = () => {
   const label = $('statReset').querySelector('span');
   if (!statArmed) { statArmed = true; label.textContent = 'Confirm'; statTimer = setTimeout(() => { statArmed = false; label.textContent = 'Reset'; }, 2500); return; }
   clearTimeout(statTimer); statArmed = false; label.textContent = 'Reset';
-  prog.stats = defaultProgress().stats; prog.hist = []; best = 0; Store.touch(true); updateHud(); renderStats(); toast('Statistics reset');
+  prog.stats = defaultProgress().stats; prog.hist = []; prog.rec = defaultRec(); best = 0; Store.touch(true); updateHud(); renderStats(); toast('Statistics reset');
 };
 
 /* ---------- settings dialog ---------- */

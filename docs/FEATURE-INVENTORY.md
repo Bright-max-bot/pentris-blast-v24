@@ -1,4 +1,4 @@
-# Feature inventory (what actually exists in v2.9.0)
+# Feature inventory (what actually exists in v2.9.1)
 
 Verified present in the source. Items the brief mentions that do **not** exist are listed at the end.
 
