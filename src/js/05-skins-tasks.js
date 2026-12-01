@@ -46,7 +46,9 @@ const SKINS = [
   { id: 'zenith', name: 'Zenith', chal: 'm5' },
   { id: 'megacat', name: 'Legend Cat', chal: 'k1' },
   { id: 'regent', name: 'Verdant Regent', chal: 'd1' },
-  { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' }
+  { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' },
+  { id: 'stormcaller', name: 'Stormcaller', chal: 's1' },
+  { id: 'koi', name: 'Shogun Koi', chal: 's2' }
 ];
 /** Rarity follows how hard the unlock is. Rarer skins also burst in their own colours when lines clear. */
 const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
@@ -78,6 +80,8 @@ const SKIN_FX = {
   singularity: { c: ['#9664ff', '#ffffff', '#5ac8ff'], k: 'ring', g: 0, inward: true }, zenith: { c: ['#ffffff', '#ffd36b', '#ff5d73', '#5bb8ff', '#5fe3a1'], k: 'star', g: 0.1, big: 1.5 },
   sorcerer: { c: ['#39ff7a', '#b8ffd2', '#ffffff', '#12c45a', '#c8ff3a'], k: ['bolt', 'rune', 'bolt', 'streak', 'shard'], g: -0.04, spd: 1.7, big: 1.3, inward: false, sig: 1, ch: ['A', 'X', 'P'], words: ['ARCANE', 'SIGIL', 'SORCERY', 'BY STEEL AND SPELL'] },
   regent: { c: ['#3dff8a', '#b6ffd0', '#0fa85a', '#ffffff'], k: ['streak', 'glyph', 'ring', 'shard'], g: 0.1, spd: 1.5, big: 1.35, inward: true, ch: ['◆', '✦', '+'], words: ['KNEEL', 'OBEY', 'ALL ACCORDING TO PLAN', 'BOW'] },
+  stormcaller: { c: ['#7fd4ff', '#ffffff', '#b58cff', '#3a7bff'], k: ['bolt', 'streak', 'ring', 'bolt', 'shard'], g: 0.5, spd: 1.9, big: 1.4, ch: ['Z', '!', '+'], words: ['THUNDER', 'STORM SURGE', 'SKYFALL', 'CHARGED', 'TEMPEST'] },
+  koi: { c: ['#ff7a3d', '#fff3e0', '#ffc24a', '#ff3d5a'], k: ['ring', 'dot', 'shard', 'ring'], g: -0.06, spd: 1.3, big: 1.35, ch: ['~', '*', 'o'], words: ['KOI NO BORI', 'TIDE', 'RIPPLE', 'SHOGUN', 'CALM WATERS'] },
   megacat: { c: ['#ffd54a', '#ff6fb5', '#5ee7ff', '#ffffff'], k: ['star', 'shades', 'crown', 'paw', 'glyph'], ch: ['$', 'OMG', 'GG', '!!'], g: 0.25, spd: 1.5, big: 1.5, meow: 'legend', words: ['DEAL WITH IT', 'LEGENDARY', 'NO CAP', 'EZ', 'MEOW-VELOUS', 'BIG PAWS ONLY'] }
 };
 

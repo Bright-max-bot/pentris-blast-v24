@@ -29,3 +29,14 @@
 @keyframes nudge { 25% { transform: translateX(-3px); } 60% { transform: translateX(2px); } }
 .calm .nudge, .calm .nudge { animation: none; }
 @media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
+/* 2.9.2 rewarded-ad revive button */
+.ad-msg { margin: 0 0 8px; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: center; }
+.btn.reward { position: relative; border-color: var(--teal); color: var(--text); background: linear-gradient(180deg, rgba(63, 181, 154, .22), rgba(63, 181, 154, .1)); transition: transform .12s, filter .15s, box-shadow .2s; }
+.btn.reward:hover { filter: brightness(1.12); box-shadow: 0 0 0 3px rgba(63, 181, 154, .22); }
+.btn.reward:active { transform: scale(.97); }
+.btn.reward .spin { display: none; width: 14px; height: 14px; margin-left: 8px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); border-top-color: #fff; animation: adSpin .8s linear infinite; }
+.btn.reward.loading .spin { display: inline-block; } .btn.reward.loading .ico { display: none; }
+.btn.reward:disabled { opacity: .85; cursor: progress; }
+.btn:disabled:not(.reward) { opacity: .5; }
+@keyframes adSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn.reward .spin { animation-duration: 2s; } }

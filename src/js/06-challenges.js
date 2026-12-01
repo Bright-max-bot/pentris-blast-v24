@@ -3,7 +3,7 @@
    Challenges: per-game objectives in five tiers. Each pays out once.
    ========================================================================== */
 const TIERS = ['Easy', 'Normal', 'Hard', 'Very hard', 'Extremely hard', 'Mythic'];
-const newG = () => ({ moves: 0, lines: 0, bombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0, shield: 0, missed: 0, saves: 0, kinds: 0, specials: 0, nb: 0, nl: 0, ms: 0 });
+const newG = () => ({ moves: 0, lines: 0, bombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0, shield: 0, missed: 0, saves: 0, kinds: 0, specials: 0, nb: 0, nl: 0, ms: 0, revived: false });
 const kindCount = () => { let n = 0; for (let k = 1; k <= 5; k++) if ((G.kinds | 0) & (1 << k)) n++; return n; };
 let G = newG();   // live statistics of the current game
 const CHALLENGES = [
@@ -58,6 +58,8 @@ const CHALLENGES = [
   { id: 'k1', tier: 4, title: 'Legendary meme', goal: 'Reach a x10 streak', need: 10, val: () => gameBestCombo, reward: 'megacat' },
   { id: 'd1', tier: 5, title: 'Iron will', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
   { id: 'd2', tier: 5, title: 'Iron and sorcery', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
+  { id: 's1', tier: 5, title: 'Eye of the storm', goal: 'Reach a x15 streak', need: 15, val: () => gameBestCombo, reward: 'stormcaller' },
+  { id: 's2', tier: 5, title: 'Still waters', goal: 'Place 150 blocks in one game without a bomb', need: 150, val: () => G.bombs ? 0 : G.moves, reward: 'koi' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 20000 points without using a bomb',          need: 20000, val: () => G.bombs ? 0 : score }
 ];
 const CH = Object.fromEntries(CHALLENGES.map(c => [c.id, c]));

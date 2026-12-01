@@ -7,11 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="b6b090c055ac">
+<meta name="pb-build" content="7df007dc44a1">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script src="ads-config.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
 <style>
@@ -252,7 +253,7 @@ details.alt .vs-actions { margin-top: 10px; }
 #streakBox.tierUp { animation: tierUp .8s ease-out; }
 @keyframes spPulse { 50% { box-shadow: 0 0 0 1px var(--spc), 0 0 16px var(--spc); } }
 .slot[data-sp] { animation: spPulse 1.3s ease-in-out infinite; }
-.slot[data-sp="1"] { --spc: rgba(255,130,50,.9); } .slot[data-sp="2"] { --spc: rgba(110,225,255,.9); }
+.slot[data-sp="1"] { --spc: rgba(255,130,50,.9); } .slot[data-sp="2"] { --spc: rgba(110,225,255,.9); } .slot[data-sp="3"] { --spc: rgba(255,210,60,.9); } .slot[data-sp="4"] { --spc: rgba(211,107,255,.9); } .slot[data-sp="5"] { --spc: rgba(255,77,94,.9); }
 @keyframes screenIn { from { opacity: 0; transform: scale(.985); } }
 @keyframes riseIn { from { opacity: 0; transform: translateY(12px); } }
 .screen:not([hidden]) { animation: screenIn .3s cubic-bezier(.2,.9,.3,1) both; }
@@ -294,16 +295,6 @@ details.alt .vs-actions { margin-top: 10px; }
   .modal.open, .modal.open .panel, #menu .menu-body > * { animation: none !important; }
 }
 
-
-/* v2.8.5 special variants and a slightly more expressive title mark. */
-.slot[data-sp="3"] { --spc: rgba(255,220,120,.95); }
-.slot[data-sp="4"] { --spc: rgba(205,145,255,.95); }
-.wordmark { text-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 22px rgba(242,180,65,.13); }
-#puzzle { filter: drop-shadow(0 8px 18px rgba(0,0,0,.22)); }
-#menu .menu-body > .wordmark { animation: titleFloat 4.5s ease-in-out infinite; }
-@keyframes titleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-.calm #menu .menu-body > .wordmark { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { #menu .menu-body > .wordmark { animation: none !important; } }
 /* ---- v2.2: save data ---- */
 .calm .calm .play, .calm .stat.pulse .v, .calm #board.flash, .calm #board.shake, .calm .slot.enter canvas { animation: none !important; }
 .calm .modal.open, .calm .modal.open .panel, .calm #menu .menu-body > * { animation: none !important; }
@@ -620,9 +611,6 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 @media (max-width: 380px) { .ab-list li, .ab-modes > div { grid-template-columns: 1fr; gap: 2px; } .ab-title strong { font-size: 19px; } }
 @media (prefers-reduced-motion: reduce) { .modal.open .about .blk { animation: none; } .saved { transition: none; } }
 
-
-/* v2.8.5: hidden advanced controls remain in the DOM for compatibility. */
-.setpanel [hidden] { display: none !important; }
 /* ---- skin preview (2.8.0) ---- */
 .pv-btn { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; background: none; border: 0; color: var(--accent); font: 600 12.5px inherit; }
 .pv-btn .ico { width: 13px; height: 13px; }
@@ -640,6 +628,22 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 #updBar .upd-msg { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.35; }
 #updBar .upd-msg small { display: block; font-weight: 500; color: var(--muted, #9aa3b2); font-size: 11.5px; }
 @media (prefers-reduced-motion: reduce) { #updBar { transition: none; transform: translate(-50%, 0); } }
+.hero { position: relative; }
+.hero::before { content: ""; position: absolute; left: 50%; top: 38%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 196, 80, .28), rgba(120, 140, 255, .14) 45%, rgba(0, 0, 0, 0) 70%); animation: heroGlow 4.2s ease-in-out infinite; }
+@keyframes heroGlow { 50% { transform: scale(1.18); opacity: .7; } }
+.wm-a i { animation: letterIn .7s cubic-bezier(.2, 1.4, .4, 1) both, hop 5.5s ease-in-out infinite; animation-delay: calc(.25s + var(--n) * 70ms), calc(2.2s + var(--n) * 90ms); }
+@keyframes letterIn { from { opacity: 0; transform: translateY(-46px) scale(.6) rotate(-14deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+.wm-b { position: relative; background: linear-gradient(100deg, #bff4ff 0 38%, #ffffff 50%, #bff4ff 62% 100%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 #0b3f7a); text-shadow: none; animation: blastIn .6s .85s cubic-bezier(.2, 1.5, .4, 1) both, blastShimmer 4.5s 1.6s linear infinite; }
+@keyframes blastIn { from { opacity: 0; transform: scale(2.2); letter-spacing: .4em; } to { opacity: 1; transform: none; } }
+@keyframes blastShimmer { from { background-position: 160% 0; } to { background-position: -90% 0; } }
+.puzzle { animation: bobY 5s ease-in-out infinite; }
+#playBtn { animation: playPulse 2.6s ease-in-out 1.2s infinite; }
+@keyframes playPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 90, .0); } 50% { box-shadow: 0 0 0 10px rgba(255, 210, 90, .16), 0 0 22px rgba(255, 210, 90, .3); } }
+.calm .hero::before, .calm .wm-a i, .calm .wm-b, .calm #playBtn { animation: none !important; }
+.calm .wm-b { background: none; -webkit-text-fill-color: #bff4ff; color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; }
+@media (prefers-reduced-motion: reduce) { .hero::before, .wm-a i, .wm-b, #playBtn { animation: none !important; } .wm-b { background: none; -webkit-text-fill-color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; } }
 .revive-offer { margin: 12px 0 16px; padding: 14px; border: 1px solid rgba(242,180,65,.38); border-radius: 14px; background: linear-gradient(135deg, rgba(242,180,65,.11), rgba(91,141,239,.08)); }
 .revive-heading { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .17em; }
 .revive-offer > p { color: var(--muted); font-size: 12px; margin: 5px 0 10px; }
@@ -659,6 +663,82 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 .revive-test-actions { display: flex; flex-direction: column; gap: 8px; }
 .revive-test-actions .btn { width: 100%; min-height: 42px; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .revive-offer.expired { transition: none; } }
+.stat { position: relative; }
+.pb-tag { position: absolute; right: 8px; top: 4px; padding: 1px 6px; border-radius: 8px; font: 700 9px/1.4 var(--mono); letter-spacing: .08em; color: var(--accent-ink, #111); background: var(--accent); }
+.pb-tag.pop { animation: pbPop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pbPop { from { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); } to { transform: none; opacity: 1; } }
+.pb-box { margin: 2px 0 6px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--accent); background: rgba(255, 255, 255, .04); position: relative; overflow: hidden; }
+.pb-box.pop { animation: pbBox .55s cubic-bezier(.2, 1.4, .4, 1); }
+.pb-box.pop::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .18), transparent); animation: pbSweep 1.1s .25s ease-out 1 both; }
+@keyframes pbBox { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pbSweep { to { left: 130%; } }
+.pb-up { font: 700 22px/1.2 var(--mono); color: var(--accent); }
+.pb-cmp { display: flex; justify-content: space-around; gap: 8px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.pb-cmp b { display: block; font: 600 14px var(--mono); color: var(--text); }
+.pb-broken { margin: 0 0 8px; font-size: 12px; color: var(--accent); line-height: 1.4; }
+.rows > .sr { padding: 7px 2px; font-size: 13px; }
+.over-card { max-height: 100%; overflow-y: auto; }
+.rec-hero { text-align: center; padding: 12px 8px; margin-bottom: 8px; border-radius: 14px; background: var(--s1); border: 1px solid var(--accent); }
+.rec-hero b { display: block; font: 700 34px/1.15 var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+.rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rec { display: grid; grid-template-columns: 18px 1fr; column-gap: 8px; align-items: center; padding: 10px; border-radius: 12px; background: var(--s1); border: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.rec .ico { width: 18px; height: 18px; grid-row: span 2; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rec b { font: 600 16px var(--mono); color: var(--text); }
+.rec-hist { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rec-hist td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.rec-hist td:last-child { text-align: right; font-family: var(--mono); font-weight: 600; }
+.calm .pb-tag.pop, .calm .pb-box.pop, .calm .pb-box.pop::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .pb-tag.pop, .pb-box.pop, .pb-box.pop::after { animation: none !important; } }
+.nudge { animation: nudge .18s ease-out; }
+@keyframes nudge { 25% { transform: translateX(-3px); } 60% { transform: translateX(2px); } }
+.calm .nudge, .calm .nudge { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
+/* 2.9.2 rewarded-ad revive button */
+.ad-msg { margin: 0 0 8px; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: center; }
+.btn.reward { position: relative; border-color: var(--teal); color: var(--text); background: linear-gradient(180deg, rgba(63, 181, 154, .22), rgba(63, 181, 154, .1)); transition: transform .12s, filter .15s, box-shadow .2s; }
+.btn.reward:hover { filter: brightness(1.12); box-shadow: 0 0 0 3px rgba(63, 181, 154, .22); }
+.btn.reward:active { transform: scale(.97); }
+.btn.reward .spin { display: none; width: 14px; height: 14px; margin-left: 8px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); border-top-color: #fff; animation: adSpin .8s linear infinite; }
+.btn.reward.loading .spin { display: inline-block; } .btn.reward.loading .ico { display: none; }
+.btn.reward:disabled { opacity: .85; cursor: progress; }
+.btn:disabled:not(.reward) { opacity: .5; }
+@keyframes adSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn.reward .spin { animation-duration: 2s; } }
+#boardBg { grid-area: board; border-radius: 10px; background: #12151b; overflow: hidden; position: relative; pointer-events: none; z-index: 0;
+           box-shadow: 0 0 0 1px var(--line), 0 14px 34px rgba(0,0,0,.5); contain: strict; }
+#board { position: relative; z-index: 1; }
+#board.hasbg { background: transparent; box-shadow: none; }
+#boardBg::before, #boardBg::after { content: ""; position: absolute; inset: -50%; opacity: 0; transition: opacity .5s; will-change: transform; }
+#boardBg[data-bg]::before, #boardBg[data-bg]::after { opacity: 1; }
+
+/* aurora: two slow colour curtains */
+#boardBg[data-bg="aurora"] { background: #0a1220; }
+#boardBg[data-bg="aurora"]::before { background: radial-gradient(40% 30% at 30% 40%, rgba(60,255,170,.28), transparent 70%), radial-gradient(35% 28% at 70% 60%, rgba(120,90,255,.26), transparent 70%); animation: bgDrift 16s ease-in-out infinite alternate; }
+#boardBg[data-bg="aurora"]::after { background: radial-gradient(30% 22% at 60% 30%, rgba(90,200,255,.22), transparent 70%); animation: bgDrift 23s ease-in-out infinite alternate-reverse; }
+/* stars: two tiled star layers drifting at different speeds */
+#boardBg[data-bg="stars"] { background: #070a18; }
+#boardBg[data-bg="stars"]::before { background-image: radial-gradient(1.6px 1.6px at 20px 30px, #fff, transparent), radial-gradient(1.2px 1.2px at 90px 80px, #cfe0ff, transparent), radial-gradient(1.4px 1.4px at 150px 20px, #fff, transparent); background-size: 180px 120px; animation: bgDriftX 90s linear infinite, bgTwinkle 4s ease-in-out infinite alternate; }
+#boardBg[data-bg="stars"]::after { --dx: -260px; --dy: -180px; background-image: radial-gradient(1px 1px at 40px 60px, #b9a6ff, transparent), radial-gradient(1px 1px at 120px 100px, #fff, transparent); background-size: 130px 90px; animation: bgDriftX 55s linear infinite reverse, bgTwinkle 6s ease-in-out infinite alternate-reverse; }
+/* embers: warm sparks rising */
+#boardBg[data-bg="embers"] { background: linear-gradient(180deg, #14100f, #24120a); }
+#boardBg[data-bg="embers"]::before { background-image: radial-gradient(2px 2px at 30px 40px, #ffb347, transparent), radial-gradient(1.6px 1.6px at 100px 90px, #ff6a2a, transparent), radial-gradient(1.4px 1.4px at 160px 20px, #ffd27a, transparent); background-size: 190px 140px; animation: bgRise 14s linear infinite; }
+#boardBg[data-bg="embers"]::after { --dy: -220px; background-image: radial-gradient(1.2px 1.2px at 60px 70px, #ff8a3d, transparent), radial-gradient(1.2px 1.2px at 130px 30px, #ffc266, transparent); background-size: 150px 110px; animation: bgRise 22s linear infinite; }
+/* storm: dark clouds, distant lightning flashes */
+#boardBg[data-bg="storm"] { background: linear-gradient(180deg, #0a1030, #0b1226 60%, #070a18); }
+#boardBg[data-bg="storm"]::before { background: radial-gradient(30% 14% at 25% 25%, rgba(120,140,200,.22), transparent 70%), radial-gradient(34% 14% at 75% 40%, rgba(120,140,200,.18), transparent 70%); animation: bgDrift 20s ease-in-out infinite alternate; }
+#boardBg[data-bg="storm"]::after { inset: 0; background: radial-gradient(60% 50% at 60% 20%, rgba(190,215,255,.45), transparent 70%); opacity: 0; animation: bgFlash 7s linear infinite; }
+/* waves: slow water bands */
+#boardBg[data-bg="waves"] { background: linear-gradient(180deg, #072a38, #06202c); }
+#boardBg[data-bg="waves"]::before { --dx: -400px; --dy: 0px; background: repeating-radial-gradient(60% 18% at 30% 100%, transparent 0 22px, rgba(120,220,240,.12) 23px 25px); animation: bgDriftX 40s linear infinite; }
+#boardBg[data-bg="waves"]::after { --dx: 400px; --dy: 0px; background: repeating-radial-gradient(50% 16% at 70% 0%, transparent 0 28px, rgba(255,200,100,.08) 29px 31px); animation: bgDriftX 60s linear infinite reverse; }
+
+#boardBg.still::before, #boardBg.still::after, body.calm #boardBg::before, body.calm #boardBg::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #boardBg::before, #boardBg::after { animation: none !important; } }
+@keyframes bgDrift { from { transform: translate3d(-6%, -3%, 0); } to { transform: translate3d(6%, 4%, 0); } }
+@keyframes bgDriftX { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--dx, -180px), var(--dy, -120px), 0); } }
+@keyframes bgRise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--dy, -280px), 0); } }
+@keyframes bgTwinkle { from { opacity: .55; } to { opacity: 1; } }
+@keyframes bgFlash { 0%, 90%, 100% { opacity: 0; } 91% { opacity: .9; } 93% { opacity: .15; } 95% { opacity: .7; } 98% { opacity: 0; } }
 </style>
 </head>
 <body>
@@ -682,6 +762,10 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r=".6" fill="currentColor"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></symbol>
+  <symbol id="i-lines" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 6 13h5l-1 8 8-11h-5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
   <symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="10.5" cy="14" r="6.5"/><path d="M15 9.5 18 6.5M17 3.5l3.5 3.5"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5"/><path d="M4 10h9a5.5 5.5 0 0 1 0 11h-3"/></symbol>
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1 4-2.4M13.5 9.4C14.5 8 15.7 7 17.5 7H21"/><path d="M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></symbol>
@@ -696,7 +780,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
   <div id="side">
     <header id="hud" class="fit">
       <div class="stat"><span class="k">Score</span><span class="v" id="score">0</span></div>
-      <div class="stat"><span class="k">Best</span><span class="v" id="best">0</span></div>
+      <div class="stat"><span class="k">Best</span><span class="v" id="best">0</span><span class="pb-tag" id="pbTag" hidden>NEW PB</span></div>
       <div class="stat streak" id="streakBox" data-st="0"><span class="k" id="comboK">Streak</span><span class="v" id="combo">-</span><b class="shield" id="shield" hidden title="Streak shield: saves your streak once"></b><i class="sbar" aria-hidden="true"></i></div>
     </header>
     <div id="opp" class="fit" hidden>
@@ -728,6 +812,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
       <button class="icon-btn" id="setBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-sliders"/></svg></button>
     </nav>
   </div>
+  <div id="boardBg" aria-hidden="true"></div>
   <canvas id="board" aria-label="Game board"></canvas>
 </main>
 
@@ -779,40 +864,24 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
   <div class="over-card">
     <div class="eyebrow" id="oTitle">Game over</div>
     <div class="over-score" id="oScore">0</div>
-    <div class="new-best" id="oNew" hidden>New best score</div>
-    <section class="revive-offer" id="reviveOffer" hidden aria-live="polite">
-      <div class="revive-heading">SECOND CHANCE</div>
-      <p>Clear the board and continue your run.</p>
-      <button class="btn revive-btn" id="reviveBtn" type="button">
-        <span class="revive-play" aria-hidden="true">▶</span>
-        <span>WATCH AD TO REVIVE</span>
-        <span class="revive-time" id="reviveCountdown">5</span>
-      </button>
-      <div class="revive-timer" aria-hidden="true"><i id="reviveTimerBar"></i></div>
-      <p class="revive-foot" id="reviveFoot">One revive per run</p>
-    </section>
-    <div class="revive-test" id="reviveTestPanel" hidden role="dialog" aria-modal="true" aria-label="Rewarded ad test simulation">
-      <div class="revive-test-card">
-        <div class="revive-test-label">DEVELOPER TEST AD</div>
-        <h3>Rewarded Ad Simulation</h3>
-        <p>This is a local development test. No real ad is being shown.</p>
-        <div class="revive-test-actions">
-          <button class="btn primary" id="reviveTestReward" type="button">Simulate completed ad + reward</button>
-          <button class="btn" id="reviveTestNoReward" type="button">Complete without reward</button>
-          <button class="btn" id="reviveTestFail" type="button">Simulate ad failure</button>
-          <button class="btn" id="reviveTestClose" type="button">Close ad early</button>
-        </div>
-      </div>
-    </div>
+    <div class="new-best" id="oNew" hidden>New personal best</div>
+    <div class="pb-box" id="oPb" hidden><div class="pb-up" id="oPbUp"></div><div class="pb-cmp"><span>Previous record<b id="oPbPrev"></b></span><span>Improvement<b id="oPbPct"></b></span></div></div>
+    <p class="pb-broken" id="oBroken" hidden></p>
     <p id="oNote" hidden></p>
     <dl class="rows">
       <div id="oOppRow" hidden><dt id="oOppLabel">Friend</dt><dd id="oOpp">0</dd></div>
       <div><dt>Best score</dt><dd id="oBest">0</dd></div>
+      <div id="oPrevRow" hidden><dt>Previous best</dt><dd id="oPrev">-</dd></div>
       <div><dt>Lines cleared</dt><dd id="oLines">0</dd></div>
       <div><dt>Best combo</dt><dd id="oCombo">0</dd></div>
+      <div class="sr" id="oSoloRows" hidden><dt>Survived</dt><dd id="oTime">0:00</dd></div>
+      <div class="sr" id="oBombRow" hidden><dt>Bomb blocks</dt><dd id="oBombs">0</dd></div>
+      <div class="sr" id="oLightRow" hidden><dt>Lightning blocks</dt><dd id="oLights">0</dd></div>
       <div id="oDiffRow"><dt>Difficulty</dt><dd id="oDiff"></dd></div>
     </dl>
+    <p class="ad-msg" id="adMsg" role="status" hidden></p>
     <div class="over-actions">
+      <button class="btn reward" id="reviveBtn" hidden><svg class="ico"><use href="#i-play"/></svg><span>Watch ad to revive</span><i class="spin" aria-hidden="true"></i></button>
       <button class="btn primary" id="againBtn"><svg class="ico"><use href="#i-restart"/></svg>Play again</button>
       <button class="btn primary" id="rematchBtn" hidden><svg class="ico"><use href="#i-restart"/></svg><span>Rematch</span></button>
       <button class="btn" id="overMenuBtn"><svg class="ico"><use href="#i-home"/></svg>Menu</button>
@@ -979,15 +1048,16 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 
     <h3 class="sec-title">Gameplay</h3>
     <div class="set-card">
-      <div class="row col" id="rowDifficulty" hidden><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in wide" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
+      <div hidden class="row col"><div class="lbl">Difficulty<small id="diffNote"></small></div><select class="name-in wide" id="diffSel" aria-label="Difficulty"><option value="auto">Auto (adaptive)</option><option value="beginner">Beginner</option><option value="casual">Casual</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></div>
       <div class="row"><div class="lbl">Vibration<small id="vibNote">Haptic buzz when you place blocks and clear lines</small></div><button class="switch" role="switch" aria-checked="false" data-k="vibration" aria-label="Vibration"></button></div>
       <div class="row"><div class="lbl">Screen shake<small>Board shake on multi-line clears</small></div><button class="switch" role="switch" aria-checked="false" data-k="shake" aria-label="Screen shake"></button></div>
-      <div class="row col" id="rowFxIntensity" hidden><div class="lbl">Effects intensity<small id="fxNote"></small></div><div class="seg" id="fxSeg" role="group" aria-label="Effects intensity"><button data-fx="0">Low</button><button data-fx="1">Normal</button><button data-fx="2">High</button></div></div>
+      <div hidden class="row col"><div class="lbl">Effects intensity<small id="fxNote"></small></div><div class="seg" id="fxSeg" role="group" aria-label="Effects intensity"><button data-fx="0">Low</button><button data-fx="1">Normal</button><button data-fx="2">High</button></div></div>
     </div>
 
     <h3 class="sec-title">Appearance</h3>
     <div class="set-card">
       <div class="row"><div class="lbl">Accent colour<small>Buttons, highlights and the streak meter</small></div><div class="swatches" id="themes" role="group" aria-label="Accent colour"></div></div>
+      <div class="row"><div class="lbl">Board background<small id="boardBgNote"></small></div><button class="btn sm" id="boardBgBtn" aria-label="Board background">Auto</button></div>
       <div class="row"><div class="lbl">Block skin<small id="skinNote"></small></div><button class="btn sm" id="setSkinBtn">Change</button></div>
     </div>
 
@@ -1001,17 +1071,17 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
       <div class="row"><div class="lbl">Player name<small>Shown to your opponent in versus</small></div><input class="name-in" id="setName" maxlength="14" autocomplete="off" placeholder="Player" aria-label="Player name"></div>
     </div>
 
-    <h3 class="sec-title" id="settingsMultiplayerTitle" hidden>Multiplayer</h3>
-    <div class="set-card" id="settingsRelayCard" hidden>
-      <div class="row"><div class="lbl">Relay service<small id="turnStatus">Checking...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
-      <div class="row"><div class="lbl">Relay-first connection<small>Always on. Multiplayer traffic goes through the relay so it works on any network.</small></div><span class="chip-on">ON</span></div>
+    <h3 class="sec-title" hidden>Multiplayer</h3>
+    <div class="set-card" hidden>
+      <div hidden class="row"><div class="lbl">Relay service<small id="turnStatus">Checking...</small></div><div class="pair"><button class="btn sm" id="turnCheck">Check</button><span id="turnDot" data-s="loading"></span></div></div>
+      <div hidden class="row"><div class="lbl">Relay-first connection<small>Always on. Multiplayer traffic goes through the relay so it works on any network.</small></div><span class="chip-on">ON</span></div>
     </div>
-    <p class="set-foot" id="settingsRelayFoot" hidden>If the relay service is ever unreachable, the game falls back to a direct connection so you can still play.</p>
+    <p class="set-foot" hidden>If the relay service is ever unreachable, the game falls back to a direct connection so you can still play.</p>
 
-    <h3 class="sec-title" id="settingsDataTitle" hidden>Your data</h3>
-    <div class="set-card" id="settingsDataCard" hidden>
-      <div class="row"><div class="lbl">Saved on this device<small id="svStatus"></small><small id="svLast">-</small></div><div class="pair"><span id="svDot" data-s="loading"></span><button class="btn sm" id="svNow">Save now</button></div></div>
-      <div class="row"><div class="lbl">Backup<small>Export to a file, or restore from one</small></div><div class="pair"><button class="btn sm" id="svExport">Export</button><button class="btn sm" id="svImport">Import</button></div></div>
+    <h3 class="sec-title">Your data</h3>
+    <div class="set-card">
+      <div hidden class="row"><div class="lbl">Saved on this device<small id="svStatus"></small><small id="svLast">-</small></div><div class="pair"><span id="svDot" data-s="loading"></span><button class="btn sm" id="svNow">Save now</button></div></div>
+      <div hidden class="row"><div class="lbl">Backup<small>Export to a file, or restore from one</small></div><div class="pair"><button class="btn sm" id="svExport">Export</button><button class="btn sm" id="svImport">Import</button></div></div>
       <input type="file" id="svFile" accept="application/json,.json" hidden>
       <div class="row"><div class="lbl">Reset progress<small>Deletes level, statistics, skins, challenges and settings</small></div><button class="btn sm danger" id="resetBtn"><svg class="ico"><use href="#i-trash"/></svg><span>Reset</span></button></div>
     </div>
@@ -1051,10 +1121,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 
     <h3 class="sec-title blk">Special blocks</h3>
     <ul class="ab-list blk">
-      <li><b>Standard Bomb</b><span>Clears a 3 x 3 area around the special block.</span></li>
-      <li><b>Cross Bomb</b><span>Clears its complete row and column.</span></li>
-      <li><b>Mega Bomb</b><span>Blasts a larger 5 x 5 area.</span></li>
-      <li><b>Lightning</b><span>Strikes and clears the entire board.</span></li>
+      <li><b>Bomb</b><span>Clears a 3 x 3 area and pays 10 points per destroyed cell.</span></li>
       <li><b>Numbered cells</b><span>Every block you place counts each number down by one. Clear a cell to collect its value x 10.</span></li>
       <li><b>Power-ups</b><span>Bomb, Undo, Shuffle and Rescue, with limited uses per game.</span></li>
     </ul>
@@ -1065,14 +1132,14 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
       <div><span>1 / 2 / 3 / 4 lines</span><span>100 / 300 / 500 / 800</span></div>
       <div><span>5 or more lines</span><span>800 + 200 per extra</span></div>
       <div><span>Combo</span><span>+50% per step on lines, max x4</span></div>
-      <div><span>Perfect clear</span><span>+1500</span></div>
+      <div><span>Perfect clear</span><span>+1000</span></div>
     </div>
     <p class="tipline blk">Tip: tap the SCORE box during a game to see how your last move was scored.</p>
 
     <h3 class="sec-title blk">Credits</h3>
     <div class="kv blk">
       <div><span>Design and development</span><span id="aDev"></span></div>
-      <div><span>Art, effects and sound</span><span>Liam - PB.Developer</span></div>
+      <div><span>Art, effects and sound</span><span>Original, generated in code</span></div>
     </div>
     <p class="ab-fine blk">Acknowledgements: multiplayer relay connectivity is provided by the Metered TURN service. The game uses only standard web technologies (Canvas, Web Audio and WebRTC) and no third-party code libraries.</p>
 
@@ -1093,7 +1160,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.8.6', build: '2026-11-19' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.9.3', build: '2026-11-16' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -1135,7 +1202,7 @@ let rnd = Math.random;     // swapped for a seeded generator while dealing a ver
 /* ==========================================================================
    Persistent state: settings, progress, best score
    ========================================================================== */
-const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 2 });
+const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 2, board: 'auto' });
 /** Difficulty profiles are bands of one continuous 0..1 level, so difficulty can only drift, never jump. */
 const PROFILES = Object.freeze([
   { id: 'beginner',     name: 'Beginner',     lo: 0,   hi: 0.2 },
@@ -1145,10 +1212,12 @@ const PROFILES = Object.freeze([
   { id: 'expert',       name: 'Expert',       lo: 0.8, hi: 1 }
 ]);
 const THEMES = { amber: ['#f2b441', '#1a1405'], teal: ['#3fb59a', '#04140f'], blue: ['#5b8def', '#050d1f'], coral: ['#e8604c', '#1f0905'] };
+/** Solo personal records (2.9.1). Multiplayer never touches these. time is in seconds; hist = last 10 high-score records, newest first: { t: date (ms), s: score, p: previous record }. */
+const defaultRec = () => ({ score: 0, combo: 0, lines: 0, bombs: 0, lights: 0, time: 0, hist: [] });
 const defaultProgress = () => ({
   stats: { games: 0, lines: 0, bonus: 0, bombs: 0, bestCombo: 0, bestScore: 0, wins: 0, losses: 0, draws: 0, disc: 0, blocks: 0, longest: 0,
            sGames: 0, sScore: 0, sN: 0, mGames: 0, mBest: 0, mMargin: 0, pw: { bomb: 0, undo: 0, shuffle: 0, rescue: 0 } },
-  hist: [], xp: 0,
+  hist: [], xp: 0, rec: defaultRec(),
   unlocked: { classic: true },
   chal: {}, cbest: {},
   skin: 'classic', skill: { r: 0.06 }
@@ -1169,6 +1238,14 @@ const SCHEMA = 4, LS_SAVE = 'pentrisBlastSave', ID_RE = /^[a-z0-9_]{1,24}$/;
 const nn = (v, d = 0) => (Number.isFinite(+v) && +v >= 0 ? Math.floor(+v) : d);
 const flags = o => { const r = {}; if (o && typeof o === 'object') Object.keys(o).forEach(k => { if (ID_RE.test(k) && o[k] === true) r[k] = true; }); return r; };
 /** Validates and upgrades any saved shape (legacy v1 keys included) into the current schema; null if unusable. */
+/** Personal records: numbers only, never negative, history capped at 10 and newest first. The score record is never lower than the saved best score. */
+function sanitizeRec(r, best) {
+  const o = r && typeof r === 'object' ? r : {}, out = defaultRec();
+  ['score', 'combo', 'lines', 'bombs', 'lights', 'time'].forEach(k => { out[k] = nn(o[k]); });
+  out.score = Math.max(out.score, nn(best));
+  if (Array.isArray(o.hist)) out.hist = o.hist.filter(h => h && Number.isFinite(+h.t) && +h.t > 0 && Number.isFinite(+h.s) && +h.s > 0).map(h => ({ t: Math.floor(+h.t), s: Math.floor(+h.s), p: nn(h.p) })).sort((a, b) => b.t - a.t).slice(0, 10);
+  return out;
+}
 function migrate(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const v = nn(raw.schema, 1), d = defaultProgress(), D = DEFAULT_SETTINGS;
@@ -1183,17 +1260,23 @@ function migrate(raw) {
   out.xp = nn(raw.xp !== undefined ? raw.xp : pf.xp); out.best = nn(raw.best);
   out.unlocked = Object.assign({ classic: true }, flags(raw.unlocked)); out.chal = flags(raw.chal);
   out.cbest = {}; if (raw.cbest && typeof raw.cbest === 'object') Object.keys(raw.cbest).forEach(k => { if (ID_RE.test(k)) out.cbest[k] = nn(raw.cbest[k]); });
+  const OLD_CATS = ['loaf', 'catbox', 'judgy', 'spooked', 'zoomies'];          // 2.9.0: the five cat skins became one Legend Cat; anyone who owned one keeps the new one
+  if (OLD_CATS.some(id => out.unlocked[id])) out.unlocked.megacat = true;
+  OLD_CATS.forEach(id => { delete out.unlocked[id]; });
+  if (OLD_CATS.includes(raw.skin)) raw.skin = 'megacat';
   out.skin = typeof raw.skin === 'string' && out.unlocked[raw.skin] ? raw.skin : 'classic';
   const bool = (k) => (typeof se[k] === 'boolean' ? se[k] : D[k]);
   out.settings = { music: bool('music'), sfx: bool('sfx'), vibration: bool('vibration'), calm: bool('calm'),
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
     name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
     sfxVol: Number.isFinite(+se.sfxVol) && se.sfxVol !== null ? Math.max(0, Math.min(1, +se.sfxVol)) : D.sfxVol, shake: bool('shake'),
-    fx: 2, // v2.8.5: effects stay on High; control is intentionally hidden
-    relay: true, detail: bool('detail'), diff: 'auto' }; // adaptive difficulty remains selected; control is intentionally hidden
+    board: ['auto', 'off', 'aurora', 'stars', 'embers', 'storm', 'waves'].includes(se.board) ? se.board : 'auto',
+    fx: 2,                                           // the Effects setting is hidden: always High
+    relay: true, detail: bool('detail'), diff: 'auto' };                                  // the Difficulty setting is hidden: always Auto (adaptive)
   // player rating for the adaptive dealer; older saves are estimated from their recent scores, a little on the gentle side
   if (raw.skill && Number.isFinite(+raw.skill.r)) out.skill = { r: Math.max(0, Math.min(1, +raw.skill.r)) };
   else { const h = out.hist, avg = h.length ? h.reduce((a, b) => a + b, 0) / h.length : 0; out.skill = { r: h.length >= 3 ? Math.max(0.06, Math.min(0.45, Math.sqrt(Math.max(0, avg - 250) / 3500) * 0.8)) : 0.06 }; }
+  out.rec = sanitizeRec(raw.rec, out.best);
   out.session = validateSession(raw.session);
   return out;
 }
@@ -1203,6 +1286,8 @@ function mergeSaves(a, b) {
   Object.keys(r.stats).forEach(k => { if (k !== 'pw') r.stats[k] = Math.max(a.stats[k], b.stats[k]); });
   Object.keys(r.stats.pw).forEach(k => { r.stats.pw[k] = Math.max(a.stats.pw[k], b.stats.pw[k]); });
   r.xp = Math.max(a.xp, b.xp); r.best = Math.max(a.best, b.best);
+  { const A = sanitizeRec(a.rec, 0), B = sanitizeRec(b.rec, 0), seen = new Set(); r.rec = defaultRec(); ['score', 'combo', 'lines', 'bombs', 'lights', 'time'].forEach(k => { r.rec[k] = Math.max(A[k], B[k]); });
+    r.rec.hist = A.hist.concat(B.hist).filter(h => { const k = h.t + ':' + h.s; if (seen.has(k)) return false; seen.add(k); return true; }).sort((x, y) => y.t - x.t).slice(0, 10); }
   r.unlocked = Object.assign({}, a.unlocked, b.unlocked); r.chal = Object.assign({}, a.chal, b.chal);
   Object.keys(Object.assign({}, a.cbest, b.cbest)).forEach(k => { r.cbest[k] = Math.max(a.cbest[k] || 0, b.cbest[k] || 0); });
   if (!r.unlocked[r.skin]) r.skin = 'classic';
@@ -1308,11 +1393,11 @@ function validateSession(raw) {
 /** Live game state to a save record. */
 const snapshot = () => ({ schema: SCHEMA, rev: Store.rev, epoch: Store.epoch, updated: Date.now(), device: Store.device,
   profile: { name: settings.name, xp: prog.xp, level: levelInfo(prog.xp).lv }, best, settings: Object.assign({}, settings),
-  stats: prog.stats, hist: prog.hist, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: prog.skin, skill: prog.skill, session: captureSession() });
+  stats: prog.stats, hist: prog.hist, rec: prog.rec, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: prog.skin, skill: prog.skill, session: captureSession() });
 
 const boot0 = migrate(readMirror()) || migrate({});
 const settings = Object.assign({}, boot0.settings);
-const prog = { stats: boot0.stats, hist: boot0.hist, xp: boot0.xp, unlocked: boot0.unlocked, chal: boot0.chal, cbest: boot0.cbest, skin: boot0.skin, skill: boot0.skill };
+const prog = { stats: boot0.stats, hist: boot0.hist, rec: boot0.rec, xp: boot0.xp, unlocked: boot0.unlocked, chal: boot0.chal, cbest: boot0.cbest, skin: boot0.skin, skill: boot0.skill };
 const saveSettings = () => Store.touch(true);
 const saveProgress = () => Store.touch();
 let best = boot0.best;
@@ -1364,14 +1449,11 @@ const SKINS = [
   { id: 'eclipse', name: 'Eclipse', chal: 'm3' },
   { id: 'singularity', name: 'Singularity', chal: 'm4' },
   { id: 'zenith', name: 'Zenith', chal: 'm5' },
-  { id: 'loaf', name: 'Loaf Cat', chal: 'k1' },
-  { id: 'catbox', name: 'Box Cat', chal: 'k2' },
-  { id: 'judgy', name: 'Side-Eye Cat', chal: 'k3' },
-  { id: 'spooked', name: 'Spooked Cat', chal: 'k4' },
-  { id: 'zoomies', name: 'Zoomies Cat', chal: 'k5' },
-  { id: 'legendcat', name: 'Legendary Cat Meme', chal: 'k6' },
+  { id: 'megacat', name: 'Legend Cat', chal: 'k1' },
   { id: 'regent', name: 'Verdant Regent', chal: 'd1' },
-  { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' }
+  { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' },
+  { id: 'stormcaller', name: 'Stormcaller', chal: 's1' },
+  { id: 'koi', name: 'Shogun Koi', chal: 's2' }
 ];
 /** Rarity follows how hard the unlock is. Rarer skins also burst in their own colours when lines clear. */
 const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
@@ -1401,14 +1483,11 @@ const SKIN_FX = {
   celestial: { c: ['#fff1a8', '#ffffff', '#ffd36b'], k: 'star', g: -0.1, big: 1.3 }, phoenix: { c: ['#ffd54a', '#ff5a1f', '#ffffff', '#ff3d1a'], k: 'dot', g: -0.7, big: 1.5 },
   nebula: { c: ['#ff4fa3', '#4f8cff', '#ffffff', '#b478ff'], k: 'star', g: 0.05, big: 1.4 }, eclipse: { c: ['#ffd666', '#ffaa3c', '#ffffff'], k: 'ring', g: 0, big: 1.2 },
   singularity: { c: ['#9664ff', '#ffffff', '#5ac8ff'], k: 'ring', g: 0, inward: true }, zenith: { c: ['#ffffff', '#ffd36b', '#ff5d73', '#5bb8ff', '#5fe3a1'], k: 'star', g: 0.1, big: 1.5 },
-  loaf: { c: ['#ff9db8', '#ffffff', '#ffd9a8'], k: ['heart', 'glyph'], ch: ['z', 'Z', 'mrrp'], g: -0.35, big: 1.5, meow: 'mrrp', words: ['purr...', 'nap time', 'mrrp', 'loaf mode'] },
-  catbox: { c: ['#c99a5b', '#7be3b0', '#ffffff'], k: ['paw', 'fish'], g: 0.8, big: 1.45, meow: 'meow', words: ['if it fits...', 'I sits.', 'mine now', 'box good'] },
-  judgy: { c: ['#ffe27a', '#ffffff', '#c9ccd6'], k: 'glyph', ch: ['?', '...', 'hm', '?!'], g: 0.15, big: 1.5, meow: 'mrow', words: ['hmm.', 'really?', 'sus.', '*stare*'] },
-  spooked: { c: ['#ff5d73', '#ffe27a', '#ffffff'], k: ['glyph', 'star'], ch: ['!', '!!', 'AH'], g: 0.1, spd: 1.6, big: 1.6, meow: 'hiss', words: ['HISS!', 'AAAA!', 'NOPE!', 'WHAT WAS THAT'] },
   sorcerer: { c: ['#39ff7a', '#b8ffd2', '#ffffff', '#12c45a', '#c8ff3a'], k: ['bolt', 'rune', 'bolt', 'streak', 'shard'], g: -0.04, spd: 1.7, big: 1.3, inward: false, sig: 1, ch: ['A', 'X', 'P'], words: ['ARCANE', 'SIGIL', 'SORCERY', 'BY STEEL AND SPELL'] },
   regent: { c: ['#3dff8a', '#b6ffd0', '#0fa85a', '#ffffff'], k: ['streak', 'glyph', 'ring', 'shard'], g: 0.1, spd: 1.5, big: 1.35, inward: true, ch: ['◆', '✦', '+'], words: ['KNEEL', 'OBEY', 'ALL ACCORDING TO PLAN', 'BOW'] },
-  zoomies: { c: ['#ffd54a', '#7be3ff', '#ff8fb1', '#ffffff'], k: ['streak', 'paw', 'star'], g: 0, spd: 2, big: 1.4, meow: 'zoom', words: ['ZOOM!', 'NYOOM', '3 AM', '*thump thump*'] },
-  legendcat: { c: ['#ffe36e', '#ff78c8', '#8de8ff', '#ffffff'], k: ['star', 'glyph', 'paw', 'ring'], g: -0.18, spd: 1.8, big: 1.7, meow: 'mrow', words: ['BRO WHAT?!', 'ABSOLUTE CINEMA', 'NO WAY.', 'LOCKED IN.', 'MEOW MOMENT', 'THE CAT IS COOKING'] }
+  stormcaller: { c: ['#7fd4ff', '#ffffff', '#b58cff', '#3a7bff'], k: ['bolt', 'streak', 'ring', 'bolt', 'shard'], g: 0.5, spd: 1.9, big: 1.4, ch: ['Z', '!', '+'], words: ['THUNDER', 'STORM SURGE', 'SKYFALL', 'CHARGED', 'TEMPEST'] },
+  koi: { c: ['#ff7a3d', '#fff3e0', '#ffc24a', '#ff3d5a'], k: ['ring', 'dot', 'shard', 'ring'], g: -0.06, spd: 1.3, big: 1.35, ch: ['~', '*', 'o'], words: ['KOI NO BORI', 'TIDE', 'RIPPLE', 'SHOGUN', 'CALM WATERS'] },
+  megacat: { c: ['#ffd54a', '#ff6fb5', '#5ee7ff', '#ffffff'], k: ['star', 'shades', 'crown', 'paw', 'glyph'], ch: ['$', 'OMG', 'GG', '!!'], g: 0.25, spd: 1.5, big: 1.5, meow: 'legend', words: ['DEAL WITH IT', 'LEGENDARY', 'NO CAP', 'EZ', 'MEOW-VELOUS', 'BIG PAWS ONLY'] }
 };
 
 /** Skins attached to challenges that were already completed (including before those skins existed). */
@@ -1436,7 +1515,8 @@ function checkUnlocks() {
    Challenges: per-game objectives in five tiers. Each pays out once.
    ========================================================================== */
 const TIERS = ['Easy', 'Normal', 'Hard', 'Very hard', 'Extremely hard', 'Mythic'];
-const newG = () => ({ moves: 0, lines: 0, bombs: 0, crossBombs: 0, megaBombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0, shield: 0, saves: 0 });
+const newG = () => ({ moves: 0, lines: 0, bombs: 0, crowded: 0, line5: 0, sq3: 0, early: 0, multi: 0, nums: 0, sweeps: 0, shield: 0, missed: 0, saves: 0, kinds: 0, specials: 0, nb: 0, nl: 0, ms: 0, revived: false });
+const kindCount = () => { let n = 0; for (let k = 1; k <= 5; k++) if ((G.kinds | 0) & (1 << k)) n++; return n; };
 let G = newG();   // live statistics of the current game
 const CHALLENGES = [
   { id: 'e1', tier: 0, title: 'Warm up',        goal: 'Clear 5 lines in one game',                       need: 5,    val: () => G.lines,                     reward: 'ice' },
@@ -1472,6 +1552,12 @@ const CHALLENGES = [
   { id: 'x7', tier: 4, title: 'Ten thousand', goal: 'Score 80000 points in one game', need: 80000, val: () => score, reward: 'diamond' },
   { id: 'x8', tier: 4, title: 'Five at once', goal: 'Clear 5 lines with one block', need: 5, val: () => G.multi, reward: 'dragon' },
   { id: 'x9', tier: 4, title: 'Unstoppable', goal: 'Reach a x12 combo', need: 12, val: () => gameBestCombo, reward: 'celestial' },
+  { id: 'e8', tier: 0, title: 'Boom', goal: 'Set off any special block (bomb or lightning)', need: 1, val: () => G.specials | 0 },
+  { id: 'n8', tier: 1, title: 'Variety pack', goal: 'Set off 3 different kinds of special block in one game', need: 3, val: kindCount },
+  { id: 'h9', tier: 2, title: 'Mega boom', goal: 'Set off a Mega Bomb (5 x 5 blast)', need: 1, val: () => ((G.kinds | 0) >> 5) & 1 },
+  { id: 'v7', tier: 3, title: 'Storm chaser', goal: 'Wipe the board with a Lightning Block', need: 1, val: () => ((G.kinds | 0) >> 2) & 1 },
+  { id: 'x11', tier: 4, title: 'Collector', goal: 'Set off all 5 kinds of special block in one game', need: 5, val: kindCount },
+  { id: 'x12', tier: 4, title: 'Three-peat', goal: 'Set off 3 special blocks in one game', need: 3, val: () => G.specials | 0 },
   { id: 'e7', tier: 0, title: 'Getting hot', goal: 'Reach a x3 streak', need: 3, val: () => gameBestCombo },
   { id: 'n7', tier: 1, title: 'Shield up', goal: 'Save a streak with your shield', need: 1, val: () => G.saves },
   { id: 'h8', tier: 2, title: 'Blazing', goal: 'Reach a x6 streak', need: 6, val: () => gameBestCombo },
@@ -1481,16 +1567,11 @@ const CHALLENGES = [
   { id: 'm3', tier: 5, title: 'Shield bearer', goal: 'Save streaks 4 times in one game', need: 4, val: () => G.saves, reward: 'eclipse' },
   { id: 'm4', tier: 5, title: 'Perfect run', goal: 'Empty the whole board 5 times in one game', need: 5, val: () => G.sweeps, reward: 'singularity' },
   { id: 'm5', tier: 5, title: 'Marathon', goal: 'Place 300 blocks in one game', need: 300, val: () => G.moves, reward: 'zenith' },
-  { id: 'k1', tier: 1, title: 'Nap time', goal: 'Place 60 blocks in one game', need: 60, val: () => G.moves, reward: 'loaf' },
-  { id: 'k2', tier: 1, title: 'If it fits', goal: 'Collect 4 number bonuses in one game', need: 4, val: () => G.nums, reward: 'catbox' },
-  { id: 'k3', tier: 2, title: 'Judging you', goal: 'Reach a x5 streak', need: 5, val: () => gameBestCombo, reward: 'judgy' },
-  { id: 'k4', tier: 3, title: 'Cucumber!', goal: 'Place 120 blocks in one game', need: 120, val: () => G.moves, reward: 'spooked' },
-  { id: 'k5', tier: 4, title: 'Zoomies at 3 AM', goal: 'Reach a x10 streak', need: 10, val: () => gameBestCombo, reward: 'zoomies' },
-  { id: 'k6', tier: 4, title: 'Certified Cat Legend', goal: 'Reach a x10 combo and earn a Perfect Clear in the same game', need: 1, val: () => gameBestCombo >= 10 && G.sweeps >= 1 ? 1 : 0, reward: 'legendcat' },
-  { id: 'b1', tier: 2, title: 'Crossfire Specialist', goal: 'Trigger 2 Cross Bombs in one game', need: 2, val: () => G.crossBombs },
-  { id: 'b2', tier: 4, title: 'Big Boom Energy', goal: 'Trigger a Mega Bomb', need: 1, val: () => G.megaBombs },
+  { id: 'k1', tier: 4, title: 'Legendary meme', goal: 'Reach a x10 streak', need: 10, val: () => gameBestCombo, reward: 'megacat' },
   { id: 'd1', tier: 5, title: 'Iron will', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
   { id: 'd2', tier: 5, title: 'Iron and sorcery', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
+  { id: 's1', tier: 5, title: 'Eye of the storm', goal: 'Reach a x15 streak', need: 15, val: () => gameBestCombo, reward: 'stormcaller' },
+  { id: 's2', tier: 5, title: 'Still waters', goal: 'Place 150 blocks in one game without a bomb', need: 150, val: () => G.bombs ? 0 : G.moves, reward: 'koi' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 20000 points without using a bomb',          need: 20000, val: () => G.bombs ? 0 : score }
 ];
 const CH = Object.fromEntries(CHALLENGES.map(c => [c.id, c]));
@@ -1596,9 +1677,15 @@ const makeBomb = () => ({ cells: [[0, 0]], color: 'bomb', bomb: true, sid: -1, w
    ========================================================================== */
 const audio = { ctx: null, music: null, sfx: null, timer: null, nextT: 0, step: 0 };
 const midiToHz = m => 440 * Math.pow(2, (m - 69) / 12);
-const CHORDS = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
-const ARPEGGIO = [0, 2, 1, 2, 0, 2, 1, 2];
-const HOOK = [12, 16, 19, 16, 14, 16, 21, 19, 12, 16, 19, 23, 21, 19, 16, 14];
+/* Background track (2.9.0): 118 BPM, A minor pop loop, 8 bars: a bass line, a four-on-the-floor kick, hats, a plucked arp and a singable lead hook. */
+const BPM = 118, STEP_S = 60 / BPM / 4;
+const CHORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]], BASS = [45, 41, 48, 43];
+const HOOK = [                                                                   // per bar: [step, midi, length in steps]
+  [[0, 76, 2], [3, 79, 1], [4, 81, 2], [7, 79, 1], [8, 76, 3], [12, 72, 2], [14, 74, 2]],
+  [[0, 77, 2], [3, 81, 1], [4, 84, 2], [7, 81, 1], [8, 77, 3], [12, 76, 2], [14, 74, 2]],
+  [[0, 79, 2], [3, 76, 1], [4, 72, 2], [6, 76, 2], [8, 79, 3], [12, 84, 2], [14, 79, 2]],
+  [[0, 74, 2], [3, 79, 1], [4, 83, 2], [7, 79, 1], [8, 74, 2], [10, 71, 2], [12, 74, 4]]
+];
 
 function initAudio() {
   if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
@@ -1626,26 +1713,26 @@ function tone(freq, t, dur, type, vol, dest) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
 }
+/** One drum or noise hit straight into the music bus. */
+function musicHit(t, dur, vol, type, f0) {
+  const c = audio.ctx;
+  if (!noiseBuf || noiseBuf.sampleRate !== c.sampleRate) { noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 1.6), c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = noiseBuf; f.type = type; f.frequency.value = f0; f.Q.value = 0.9;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); n.connect(f); f.connect(g); g.connect(audio.music); n.start(t, Math.random() * 0.5); n.stop(t + dur + 0.02);
+}
 function scheduleMusic() {
   const a = audio; if (!a.ctx) return;
-  const beat = 60 / 108 / 2; // bright, bouncy 108 BPM arcade-pop groove
-  while (a.nextT < a.ctx.currentTime + 0.5) {
-    const step = a.step % 32, bar = Math.floor(step / 8) % 4, i = step % 8, ch = CHORDS[bar];
-    const t = a.nextT;
-    // Bell-like syncopated arpeggio and a memorable two-bar lead hook.
-    tone(midiToHz(ch[ARPEGGIO[i]] + 12), t, beat * 1.45, 'triangle', 0.17, a.music);
-    if (step % 2 === 0) tone(midiToHz(ch[0] - 12), t, beat * 1.65, 'sine', 0.23, a.music);
-    if (step % 4 === 0) {
-      tone(midiToHz(ch[0] - 24), t, beat * 0.42, 'sine', 0.16, a.music); // soft kick
-      tone(1450, t + 0.012, 0.035, 'square', 0.018, a.music);             // quiet click
-    }
-    if (step % 4 === 2) tone(4200, t + 0.01, 0.025, 'triangle', 0.012, a.music); // light hat
-    if (step % 2 === 0) {
-      const lead = HOOK[(step / 2) % HOOK.length];
-      tone(midiToHz(lead), t + beat * 0.18, beat * 0.82, 'sine', 0.105, a.music);
-    }
-    if (i === 0) tone(midiToHz(ch[1] + 12), t + beat * 0.06, beat * 3.4, 'triangle', 0.055, a.music);
-    a.step++; a.nextT += beat;
+  while (a.nextT < a.ctx.currentTime + 0.45) {
+    const t = a.nextT, i = a.step % 16, barN = Math.floor(a.step / 16) % 8, bar = barN % 4, ch = CHORDS[bar], second = barN >= 4;
+    if (i % 4 === 0) { const o = a.ctx.createOscillator(), g = a.ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(a.music); o.start(t); o.stop(t + 0.22); }
+    if (i === 4 || i === 12) musicHit(t, 0.12, 0.16, 'bandpass', 1800);
+    if (i % 2 === 0) musicHit(t, 0.04, i % 4 === 2 ? 0.1 : 0.05, 'highpass', 7000);
+    if ([0, 3, 6, 8, 11, 14].includes(i)) tone(midiToHz(BASS[bar] + (i === 3 || i === 11 ? 12 : 0)), t, STEP_S * 1.8, 'sawtooth', 0.12, a.music);
+    if (i % 2 === 0) tone(midiToHz(ch[(i / 2 | 0) % 3] + 12), t, STEP_S * 1.5, 'triangle', 0.1, a.music);                 // plucked arp
+    if (i === 0) ch.forEach(m => tone(midiToHz(m), t, STEP_S * 14, 'sine', 0.07, a.music));                                // soft pad
+    HOOK[bar].forEach(([st, m, len]) => { if (st === i) { tone(midiToHz(m), t, STEP_S * len * 0.95, 'square', second ? 0.075 : 0.06, a.music); if (second) tone(midiToHz(m + 4 - (m % 12 === 11 ? 1 : 0)), t, STEP_S * len * 0.9, 'triangle', 0.05, a.music); } });
+    a.step++; a.nextT += STEP_S;
   }
 }
 function startMusic() {
@@ -1677,6 +1764,10 @@ function catSound(kind) {
     g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(vol, when + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
     o.connect(bp); bp.connect(g); g.connect(out); o.start(when); o.stop(when + dur + 0.05);
   };
+  if (kind === 'legend') {                                                    // a bass drop, a three-note horn stab and a meow
+    sfxOsc(t, 0.5, 120, 38, 'sine', 0.5); [392, 494, 587].forEach(f => { sfxOsc(t + 0.05, 0.32, f, f * 0.99, 'sawtooth', 0.09, [3000, 900]); });
+    one(t + 0.12, 380, 760, 520, 0.4, 0.45); return;
+  }
   if (kind === 'mrrp') one(t, 380, 640, 520, 0.22, 0.5);
   else if (kind === 'mrow') one(t, 330, 300, 190, 0.75, 0.5);
   else if (kind === 'zoom') { one(t, 520, 900, 700, 0.15, 0.45); one(t + 0.17, 560, 980, 760, 0.15, 0.45); }
@@ -1731,13 +1822,23 @@ function sfxOsc(t, dur, f0, f1, type, vol, lp, att) {
   n.connect(g); g.connect(audio.sfx); o.start(t); o.stop(t + dur + 0.05);
 }
 Object.assign(sfx, {
-  fuse() { if (!sfxReady()) return; sfxNoise(audio.ctx.currentTime + 0.01, 0.32, 0.07, 'highpass', 5200, 7000); },
-  blast() {
+  /** Soft low blip for a drop that does not fit. */
+  nope() { if (!sfxReady()) return; sfxOsc(audio.ctx.currentTime + 0.01, 0.12, 220, 150, 'triangle', 0.1); },
+  /** New personal best: a short rising three-note chime. */
+  pb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.02; [79, 84, 88, 91].forEach((m, i) => tone(midiToHz(m), t + i * 0.09, 0.3, 'triangle', 0.17, audio.sfx)); tone(midiToHz(67), t, 0.5, 'sine', 0.14, audio.sfx); },
+  fuse(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01;
-    sfxNoise(t, 0.7, 0.55, 'lowpass', 2000, 70); sfxOsc(t, 0.6, 130, 34, 'sine', 0.55); sfxNoise(t, 0.06, 0.3, 'highpass', 2500);
+    sfxNoise(t, 0.32, 0.07, 'highpass', 5200, 7000);
+    if (k === 3) sfxOsc(t, 0.2, 880, 1320, 'square', 0.04); else if (k === 4) sfxOsc(t, 0.2, 1320, 660, 'square', 0.04); else if (k === 5) sfxOsc(t, 0.4, 90, 180, 'sawtooth', 0.07, [300, 900]);
   },
-  crossBomb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.42, 0.42, 'bandpass', 2600, 180, 0.8); sfxOsc(t, 0.48, 210, 48, 'sine', 0.42); sfxOsc(t + 0.035, 0.22, 760, 180, 'triangle', 0.12); },
-  megaBomb() { if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; sfxNoise(t, 0.85, 0.5, 'lowpass', 3000, 55); sfxOsc(t, 0.82, 165, 28, 'sine', 0.6); sfxOsc(t + 0.08, 0.55, 880, 110, 'sawtooth', 0.08, [1800, 160]); },
+  /** Bomb blast; k picks the flavour: 1 classic, 3 cross (two-tone zap), 4 X (falling zap), 5 mega (huge and deep). */
+  blast(k) {
+    if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01; k = k || 1;
+    if (k === 5) { sfxNoise(t, 1.1, 0.7, 'lowpass', 2400, 50); sfxOsc(t, 0.9, 110, 28, 'sine', 0.7); sfxOsc(t + 0.05, 0.5, 60, 24, 'triangle', 0.4); sfxNoise(t, 0.08, 0.4, 'highpass', 2000); sfxNoise(t + 0.18, 0.5, 0.25, 'bandpass', 900, 200, 1.5); return; }
+    sfxNoise(t, 0.7, 0.55, 'lowpass', 2000, 70); sfxOsc(t, 0.6, 130, 34, 'sine', 0.55); sfxNoise(t, 0.06, 0.3, 'highpass', 2500);
+    if (k === 3) { sfxOsc(t, 0.22, 600, 1500, 'sawtooth', 0.12, [1500, 4000]); sfxOsc(t + 0.05, 0.22, 900, 300, 'sawtooth', 0.1, [2500, 800]); }
+    else if (k === 4) { sfxOsc(t, 0.3, 1800, 240, 'square', 0.1, [3500, 500]); sfxOsc(t + 0.06, 0.3, 1200, 160, 'square', 0.07, [3000, 400]); }
+  },
   /** Rising electric charge. k scales the level (the short versus version is quieter). */
   charge(k) {
     if (!sfxReady()) return; const t = audio.ctx.currentTime + 0.01, d = k < 1 ? 0.55 : 1.0;
@@ -2143,6 +2244,23 @@ function catHead(g, s, c, spiky) {
     g.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, r = i % 2 ? 0.43 : 0.52; g.lineTo(s * 0.5 + Math.cos(a) * r * s * 1.02, s * 0.58 + Math.sin(a) * r * s * 0.84); } g.closePath();
   } else roundRect(g, 1.5, s * 0.17, s - 3, s * 0.8, s * 0.3);
   g.fillStyle = gr; g.fill(); g.stroke();
+}
+/** A little gold crown. w is its width; (cx, cy) is its centre when given, otherwise it is drawn around the origin. */
+function catCrown(g, w, cx, cy) {
+  g.save(); if (cx !== undefined) g.translate(cx, cy); const h = w * 0.62;
+  g.beginPath(); g.moveTo(-w / 2, h / 2); g.lineTo(-w / 2, -h * 0.1); g.lineTo(-w * 0.25, h * 0.15); g.lineTo(0, -h / 2); g.lineTo(w * 0.25, h * 0.15); g.lineTo(w / 2, -h * 0.1); g.lineTo(w / 2, h / 2); g.closePath();
+  const gr = g.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#fff0a0'); gr.addColorStop(0.5, '#ffc928'); gr.addColorStop(1, '#c98a00');
+  g.fillStyle = gr; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1, w * 0.06); g.strokeStyle = '#7a4d00'; g.stroke();
+  [['#ff4d6d', 0], ['#5ee7ff', -w * 0.3], ['#5ee7ff', w * 0.3]].forEach(([col, dx]) => { g.fillStyle = col; g.beginPath(); g.arc(dx, h * 0.22, w * 0.06, 0, 7); g.fill(); });
+  g.restore();
+}
+/** Pixel-style "deal with it" sunglasses, w wide, centred on (cx, cy) or the origin. */
+function catShades(g, w, a, cx, cy) {
+  g.save(); if (cx !== undefined) g.translate(cx, cy); g.globalAlpha *= a; const h = w * 0.2, y0 = -h / 2;
+  g.fillStyle = '#0b0b10'; g.fillRect(-w / 2, y0, w, h * 0.36);
+  g.fillRect(-w * 0.46, y0, w * 0.4, h); g.fillRect(w * 0.06, y0, w * 0.4, h);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-w * 0.4, y0 + h * 0.12, w * 0.1, h * 0.2); g.fillRect(w * 0.12, y0 + h * 0.12, w * 0.1, h * 0.2);
+  g.restore();
 }
 function catNose(g, s) {
   g.fillStyle = '#ff7fa6'; g.beginPath(); g.moveTo(s * 0.46, s * 0.58); g.lineTo(s * 0.54, s * 0.58); g.lineTo(s * 0.5, s * 0.63); g.closePath(); g.fill();
@@ -2601,26 +2719,15 @@ const SKIN_PAINTERS = {
     g.strokeStyle = rb; g.lineWidth = Math.max(2, s * 0.07); roundRect(g, 1.5, 1.5, s - 3, s - 3, s * 0.18); g.stroke();
     g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.07 : s * 0.17; g.lineTo(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r); } g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, s * 0.03); g.stroke();
   },
-  loaf(g, s, c) {
+  /** Legend Cat (Legendary): a smug golden-crowned cat in pixel sunglasses. c is the fur, so every shape keeps its colour. */
+  megacat(g, s, c) {
     catHead(g, s, c);
-    g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1.5, s * 0.05); g.lineCap = 'round';
-    [0.32, 0.68].forEach(x => { g.beginPath(); g.arc(s * x, s * 0.52, s * 0.075, Math.PI, 0); g.stroke(); });
-    g.fillStyle = 'rgba(255,120,150,.4)'; [0.2, 0.8].forEach(x => { g.beginPath(); g.ellipse(s * x, s * 0.62, s * 0.07, s * 0.04, 0, 0, 7); g.fill(); });
-    catNose(g, s); g.beginPath(); g.arc(s * 0.46, s * 0.66, s * 0.04, 0, Math.PI); g.arc(s * 0.54, s * 0.66, s * 0.04, 0, Math.PI); g.stroke();
-    catWhiskers(g, s, 0.5);
-    g.fillStyle = shade(c, 0.35); g.strokeStyle = shade(c, -0.5); g.lineWidth = Math.max(1, s * 0.035);
-    [0.32, 0.68].forEach(x => { g.beginPath(); g.ellipse(s * x, s * 0.93, s * 0.13, s * 0.06, 0, Math.PI, 0); g.fill(); g.stroke(); });
-  },
-  judgy(g, s, c) {
-    catHead(g, s, c);
-    [0.33, 0.67].forEach(x => {
-      g.beginPath(); g.ellipse(s * x, s * 0.52, s * 0.12, s * 0.1, 0, 0, 7); g.fillStyle = '#fffbe0'; g.fill(); g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1, s * 0.035); g.stroke();
-      g.beginPath(); g.ellipse(s * (x + 0.055), s * 0.55, s * 0.04, s * 0.06, 0, 0, 7); g.fillStyle = '#111'; g.fill();
-      g.beginPath(); g.ellipse(s * x, s * 0.52, s * 0.125, s * 0.105, 0, Math.PI, 0); g.closePath(); g.fillStyle = shade(c, 0.05); g.fill(); g.stroke();
-    });
-    g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1.5, s * 0.045); g.lineCap = 'round';
-    g.beginPath(); g.moveTo(s * 0.56, s * 0.36); g.lineTo(s * 0.8, s * 0.31); g.stroke();
-    catNose(g, s); g.beginPath(); g.moveTo(s * 0.43, s * 0.7); g.lineTo(s * 0.57, s * 0.7); g.stroke(); catWhiskers(g, s, 0.6);
+    catCrown(g, s * 0.62, s * 0.5, s * 0.1);
+    catShades(g, s * 0.82, 1, s * 0.5, s * 0.5);
+    catNose(g, s); g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1.2, s * 0.04); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(s * 0.4, s * 0.72); g.quadraticCurveTo(s * 0.5, s * 0.78, s * 0.6, s * 0.7); g.lineTo(s * 0.63, s * 0.67); g.stroke();      // smirk
+    catWhiskers(g, s, 0.8);
+    g.fillStyle = '#fff'; [[0.84, 0.82, 0.05], [0.14, 0.9, 0.03]].forEach(q => { const x = s * q[0], y = s * q[1], r = s * q[2]; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.5, y - r * 0.5); g.lineTo(x + r * 2, y); g.lineTo(x + r * 0.5, y + r * 0.5); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.5, y + r * 0.5); g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.5, y - r * 0.5); g.closePath(); g.fill(); });
   },
   sorcerer(g, s, c) {
     const r = s * 0.12, m = Math.max(1, s * 0.035), cx = s / 2, cy = s / 2;
@@ -2637,6 +2744,29 @@ const SKIN_PAINTERS = {
     g.beginPath(); g.arc(cx, cy, s * 0.07, 0, 7); g.fillStyle = '#c8ffd9'; g.fill();
     g.fillStyle = '#aebdc4'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
   },
+  /** Stormcaller (Legendary): a thundercloud tile with a forked bolt and a charged rim. */
+  stormcaller(g, s, c) {
+    const r = s * 0.16; roundRect(g, 1, 1, s - 2, s - 2, r);
+    const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#1b2a55'); gr.addColorStop(0.6, '#0d1432'); gr.addColorStop(1, '#070a1c'); g.fillStyle = gr; g.fill();
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, r); g.clip();
+    g.fillStyle = 'rgba(150,170,230,.28)'; [[0.25, 0.22, 0.2], [0.55, 0.16, 0.24], [0.8, 0.26, 0.18]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * q[2], 0, 7); g.fill(); });
+    g.strokeStyle = 'rgba(160,200,255,.35)'; g.lineWidth = Math.max(1, s * 0.02); g.beginPath(); for (let i = 0; i < 5; i++) { const x = s * (0.1 + i * 0.2); g.moveTo(x, s * 0.72); g.lineTo(x - s * 0.06, s * 0.92); } g.stroke();
+    g.restore();
+    const bolt = () => { g.beginPath(); g.moveTo(s * 0.58, s * 0.14); g.lineTo(s * 0.34, s * 0.54); g.lineTo(s * 0.5, s * 0.54); g.lineTo(s * 0.4, s * 0.88); g.lineTo(s * 0.7, s * 0.44); g.lineTo(s * 0.53, s * 0.44); g.closePath(); };
+    g.save(); g.shadowColor = '#7fd4ff'; g.shadowBlur = s * 0.2; bolt(); g.fillStyle = '#fff6b0'; g.fill(); g.restore();
+    bolt(); g.fillStyle = '#ffffff'; g.fill();
+    g.strokeStyle = '#7fd4ff'; g.lineWidth = Math.max(1.5, s * 0.05); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  },
+  /** Shogun Koi (Legendary): dark lacquer with gold rim, ripples and a koi. */
+  koi(g, s, c) {
+    const r = s * 0.16; roundRect(g, 1, 1, s - 2, s - 2, r);
+    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#0f3a4a'); gr.addColorStop(1, '#06202c'); g.fillStyle = gr; g.fill();
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, r); g.clip();
+    g.strokeStyle = 'rgba(160,230,240,.3)'; g.lineWidth = Math.max(1, s * 0.025); [0.2, 0.34, 0.48].forEach(k => { g.beginPath(); g.ellipse(s * 0.72, s * 0.3, s * k, s * k * 0.65, 0, 0, 7); g.stroke(); });
+    g.translate(s * 0.46, s * 0.58); g.rotate(-0.5); koiFish(g, s * 0.78, '#ff7a3d'); g.restore();
+    g.fillStyle = '#ffc24a'; [[0.12, 0.12], [0.88, 0.12], [0.12, 0.88], [0.88, 0.88]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
+    g.strokeStyle = '#e8b64a'; g.lineWidth = Math.max(1.5, s * 0.055); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  },
   regent(g, s, c) {
     const r = s * 0.14, base = shade('#2b3a38', 0), m = Math.max(1, s * 0.035);
     roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#52645f'); gr.addColorStop(0.5, '#2c3a38'); gr.addColorStop(1, '#161f1f'); g.fillStyle = gr; g.fill();
@@ -2648,59 +2778,13 @@ const SKIN_PAINTERS = {
     g.beginPath(); g.moveTo(cx, cy - d); g.lineTo(cx + d, cy); g.lineTo(cx, cy + d); g.lineTo(cx - d, cy); g.closePath(); g.fillStyle = '#0c3b22'; g.fill(); g.strokeStyle = '#3dff8a'; g.lineWidth = Math.max(1.2, s * 0.045); g.lineJoin = 'round'; g.stroke();
     g.beginPath(); g.moveTo(cx, cy - d * 0.45); g.lineTo(cx + d * 0.45, cy); g.lineTo(cx, cy + d * 0.45); g.lineTo(cx - d * 0.45, cy); g.closePath(); g.fillStyle = '#b6ffd0'; g.fill();
   },
-  zoomies(g, s, c) {
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1.2, s * 0.04); g.lineCap = 'round';
-    [0.35, 0.5, 0.65].forEach(y => { g.beginPath(); g.moveTo(s * 0.0, s * y); g.lineTo(s * 0.18, s * y); g.stroke(); });
-    catHead(g, s, c);
-    [0.34, 0.66].forEach(x => {
-      g.beginPath(); g.arc(s * x, s * 0.47, s * 0.13, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1, s * 0.035); g.stroke();
-      g.beginPath(); g.arc(s * (x + 0.01), s * 0.47, s * 0.04, 0, 7); g.fillStyle = '#111'; g.fill();
-    });
-    catNose(g, s);
-    g.beginPath(); g.ellipse(s * 0.5, s * 0.75, s * 0.12, s * 0.09, 0, 0, Math.PI); g.fillStyle = '#4a0f1e'; g.fill(); g.strokeStyle = '#2a1a10'; g.stroke();
-    g.beginPath(); g.ellipse(s * 0.5, s * 0.8, s * 0.06, s * 0.035, 0, 0, Math.PI); g.fillStyle = '#ff7fa6'; g.fill();
-    catWhiskers(g, s, 0.7);
-  },
-  legendcat(g, s, c) {
-    const r = s * 0.16, cx = s * 0.5, cy = s * 0.53;
-    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#fff4a8'); gr.addColorStop(0.42, '#ff9bd5'); gr.addColorStop(1, '#7bdfff');
-    roundRect(g, 1, 1, s - 2, s - 2, r); g.fillStyle = '#25183d'; g.fill(); g.strokeStyle = '#ffe58b'; g.lineWidth = Math.max(1.5, s * 0.055); g.stroke();
-    g.save(); g.shadowColor = '#ffcf64'; g.shadowBlur = s * 0.2; g.fillStyle = gr; g.strokeStyle = '#39224b'; g.lineWidth = Math.max(1.2, s * 0.035);
-    g.beginPath(); g.moveTo(s * .16, s * .43); g.lineTo(s * .2, s * .12); g.lineTo(s * .43, s * .29); g.quadraticCurveTo(cx, s * .2, s * .57, s * .29); g.lineTo(s * .8, s * .12); g.lineTo(s * .84, s * .43); g.quadraticCurveTo(s * .94, s * .76, cx, s * .84); g.quadraticCurveTo(s * .06, s * .76, s * .16, s * .43); g.closePath(); g.fill(); g.stroke(); g.restore();
-    // Huge meme eyes, tiny nose and an exaggerated open-mouth reaction.
-    [s * .34, s * .66].forEach((x, i) => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, s * .48, s * .115, s * .16, i ? .12 : -.12, 0, 7); g.fill(); g.fillStyle = '#25183d'; g.beginPath(); g.arc(x + (i ? -1 : 1) * s * .012, s * .5, s * .052, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - s * .018, s * .455, s * .018, 0, 7); g.fill(); });
-    g.fillStyle = '#ffb4ca'; g.beginPath(); g.moveTo(cx, s * .59); g.lineTo(s * .455, s * .635); g.lineTo(s * .545, s * .635); g.closePath(); g.fill();
-    g.fillStyle = '#38142c'; g.beginPath(); g.ellipse(cx, s * .72, s * .095, s * .105, 0, 0, 7); g.fill(); g.fillStyle = '#ff7cae'; g.beginPath(); g.ellipse(cx, s * .765, s * .05, s * .035, 0, 0, Math.PI); g.fill();
-    g.strokeStyle = '#fff0b0'; g.lineWidth = Math.max(1, s * .022); g.beginPath(); g.moveTo(s * .2, s * .61); g.lineTo(s * .06, s * .57); g.moveTo(s * .2, s * .67); g.lineTo(s * .05, s * .7); g.moveTo(s * .8, s * .61); g.lineTo(s * .94, s * .57); g.moveTo(s * .8, s * .67); g.lineTo(s * .95, s * .7); g.stroke();
-    g.fillStyle = '#fff2a8'; g.font = 'bold ' + Math.max(6, s * .12) + 'px sans-serif'; g.textAlign = 'center'; g.fillText('?!', s * .5, s * .19);
-  },
-  spooked(g, s, c) {
-    catHead(g, s, c, true);
-    [0.34, 0.66].forEach(x => {
-      g.beginPath(); g.arc(s * x, s * 0.5, s * 0.14, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1, s * 0.035); g.stroke();
-      g.beginPath(); g.arc(s * x, s * 0.5, s * 0.032, 0, 7); g.fillStyle = '#111'; g.fill();
-    });
-    catNose(g, s);
-    g.beginPath(); g.ellipse(s * 0.5, s * 0.77, s * 0.07, s * 0.1, 0, 0, 7); g.fillStyle = '#4a0f1e'; g.fill(); g.stroke();
-    g.fillStyle = '#fff'; [-1, 1].forEach(d => { g.beginPath(); g.moveTo(s * (0.5 + d * 0.035), s * 0.7); g.lineTo(s * (0.5 + d * 0.065), s * 0.7); g.lineTo(s * (0.5 + d * 0.05), s * 0.75); g.closePath(); g.fill(); });
-    g.fillStyle = '#7be3ff'; g.beginPath(); g.moveTo(s * 0.86, s * 0.2); g.quadraticCurveTo(s * 0.93, s * 0.32, s * 0.86, s * 0.36); g.quadraticCurveTo(s * 0.79, s * 0.32, s * 0.86, s * 0.2); g.fill();
-    catWhiskers(g, s, 0.7);
-  },
-  catbox(g, s, c) {
-    g.lineJoin = 'round';
-    g.fillStyle = shade(c, -0.1); g.strokeStyle = shade(c, -0.5); g.lineWidth = Math.max(1.2, s * 0.045);
-    [[0.16, 0.34, 0.2, 0.05, 0.42, 0.24], [0.84, 0.34, 0.8, 0.05, 0.58, 0.24]].forEach(e => { g.beginPath(); g.moveTo(s * e[0], s * e[1]); g.lineTo(s * e[2], s * e[3]); g.lineTo(s * e[4], s * e[5]); g.closePath(); g.fill(); g.stroke(); });
-    roundRect(g, 1, s * 0.24, s - 2, s * 0.74, s * 0.1);
-    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#d9ad6c'); gr.addColorStop(1, '#a8773a'); g.fillStyle = gr; g.fill(); g.strokeStyle = '#6d4a22'; g.stroke();
-    g.fillStyle = '#2a1a10'; roundRect(g, s * 0.1, s * 0.34, s * 0.8, s * 0.2, s * 0.06); g.fill();
-    [0.32, 0.68].forEach(x => { g.beginPath(); g.ellipse(s * x, s * 0.44, s * 0.09, s * 0.07, 0, 0, 7); g.fillStyle = '#ffe27a'; g.fill(); g.fillStyle = '#111'; g.fillRect(s * x - s * 0.015, s * 0.38, s * 0.03, s * 0.12); });
-    g.fillStyle = 'rgba(245,225,170,.55)'; g.fillRect(s * 0.42, s * 0.24, s * 0.16, s * 0.74);
-    g.strokeStyle = 'rgba(80,50,20,.35)'; g.lineWidth = Math.max(1, s * 0.03); [0.7, 0.8, 0.9].forEach(y => { g.beginPath(); g.moveTo(s * 0.12, s * y); g.lineTo(s * 0.38, s * y); g.stroke(); });
-    g.fillStyle = shade(c, 0.1); g.strokeStyle = shade(c, -0.5); g.lineWidth = Math.max(1.2, s * 0.04);
-    g.beginPath(); g.ellipse(s * 0.74, s * 0.83, s * 0.13, s * 0.1, 0, 0, 7); g.fill(); g.stroke();
-    g.beginPath(); [0.69, 0.74, 0.79].forEach(x => { g.moveTo(s * x, s * 0.8); g.lineTo(s * x, s * 0.88); }); g.stroke();
-  },
 };
+/** A small koi seen from above, nose to the right, centred on the origin and about s long. Shared by the Shogun Koi tile and its clear animation. */
+function koiFish(g, s, col) {
+  g.fillStyle = col; g.beginPath(); g.moveTo(s * 0.5, 0); g.quadraticCurveTo(s * 0.2, -s * 0.22, -s * 0.2, -s * 0.07); g.lineTo(-s * 0.5, -s * 0.2); g.quadraticCurveTo(-s * 0.38, 0, -s * 0.5, s * 0.2); g.lineTo(-s * 0.2, s * 0.07); g.quadraticCurveTo(s * 0.2, s * 0.22, s * 0.5, 0); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(s * 0.02, 0, s * 0.14, s * 0.07, 0, 0, 6.3); g.fill();
+  g.fillStyle = '#1a0f0a'; g.beginPath(); g.arc(s * 0.33, -s * 0.05, s * 0.025, 0, 7); g.arc(s * 0.33, s * 0.05, s * 0.025, 0, 7); g.fill();
+}
 function paintSkin(id, g, s, c) { (SKIN_PAINTERS[id] || SKIN_PAINTERS.classic)(g, s, c); }
 function paintBomb(g, s, fx) {
   const acc = fx && fx.c ? fx.c[0] : '#e8604c', spark = fx && fx.c ? (fx.c[1] || '#f2b441') : '#f2b441';      // the bomb takes the skin's accent colours
@@ -2724,7 +2808,7 @@ function sprite(kind, s) {
   c = document.createElement('canvas'); c.width = c.height = px;
   const g = c.getContext('2d'); g.setTransform(px / s, 0, 0, px / s, 0, 0);
   if (kind === 'bomb') paintBomb(g, s, SKIN_FX[skin]);
-  else if (kind === 'sb' || kind === 'sl' || kind === 'scb' || kind === 'smb') paintSpecial(g, s, kind);
+  else if (kind === 'sb' || kind === 'sl' || kind === 'sc' || kind === 'sx' || kind === 'sm') paintSpecial(g, s, kind);
   else if (kind.charAt(0) === 'n') paintBadge(g, s, +kind.slice(1));
   else paintSkin(skin, g, s, kind);
   sprites.set(key, c); return c;
@@ -2739,7 +2823,7 @@ function drawBlock(c, x, y, s, color, alpha = 1, scale = 1) {
 const drawBadge = (c, x, y, s, v, alpha = 1) => drawBlock(c, x, y, s, 'n' + v, alpha);
 function drawPiece(c, p, ox, oy, s, alpha = 1) {
   p.cells.forEach(([x, y], i) => {
-    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? (specialSprite(p.spK)) : p.color, alpha);
+    drawBlock(c, ox + x * s, oy + y * s, s, i === p.spI ? SPR[p.spK] : p.color, alpha);
     if (i === p.numI) drawBadge(c, ox + x * s, oy + y * s, s, p.numV, alpha);
   });
 }
@@ -2759,6 +2843,14 @@ function drawCentered(cv, p, k) {
 
 /* ---------- game state ---------- */
 let tray, nextSet, score = 0, shown = 0, combo = 0, state = 'menu';   // state: menu | play | paused | over
+/** NEW PB tag: solo only, shown once the previous best (as it was when the run started) is passed and kept until the run ends. */
+let pbOn = false;
+function pbSync(quiet) {
+  const on = !mp.match && bestAtStart > 0 && score > bestAtStart, tag = $('pbTag');
+  if (on === pbOn && !quiet) return;
+  pbOn = on; tag.hidden = !on;
+  if (on && !quiet && !calm()) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); if (settings.fx > 0) toast('New personal best!'); }
+}
 let gameLines = 0, gameBestCombo = 0, bestAtStart = 0, gameCounted = false;
 let drag = null, particles = [], waves = [], texts = [], clears = [], flyers = [], bd = null, lastMove = null;
 const pops = new Array(N * N).fill(0), ripT = new Array(N * N).fill(0);
@@ -2795,9 +2887,10 @@ function setGlow(t) {
   if (col) { b.dataset.glow = mode; b.style.setProperty('--gc', col); b.style.setProperty('--gs', size + 'px'); } else delete b.dataset.glow;
 }
 function updateHud() {
+  pbSync();
   const t = streakTier(combo), T = STREAK_TIERS[t], nx = STREAK_TIERS[t + 1], box = $('streakBox');
   $('best').textContent = best; $('combo').textContent = combo > 1 ? 'x' + combo : '-';
-  $('comboK').textContent = combo > 1 ? T.name + ' ' + comboMult(combo).toFixed(1) + 'x' : 'Streak';
+  $('comboK').textContent = combo > 1 ? T.name + ' ' + comboMult(combo).toFixed(1) + 'x' + (G.missed ? ' \u00b7 ' + (3 - G.missed) + ' left' : '') : 'Streak';
   box.dataset.st = t; box.style.setProperty('--sc', T.col); box.style.setProperty('--p', combo > 1 ? (nx ? (combo - T.at) / (nx.at - T.at) : 1) : 0);
   $('shield').hidden = !(G.shield > 0);
   setGlow(t);
@@ -2817,15 +2910,14 @@ function tierFx(t, box) {
   ringFx(view.size / 2, view.size / 2, view.size * (0.45 + t * 0.04), T.col);
 }
 /* ---------- scoring: one pure function, so every award is explainable and repeatable ---------- */
-const SC = Object.freeze({ CELL: 10, NUM: 10, BOMB_CELL: 10, BOARD: 1500 });
-const LINE_PTS = [0, 100, 300, 500, 800];                       // 1, 2, 3 and 4 lines cleared by one piece (rows + columns together)
-const linePts = n => n <= 0 ? 0 : n < LINE_PTS.length ? LINE_PTS[n] : 800 + 200 * (n - 4);   // 5 lines = 1000, 6 = 1200, ...
+const SC = Object.freeze({ CELL: 10, NUM: 10, BOMB_CELL: 10, BOARD: 2000 });
+const linePts = n => n <= 0 ? 0 : 50 * n * (n + 1);         // Block Blast style: more lines at once pay disproportionately. 1 = 100, 2 = 300, 3 = 600, 4 = 1000, 5 = 1500, 6 = 2100, ...
 const CLEAR_NAME = ['', 'Single', 'Double', 'Triple', 'Quad', 'Penta', 'Hexa'];
 /**
  * Score for one placement. in: { cells, rows, cols, combo (streak before this move), numbers (sum of collected
  * number values), board (true when the board ended empty) }. out: { parts: [{label, v}], total, combo }.
- * 10 per block, 100/300/500/800 for 1-4 lines (+200 per extra line), a combo multiplier on the line points,
- * +1000 for a perfect clear. Same input always gives the same output; nothing here touches game state.
+ * 10 per block, 100 x n(n+1)/2 for n lines cleared at once (rows + columns together), a combo multiplier on the line points,
+ * +2000 for a perfect clear. Same input always gives the same output; nothing here touches game state.
  */
 function scoreMove(m) {
   const parts = [{ label: 'Piece placed', v: m.cells * SC.CELL }], lines = m.rows + m.cols;
@@ -2836,7 +2928,7 @@ function scoreMove(m) {
     combo = m.combo + 1;
     if (combo > 1) { const x = comboMult(combo); parts.push({ label: 'Combo x' + combo + ' (' + x.toFixed(1) + 'x)', v: Math.round(base * (x - 1)) }); }
   }
-  if (m.bombs) parts.push({ label: m.bombLabel || (m.bombs > 1 ? 'Bomb Blocks x' + m.bombs : 'Bomb Block'), v: Number.isFinite(m.bombPoints) ? m.bombPoints : m.bombs * SPECIAL.bombPts });
+  if (m.bombs) parts.push({ label: m.bombs > 1 ? 'Bomb Blocks x' + m.bombs : 'Bomb Block', v: m.bombPts !== undefined ? m.bombPts : m.bombs * SPECIAL.bombPts });
   if (m.lights) parts.push({ label: m.lights > 1 ? 'Lightning x' + m.lights : 'Lightning Strike', v: m.lights * SPECIAL.lightPts });
   if (m.numbers) parts.push({ label: 'Number bonus', v: m.numbers * SC.NUM });
   if (m.board) parts.push({ label: 'Perfect clear', v: SC.BOARD });
@@ -2852,24 +2944,35 @@ function perfectFx() {
   view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash');
   famClear(c, c, 7, [], true); sfx.perfect(); vibrate([40, 30, 80, 30, 120]);
 }
-const MILESTONES = { 3: 'GREAT', 5: 'AMAZING', 8: 'INCREDIBLE', 12: 'UNSTOPPABLE', 16: 'GODLIKE', 20: 'LEGENDARY' };
+const MILESTONES = { 3: 'GREAT', 5: 'AMAZING', 8: 'INCREDIBLE', 10: 'ON FIRE', 12: 'UNSTOPPABLE', 16: 'GODLIKE', 20: 'LEGENDARY' };
 /** Announces the combo; milestones get extra particles, a board flash and a louder chime. */
+let msFired = 0;                                                       // highest milestone already celebrated in the current streak
+/** Announces the combo (presentation only, the combo value is untouched). x2 pops, x3 and x5 get bigger words, x8 a double ring, x10+ a short celebration.
+ *  Each milestone fires once per streak; particles, flashes and shake follow the Effects setting (fx 0 low / 1 normal / 2 high). */
 function comboFx(cx, cy) {
-  const hue = STREAK_TIERS[streakTier(combo)].col;
-  floatText('Streak x' + combo, cx, cy, hue, 24);
+  if (combo < msFired) msFired = 0;
+  const hue = STREAK_TIERS[streakTier(combo)].col, fx = settings.fx, big = combo >= 10 ? 3 : combo >= 5 ? 2 : combo >= 3 ? 1 : 0;
+  floatText('Streak x' + combo, cx, cy, hue, 22 + big * 3);
   const m = MILESTONES[combo];
-  if (!m) return;
-  floatText(m, view.size / 2, view.size / 2 - view.cell * 2.2, '#ffffff', 34);
-  for (let i = 0; i < 4; i++) burst(Math.random() * N, Math.random() * N, hue, 8);
-  ringFx(view.size / 2, view.size / 2, view.size * 0.6, hue);
-  if (!calm()) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
+  if (!m || combo <= msFired) return;
+  msFired = combo;
+  floatText(m, view.size / 2, view.size / 2 - view.cell * 2.2, '#ffffff', 30 + big * 3);
   sfx.combo(combo); vibrate([20, 30, 20, 30, 60]);
+  if (calm()) return;
+  const mid = view.size / 2, n = Math.round((combo >= 8 ? 6 : 3) * FX_MUL[fx]);
+  for (let i = 0; i < n; i++) burst(Math.random() * N, Math.random() * N, hue, 6);
+  if (combo >= 5) ringFx(mid, mid, view.size * 0.6, hue);
+  if (combo >= 8 && fx > 0) ringFx(mid, mid, view.size * 0.38, '#ffffff', true);
+  if (fx > 0 || combo >= 5) { view.board.classList.remove('flash'); void view.board.offsetWidth; view.board.classList.add('flash'); }
+  if (combo >= 8 && fx === 2) shakeBoard();
 }
 function animateTrayIn() {
   view.slots.forEach(s => { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); });
   setTimeout(() => view.slots.forEach(s => s.classList.remove('enter')), 400);
 }
 const calm = () => settings.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/** A tiny sideways nudge and a soft tone when a piece is dropped where it does not fit. */
+function nudgeBoard() { sfx.nope(); if (calm()) return; view.board.classList.remove('nudge'); void view.board.offsetWidth; view.board.classList.add('nudge'); }
 function shakeBoard() {
   if (calm() || !settings.shake) return; view.board.classList.remove('shake'); void view.board.offsetWidth; view.board.classList.add('shake'); }
 
@@ -2914,7 +3017,7 @@ function drawBoard(t) {
     if (rt) { const u = (t - rt) / 280; if (u >= 1) ripT[y * N + x] = 0; else if (u > 0) sc *= 1 + 0.07 * Math.sin(u * Math.PI); }
     const sk = sp[y][x], squash = sqx !== 1 || sqy !== 1;
     if (squash) { c.save(); c.translate((x + 0.5) * s, (y + 1) * s); c.scale(sqx, sqy); c.translate(-(x + 0.5) * s, -(y + 1) * s); }
-    drawBlock(c, x * s, y * s, s, sk ? specialSprite(sk) : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
+    drawBlock(c, x * s, y * s, s, sk ? SPR[sk] : col, 1, breathe ? sc * (1 + 0.014 * Math.sin(t / 650 + CELL_H[y * N + x] * 6.28)) : sc);
     if (sk) specialAnim(c, x, y, s, t, sk); else if (idle) idleCell(c, fam, x, y, s, t, CELL_H[y * N + x], ic);
     if (glow > 0.01) { c.globalAlpha = glow; c.fillStyle = '#fff'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); c.globalAlpha = 1; }
     if (hr && (hr.includes(y) || hc.includes(x))) { c.fillStyle = 'rgba(255,240,180,' + (0.2 + 0.2 * pl) + ')'; roundRect(c, x * s + 1.5, y * s + 1.5, s - 3, s - 3, s * 0.2); c.fill(); }
@@ -2923,7 +3026,7 @@ function drawBoard(t) {
   }
   if (drag && drag.valid) drag.p.cells.forEach(([x, y], i) => {
     c.globalAlpha = 0.26 + 0.12 * pl; c.fillStyle = drag.p.color; roundRect(c, (drag.gx + x) * s - 2, (drag.gy + y) * s - 2, s + 4, s + 4, s * 0.28); c.fill(); c.globalAlpha = 1;
-    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? specialSprite(drag.p.spK) : drag.p.color, 0.55);
+    drawBlock(c, (drag.gx + x) * s, (drag.gy + y) * s, s, i === drag.p.spI ? SPR[drag.p.spK] : drag.p.color, 0.55);
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; roundRect(c, (drag.gx + x) * s + 1.5, (drag.gy + y) * s + 1.5, s - 3, s - 3, s * 0.18); c.stroke();
     if (i === drag.p.numI) drawBadge(c, (drag.gx + x) * s, (drag.gy + y) * s, s, drag.p.numV, 0.6);
   });
@@ -2971,6 +3074,7 @@ function drawBoard(t) {
     c.fillStyle = tx.color; c.fillText(tx.t, tx.x, tx.y);
   });
   c.globalAlpha = 1;
+  if (areaHits.length) drawAreaHits(c, t);
   if (flashes.length) drawFlashes(c, t);
   if (cine.on) drawCine(c, t);
 }
@@ -3002,7 +3106,7 @@ function frame(t) {
   if (state === 'play' && t - twT > 900) { twT = t; const fx = curFx(); if (fx.rar >= 3 && fx.c && !calm() && particles.length < 30) twinkle(fx); }
   if (state === 'play' && t - idleT > 80 && settings.fx > 0 && (IDLE_FAMS.has(famOf()) || famOf() === 'soft' || famOf() === 'cat') && !calm()) { idleT = t; dirty = true; }
   if (state === 'play' && !calm() && settings.fx > 0 && hasSpecial && t - spT > 70) { spT = t; dirty = true; }
-  if (grid && (dirty || drag || flashes.length || cine.on || fxAnims.length || clears.length || waves.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
+  if (grid && (dirty || drag || flashes.length || areaHits.length || cine.on || fxAnims.length || clears.length || waves.length || particles.length || texts.length || t < animUntil)) { drawBoard(t); dirty = false; }
   requestAnimationFrame(frame);
 }
 function ringFx(px, py, R, color, inward, into) {
@@ -3022,7 +3126,7 @@ function burst(x, y, color, n = 6, soft, into, cellPx) {
   const arr = into || particles;
   if (arr.length > CFG.MAX_PARTICLES || calm()) return;
   n = Math.max(1, Math.round(n * FX_MUL[settings.fx]));
-  if (color === 'bomb' || color === 'sb') color = '#e8604c'; else if (color === 'sl') color = '#7be3ff';
+  if (color === 'bomb' || color === 'sb') color = '#e8604c'; else if (color === 'sl') color = '#7be3ff'; else if (color === 'sc') color = '#ffd23a'; else if (color === 'sx') color = '#d36bff'; else if (color === 'sm') color = '#ff4d5e';
   const f = curFx(), cell = cellPx || view.cell, sp = (soft ? 0.12 : 0.2) * f.spd;
   if (f.rar >= 3 && !soft) n = Math.round(n * (f.rar >= 4 ? 1.8 : 1.5));
   for (let i = 0; i < n; i++) {
@@ -3051,6 +3155,8 @@ function drawParticle(c, p) {
     case 'heart': { const r = p.sz * 1.1; c.save(); c.translate(p.x, p.y); c.rotate(p.r * 0.12); c.beginPath(); c.moveTo(0, r * 0.9); c.bezierCurveTo(-r * 1.6, -r * 0.1, -r * 0.7, -r * 1.2, 0, -r * 0.4); c.bezierCurveTo(r * 0.7, -r * 1.2, r * 1.6, -r * 0.1, 0, r * 0.9); c.fill(); c.restore(); break; }
     case 'paw': { const r = p.sz * 1.2; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.beginPath(); c.ellipse(0, r * 0.35, r * 0.75, r * 0.6, 0, 0, 6.3); c.fill(); [[-0.85, -0.3], [-0.3, -0.85], [0.3, -0.85], [0.85, -0.3]].forEach(q => { c.beginPath(); c.ellipse(q[0] * r, q[1] * r, r * 0.28, r * 0.36, 0, 0, 6.3); c.fill(); }); c.restore(); break; }
     case 'fish': { const r = p.sz * 1.5; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.beginPath(); c.ellipse(0, 0, r, r * 0.5, 0, 0, 6.3); c.fill(); c.beginPath(); c.moveTo(r * 0.8, 0); c.lineTo(r * 1.6, -r * 0.55); c.lineTo(r * 1.6, r * 0.55); c.closePath(); c.fill(); c.restore(); break; }
+    case 'shades': { c.save(); c.translate(p.x, p.y); c.rotate(p.r * 0.2); catShades(c, p.sz * 4.2, 1); c.restore(); break; }
+    case 'crown': { c.save(); c.translate(p.x, p.y); c.rotate(p.r * 0.2); catCrown(c, p.sz * 3.2); c.restore(); break; }
     case 'glyph': c.font = '800 ' + Math.round(p.sz * 3.4) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeText(p.ch, p.x, p.y); c.fillText(p.ch, p.x, p.y); break;
     case 'bolt': { const a = c.globalAlpha, w = Math.max(1.5, p.sz * 0.5); c.save(); c.translate(p.x, p.y); c.lineJoin = 'round'; c.lineCap = 'round';
       c.beginPath(); p.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.lineWidth = w * 2.6; c.globalAlpha = a * 0.35; c.stroke();
@@ -3078,7 +3184,13 @@ function twinkle(f) {
     return;
   }
 }
-const floatText = (t, x, y, color = '#fff', size = 20) => texts.push({ t, x: Math.max(view.size * 0.2, Math.min(view.size * 0.8, x)), y, life: 1, color, size });
+/** Floating text. A new text that would sit on top of a fresh one is pushed up (or aside), and at most 7 live at once, so nothing piles up on the board. */
+const floatText = (t, x, y, color = '#fff', size = 20) => {
+  x = Math.max(view.size * 0.2, Math.min(view.size * 0.8, x));
+  for (let n = 0; n < 4; n++) { const hit = texts.find(q => q.life > 0.55 && Math.abs(q.y - y) < size * 0.95 && Math.abs(q.x - x) < Math.max(q.t.length, t.length) * size * 0.3); if (!hit) break; y = hit.y - size * 1.05; }
+  if (texts.length >= 7) texts.shift();
+  texts.push({ t, x, y: Math.max(size, y), life: 1, color, size });
+};
 let toastTimer;
 function toast(msg) {
   const e = $('toast'); e.textContent = msg; e.style.opacity = 1;
@@ -3094,7 +3206,7 @@ const FAMILY_OF = {};
 [['eclipse', 'eclipse'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
  ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void'],
  ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
- ['cat', 'loaf catbox judgy spooked zoomies legendcat']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
+ ['cat', 'megacat'], ['storm', 'stormcaller'], ['koi', 'koi']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
 let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin
 const curId = () => fxId || skin, famOf = id => FAMILY_OF[id || curId()] || 'classic';
 const withSkin = (id, fn) => { const o = fxId; fxId = id; try { return fn(); } finally { fxId = o; } };
@@ -3103,8 +3215,8 @@ const easeIO = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 let fxAnims = [];                                              // board-level signature animations in progress
 
 /* ---------- signature clear animations ---------- */
-const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop' };
-const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620 };
+const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme', storm: 'storm', koi: 'ripple' };
+const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620, meme: 1000, storm: 900, ripple: 1100 };
 /** Pushes a plain particle (respecting the particle cap and the effects-intensity setting). */
 function pPush(arr, o) { if (arr.length > CFG.MAX_PARTICLES + 30) return; arr.push(Object.assign({ vx: 0, vy: 0, g: 0, d: 1.8, r: 0, vr: 0, life: 1, sz: 3, k: 'dot' }, o)); }
 const fxN = n => Math.max(1, Math.round(n * FX_MUL[settings.fx]));
@@ -3217,6 +3329,43 @@ const SIG = {
     const r = a.R * (0.5 + 1.1 * easeOut(u)), g = c.createRadialGradient(a.x, a.y, r * 0.2, a.x, a.y, r); g.addColorStop(0, a.c0); g.addColorStop(1, 'rgba(0,0,0,0)');
     c.globalAlpha = 0.3 * (1 - u); c.fillStyle = g; c.beginPath(); c.arc(a.x, a.y, r, 0, 6.3); c.fill();
   },
+  /** Legend Cat: golden shockwave, a spinning crown rising from the clear, sunglasses that drop in and a ring of confetti stars. */
+  meme(c, a, u) {
+    const R = a.R, x = a.x, y = a.y, fade = u > 0.8 ? 1 - (u - 0.8) / 0.2 : 1;
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.sin(clamp01(u / 0.35) * Math.PI / 2) * (1 - clamp01((u - 0.2) / 0.5)) * 0.8;
+    const g = c.createRadialGradient(x, y, 0, x, y, R * (0.4 + 1.3 * easeOut(clamp01(u / 0.6)))); g.addColorStop(0, '#fff6c0'); g.addColorStop(0.5, 'rgba(255,200,60,.6)'); g.addColorStop(1, 'rgba(255,111,181,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, R * 1.8, 0, 6.3); c.fill();
+    c.strokeStyle = '#ffd54a'; c.lineWidth = 2 + 4 * (1 - u); c.globalAlpha = (1 - u) * 0.9; c.beginPath(); c.arc(x, y, R * (0.3 + 1.4 * easeOut(u)), 0, 6.3); c.stroke();
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = fade;
+    const cr = clamp01((u - 0.05) / 0.5), cs = a.cell * (0.9 + 0.3 * Math.min(a.lines, 4) / 4) * (0.4 + 0.6 * easeOut(cr));
+    c.save(); c.translate(x, y - a.cell * 0.6 - u * a.cell * 1.4); c.rotate(Math.sin(u * 9) * 0.18); catCrown(c, cs); c.restore();
+    const sd = clamp01((u - 0.15) / 0.35), bounce = sd < 1 ? 1 - Math.pow(1 - sd, 3) : 1 + 0.05 * Math.sin((u - 0.5) * 30) * (1 - u);
+    if (sd > 0) { c.save(); c.translate(x, y - a.R * 0.8 + bounce * a.R * 0.8 + a.cell * 0.4); catShades(c, a.cell * 1.7, 1); c.restore(); }
+    for (let i = 0; i < 10; i++) { const p = clamp01((u - i * 0.015) / 0.8), ang = a.seed + i / 10 * 6.283, rr = R * (0.4 + 1.3 * easeOut(p)); c.globalAlpha = (1 - p) * fade; c.fillStyle = [a.c0, a.c1, a.c2][i % 3]; c.save(); c.translate(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr * 0.8 + p * p * a.cell * 1.5); c.rotate(p * 8 + i); c.fillRect(-a.cell * 0.07, -a.cell * 0.14, a.cell * 0.14, a.cell * 0.28); c.restore(); }
+  },
+  /** Stormcaller: a forked lightning bolt strikes the clear, a shock ring and a rain squall follow. */
+  storm(c, a, u, parts) {
+    const x = a.x, y = a.y, R = a.R, fade = u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1;
+    if (!a.bolts) { a.bolts = []; const n = a.perfect ? 5 : 2 + Math.min(a.lines, 2); for (let b = 0; b < n; b++) { const pts = [], sx = x + (b - (n - 1) / 2) * R * 0.45, top = y - R * 1.6; let px = sx + (Math.random() - 0.5) * R * 0.3; for (let i = 0; i <= 7; i++) { pts.push([px, top + (y - top) * i / 7]); px += (Math.random() - 0.5) * R * 0.5; } pts[7][0] = sx; a.bolts.push(pts); } }
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
+    const flash = u < 0.18 ? 1 - u / 0.18 : 0; if (flash > 0) { c.globalAlpha = flash * 0.35; c.fillStyle = a.c1; c.fillRect(x - R * 2, y - R * 2, R * 4, R * 4); }
+    const reveal = clamp01(u / 0.12), flick = (u > 0.16 && u < 0.3) ? (Math.sin(u * 90) > 0 ? 0.35 : 1) : 1;
+    a.bolts.forEach(pts => { const upto = Math.ceil(reveal * (pts.length - 1)); [[7, 0.25, a.c0], [3, 0.9, a.c1]].forEach(([w, al, col]) => { c.globalAlpha = al * fade * flick; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.slice(0, upto + 1).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }); });
+    const rr = R * (0.2 + 1.3 * easeOut(clamp01((u - 0.1) / 0.6))); c.globalAlpha = (1 - clamp01((u - 0.1) / 0.6)) * 0.8 * (u > 0.1 ? 1 : 0); c.strokeStyle = a.c0; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y, rr, rr * 0.55, 0, 0, 6.3); c.stroke();
+    if (!a.spawned) { a.spawned = 1; for (let i = 0; i < fxN(a.perfect ? 26 : 12); i++) pPush(parts, { x: x + (Math.random() - 0.5) * R * 2, y: y - R * 1.2 * Math.random(), vx: 0.4, vy: 5 + Math.random() * 3, d: 1.3, color: [a.c0, a.c1, a.c2][i % 3], sz: a.cell * 0.12, k: 'streak', r: 1.2 }); }
+  },
+  /** Shogun Koi: golden water rings spread out from the clear while koi fish swim across the board. */
+  ripple(c, a, u, parts) {
+    const x = a.x, y = a.y, R = a.R, fade = u > 0.75 ? 1 - (u - 0.75) / 0.25 : 1;
+    c.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++) { const p = clamp01((u - k * 0.1) / 0.7); if (p <= 0) continue; c.globalAlpha = (1 - p) * 0.8; c.strokeStyle = k % 2 ? a.c1 : a.c0; c.lineWidth = 1.5 + 3 * (1 - p); c.beginPath(); c.ellipse(x, y, R * (0.2 + 1.5 * easeOut(p)), R * (0.2 + 1.5 * easeOut(p)) * 0.62, 0, 0, 6.3); c.stroke(); }
+    c.globalCompositeOperation = 'source-over';
+    const n = a.perfect ? 4 : 2; for (let f = 0; f < n; f++) {
+      const dir = f % 2 ? -1 : 1, p = clamp01(u * 1.05), lane = (f - (n - 1) / 2) * a.cell * 0.9, fx = x + dir * (p - 0.5) * R * 3.4, fy = y + lane + Math.sin(p * 10 + f) * a.cell * 0.25, ang = Math.cos(p * 10 + f) * 0.4 + (dir < 0 ? Math.PI : 0);
+      c.globalAlpha = Math.sin(p * Math.PI) * fade; c.save(); c.translate(fx, fy); c.rotate(ang); koiFish(c, a.cell * 1.1, f % 2 ? '#fff3e0' : '#ff7a3d'); c.restore();
+    }
+    if (!a.spawned && u > 0.2) { a.spawned = 1; for (let i = 0; i < fxN(a.perfect ? 20 : 8); i++) { const ang = Math.random() * 6.283; pPush(parts, { x: x + Math.cos(ang) * R * 0.5, y: y + Math.sin(ang) * R * 0.4, vx: Math.cos(ang) * 0.6, vy: -1.2 - Math.random(), g: 0.3, d: 1.5, color: a.c1, sz: a.cell * 0.1, k: 'dot' }); } }
+  },
   pop(c, a, u) {
     for (let j = 0; j < 4; j++) { const p = (u - j * 0.12) / 0.5; if (p < 0 || p > 1) continue; const ang = a.seed + j * 1.9, px = a.x + Math.cos(ang) * a.R * 0.8 * (j % 2 ? 1 : 0.5), py = a.y + Math.sin(ang) * a.R * 0.6; c.globalAlpha = 1 - p; c.strokeStyle = j % 2 ? a.c0 : a.c1; c.lineWidth = 2.5 * (1 - p) + 0.8; c.beginPath(); c.arc(px, py, a.cell * (0.15 + 0.75 * easeOut(p)), 0, 6.3); c.stroke(); c.fillStyle = '#fff'; c.globalAlpha = (1 - p) * 0.8; c.beginPath(); c.arc(px - a.cell * 0.1, py - a.cell * 0.1, a.cell * 0.05, 0, 6.3); c.fill(); }
   }
@@ -3234,7 +3383,7 @@ function famBomb(gx, gy, stage) {
 /** Placement animation per family; small, quick and only on the cells that were just filled. */
 function famPlace(cells, stage) {
   if (calm()) return; const fam = famOf(), parts = stage ? stage.parts : particles, cell = stage ? stage.cell : view.cell, f = curFx(), fc = f.c || ['#fff', '#fff', '#fff'], col = fc[0];
-  const kind = { eclipse: 'ecl', arcane: 'rune', fire: 'glow', cyber: 'glitch', frost: 'flake', cosmic: 'glow', gem: 'glint', stone: 'glow', soft: 'ring' }[fam]; if (!kind) return;
+  const kind = { eclipse: 'ecl', arcane: 'rune', fire: 'glow', cyber: 'glitch', frost: 'flake', cosmic: 'glow', gem: 'glint', stone: 'glow', soft: 'ring', storm: 'glitch', koi: 'ring' }[fam]; if (!kind) return;
   cells.forEach(([x, y]) => {
     if (settings.fx === 0 && Math.random() < 0.5) return;
     const o = { x: (x + 0.5) * cell, y: (y + 0.5) * cell, color: col, sz: cell, k: kind, d: 2.4 };
@@ -3261,11 +3410,36 @@ function idleCell(c, fam, x, y, s, t, h, ic) {
     case 'gem': case 'stone': { const bc = ((t / (fam === 'gem' ? 5200 : 8000)) % 1.7 - 0.3) * N * s * 2, d = Math.abs(px + py + s - bc), w = s * 1.6; if (d < w) { c.globalAlpha = (1 - d / w) * (fam === 'gem' ? 0.32 : 0.14); c.fillStyle = fam === 'gem' ? '#fff' : ic; c.fillRect(px + 2, py + 2, s - 4, s - 4); c.globalAlpha = 1; } break; }
   }
 }
-const IDLE_FAMS = new Set(['eclipse', 'arcane', 'fire', 'cyber', 'frost', 'cosmic', 'gem', 'stone']);
+const IDLE_FAMS = new Set(['eclipse', 'arcane', 'fire', 'cyber', 'frost', 'cosmic', 'gem', 'stone', 'storm', 'koi']);
 
+/* ==========================================================================
+   Animated board backgrounds. A plain <div> sits behind the (transparent) board canvas and is animated by CSS using
+   transform and opacity only, so the game's canvas drawing is not slowed down. Nothing here touches the board, the
+   score or the network. Reduce motion shows the same picture without movement.
+   ========================================================================== */
+const BOARD_BGS = { off: 'Off', aurora: 'Aurora', stars: 'Stars', embers: 'Embers', storm: 'Storm', waves: 'Waves' };
+const BG_AUTO = { storm: 'storm', koi: 'waves', fire: 'embers', cosmic: 'stars', eclipse: 'stars', frost: 'aurora', arcane: 'aurora' };
+function boardBgKind() {
+  const b = settings.board; if (b && b !== 'auto') return b === 'off' ? '' : (BOARD_BGS[b] ? b : '');
+  return BG_AUTO[famOf(skin)] || '';
+}
+function applyBoardBg() {
+  const el = $('boardBg'); if (!el) return; const k = boardBgKind();
+  if (k) el.dataset.bg = k; else delete el.dataset.bg;
+  view.board.classList.toggle('hasbg', !!k); el.classList.toggle('still', !!calm());
+  const n = $('boardBgNote'), btn = $('boardBgBtn');
+  if (btn) btn.textContent = settings.board === 'auto' || !settings.board ? 'Auto' : BOARD_BGS[settings.board] || 'Auto';
+  if (n) n.textContent = settings.board === 'auto' || !settings.board ? 'Follows your skin' + (k ? ' - now ' + BOARD_BGS[k] : '') : 'Moving picture behind the board';
+}
+function sizeBoardBg() { const el = $('boardBg'); if (el) el.style.width = el.style.height = view.size + 'px'; }
+function cycleBoardBg() {
+  const order = ['auto', 'off', 'aurora', 'stars', 'embers', 'storm', 'waves'], i = order.indexOf(settings.board || 'auto');
+  settings.board = order[(i + 1) % order.length]; applyBoardBg(); saveSettings(); flashSaved();
+}
+$('boardBgBtn').addEventListener('click', cycleBoardBg);
 /* ---------- sound identity: eleven synthesized sound sets, tuned per skin by root note and scale ---------- */
 const SCALES = { maj: [0, 2, 4, 7, 9, 12, 16], min: [0, 3, 5, 7, 10, 12, 15], pent: [0, 2, 4, 7, 9, 12, 14], whole: [0, 2, 4, 6, 8, 10, 12], phr: [0, 1, 5, 7, 8, 12, 13], dor: [0, 2, 3, 7, 9, 12, 14] };
-const SND_BASE = { eclipse: [38, ['phr', 'dor']], arcane: [62, ['pent', 'maj']], fire: [36, ['min', 'phr']], cyber: [60, ['min', 'pent']], frost: [72, ['maj', 'whole']], cosmic: [45, ['whole', 'dor']], gem: [60, ['maj', 'pent']], stone: [46, ['pent', 'min']], soft: [64, ['pent', 'maj']], cat: [67, ['pent']] };
+const SND_BASE = { eclipse: [38, ['phr', 'dor']], arcane: [62, ['pent', 'maj']], fire: [36, ['min', 'phr']], cyber: [60, ['min', 'pent']], frost: [72, ['maj', 'whole']], cosmic: [45, ['whole', 'dor']], gem: [60, ['maj', 'pent']], stone: [46, ['pent', 'min']], soft: [64, ['pent', 'maj']], cat: [67, ['pent']], storm: [50, ['min', 'phr']], koi: [57, ['pent', 'dor']] };
 const sndCache = {};
 function sndProfile(id) {
   if (sndCache[id]) return sndCache[id];
@@ -3357,12 +3531,26 @@ const SND = (() => {
       perfect() { for (let i = 0; i < 10; i++) T(7 + i, i * .055, .1, 'sine', .12, { to: hz(7 + i) * 1.6 }); T(21, .6, .6, 'sine', .08); },
       combo() { T(7, 0, .08, 'sine', .14, { to: hz(7) * 1.7 }); T(11, .06, .1, 'sine', .14, { to: hz(11) * 1.7 }); }
     },
-    cat: {
-      place() { T(7, 0, .06, 'sine', .1, { to: hz(7) * 1.3 }); },
-      clear(n) { for (let i = 0; i < 2 + Math.min(n, 3); i++) T(7 + i * 2, i * .07, .08, 'sine', .11, { to: hz(7 + i * 2) * 1.4 }); },
-      special() { T(-7, 0, .3, 'sine', .22, { to: hz(-7) * .5 }); N(0, .25, .08, { type: 'lowpass', f0: 1400, f1: 150 }); },
-      perfect() { for (let i = 0; i < 8; i++) T(7 + i, i * .07, .1, 'sine', .1, { to: hz(7 + i) * 1.4 }); },
-      combo() { T(11, 0, .08, 'sine', .1, { to: hz(11) * 1.4 }); T(14, .07, .1, 'sine', .1, { to: hz(14) * 1.4 }); }
+    storm: {                                                       // Stormcaller: crackle, low thunder, bright zaps
+      place() { N(0, .05, .07, { type: 'highpass', f0: 3500, q: 1 }); T(12, 0, .06, 'square', .06, { to: hz(12) * 2 }); },
+      clear(n) { for (let i = 0; i < 3 + Math.min(n, 4); i++) T(12 + i * 2, i * .045, .07, 'sawtooth', .08, { to: hz(12 + i * 2) * 2.2 }); N(0, .3, .1, { type: 'lowpass', f0: 900, f1: 80 }); T(-12, .05, .45, 'sine', .2, { to: hz(-12) * .6 }); },
+      special() { N(0, .45, .16, { type: 'lowpass', f0: 1800, f1: 60 }); T(-12, 0, .5, 'sine', .3, { to: hz(-12) * .5 }); T(19, .02, .12, 'sawtooth', .08, { to: hz(19) * .5 }); },
+      perfect() { for (let i = 0; i < 8; i++) T(12 + i * 2, i * .05, .08, 'sawtooth', .08, { to: hz(12 + i * 2) * 2 }); N(0, .6, .14, { type: 'lowpass', f0: 1200, f1: 60 }); T(-12, 0, .7, 'sine', .26, { to: hz(-12) * .5 }); },
+      combo() { T(12, 0, .06, 'square', .07, { to: hz(12) * 2 }); T(19, .06, .09, 'square', .07, { to: hz(19) * 2 }); }
+    },
+    koi: {                                                         // Shogun Koi: plucked strings and water drops
+      place() { T(7, 0, .12, 'triangle', .13, { to: hz(7) * .96 }); T(19, .02, .05, 'sine', .05); },
+      clear(n) { for (let i = 0; i < 3 + Math.min(n, 3); i++) { T(7 + i * 2, i * .07, .22, 'triangle', .12, { to: hz(7 + i * 2) * .97 }); } T(26, .3, .3, 'sine', .06, { to: hz(26) * .8 }); },
+      special() { T(-5, 0, .5, 'triangle', .26, { to: hz(-5) * .6 }); N(0, .3, .08, { type: 'bandpass', f0: 600, f1: 200, q: 1 }); T(14, .1, .3, 'sine', .08); },
+      perfect() { [0, 2, 4, 7, 9, 12, 14].forEach((d, i) => T(7 + d, i * .08, .35, 'triangle', .11, { to: hz(7 + d) * .98 })); T(0, .6, .7, 'sine', .15); },
+      combo() { T(14, 0, .15, 'triangle', .11, { to: hz(14) * .97 }); T(16, .08, .2, 'triangle', .11, { to: hz(16) * .97 }); }
+    },
+    cat: {                                                         // Legend Cat: bouncy, bright, a little cheeky
+      place() { T(7, 0, .07, 'triangle', .13, { to: hz(7) * 1.5 }); T(14, .035, .05, 'sine', .07); },
+      clear(n) { for (let i = 0; i < 3 + Math.min(n, 4); i++) T(7 + i * 2, i * .06, .1, 'triangle', .12, { to: hz(7 + i * 2) * 1.35 }); T(19 + Math.min(n, 4) * 2, .3, .25, 'sine', .08); N(0, .08, .03, { type: 'highpass', f0: 5000 }); },
+      special() { T(-7, 0, .3, 'sine', .24, { to: hz(-7) * .5 }); N(0, .3, .1, { type: 'lowpass', f0: 1600, f1: 120 }); T(12, .05, .2, 'sawtooth', .08, { to: hz(12) * 1.5 }); },
+      perfect() { for (let i = 0; i < 10; i++) T(7 + i, i * .06, .12, 'triangle', .11, { to: hz(7 + i) * 1.4 }); T(0, 0, .5, 'sine', .22, { to: hz(0) * .4 }); T(19, .65, .5, 'sine', .1); },
+      combo() { T(11, 0, .09, 'triangle', .12, { to: hz(11) * 1.5 }); T(14, .07, .09, 'triangle', .12, { to: hz(14) * 1.5 }); T(18, .14, .14, 'triangle', .12, { to: hz(18) * 1.5 }); }
     }
   };
   return {
@@ -3457,18 +3645,34 @@ function tickNumbers(fresh) {
   }
 }
 /* ==========================================================================
-   Special blocks (2.8.1): rare Bomb Blocks and Lightning Blocks
-   A special is one cell of a normal piece. It lives in the parallel grid `sp` (0 none, 1 bomb, 2 lightning); the colour grid is unchanged,
+   Special blocks (2.8.1, bomb variants 2.9.0): rare Bomb, Cross, X and Mega bombs and Lightning Blocks
+   A special is one cell of a normal piece. It lives in the parallel grid `sp` (0 none, 1 bomb 3x3, 2 lightning, 3 cross bomb, 4 X bomb, 5 mega bomb 5x5); the colour grid is unchanged,
    so every older system (lines, saves, undo, the friend's shadow board) keeps working. It activates only when a line it sits in clears.
    ========================================================================== */
-const SPECIAL = { bomb: 0.006, light: 0.018, maxPerGame: 7, minGap: 2, bombPts: 500, crossPts: 750, megaPts: 1200, lightPts: 1000 };   // chance per dealt piece; tune here
+const SPECIAL = {                                                      // chance per dealt piece; tune here
+  table: [[1, 0.010], [3, 0.007], [4, 0.007], [5, 0.004], [2, 0.015]], maxPerGame: 6, minGap: 2,
+  pts: { 1: 500, 3: 700, 4: 700, 5: 1200, 2: 1500 }, lightPts: 1500, bombPts: 500
+};
+const SP_INFO = { 1: { key: 'sb', name: 'Bomb', blast: 'BOOM!', col: '#ff8a3d', rgb: '255,150,60' }, 2: { key: 'sl', name: 'Lightning', blast: 'LIGHTNING!', col: '#7be3ff', rgb: '120,225,255' },
+  3: { key: 'sc', name: 'Cross Bomb', blast: 'CROSS BLAST!', col: '#ffd23a', rgb: '255,210,60' }, 4: { key: 'sx', name: 'X Bomb', blast: 'X-BLAST!', col: '#d36bff', rgb: '211,107,255' },
+  5: { key: 'sm', name: 'Mega Bomb', blast: 'MEGA BOOM!', col: '#ff4d5e', rgb: '255,77,94' } };
+const SPR = { 1: 'sb', 2: 'sl', 3: 'sc', 4: 'sx', 5: 'sm' }, isBombKind = k => k === 1 || k === 3 || k === 4 || k === 5;
+/** Does a bomb of kind k at (ax, ay) reach (x, y)? Returns how far away it is (for the wave timing), or -1. */
+function bombReach(k, ax, ay, x, y) {
+  const dx = Math.abs(x - ax), dy = Math.abs(y - ay), ch = Math.max(dx, dy);
+  if (k === 1) return ch <= 1 ? ch : -1;                                // 3 x 3
+  if (k === 5) return ch <= 2 ? ch : -1;                                // 5 x 5
+  if (k === 3) return dx === 0 || dy === 0 ? dx + dy : -1;              // its whole row and column
+  if (k === 4) return dx === dy ? dx : -1;                              // both diagonals
+  return -1;
+}
 const spawn = { n: 0, last: -9 };
 /** Marks at most one cell of a freshly dealt set. Uses the dealer's own generator, so a versus match deals both players the same specials. */
 function applySpecials(set, idx) {
   let hit = -1, kind = 0, cell = 0;
   set.forEach((p, i) => {
     const r = rnd(), c = rnd();                                        // always two draws per piece, so the sequence never depends on game state
-    const k = r < SPECIAL.bomb ? (r < SPECIAL.bomb * 0.62 ? 1 : r < SPECIAL.bomb * 0.91 ? 3 : 4) : r < SPECIAL.bomb + SPECIAL.light ? 2 : 0;
+    let k = 0, acc = 0; for (const [kk, pr] of SPECIAL.table) { acc += pr; if (r < acc) { k = kk; break; } }
     if (k && hit < 0 && !p.bomb) { hit = i; kind = k; cell = c; }
   });
   if (hit >= 0 && spawn.n < SPECIAL.maxPerGame && idx - spawn.last >= SPECIAL.minGap) {
@@ -3477,66 +3681,65 @@ function applySpecials(set, idx) {
 }
 /**
  * Pure: which cells go when the lines in rows/cols clear. occAt/spAt read the board; nothing is modified.
- * A special inside a cleared line activates exactly once: Standard Bomb = 3 x 3, Lightning = entire board, Cross Bomb = row + column, Mega Bomb = 5 x 5.
+ * A special inside a cleared line activates exactly once: bomb = 3 x 3, cross = its row and column, X = both diagonals, mega = 5 x 5,
+ * lightning = the ENTIRE board (every block goes).
  * Specials swept up by another special's area are destroyed but do not chain, so the outcome is always the same.
  */
 function specialPlan(occAt, spAt, rows, cols) {
-  const base = new Set(), extra = new Set(), acts = [], effects = [];
+  const base = new Set(), extra = new Set(), acts = [];
   rows.forEach(y => { for (let x = 0; x < N; x++) base.add(y * N + x); });
   cols.forEach(x => { for (let y = 0; y < N; y++) base.add(y * N + x); });
   [...base].sort((a, b) => a - b).forEach(k => {
     const x = k % N, y = (k / N) | 0, v = spAt(x, y); if (!v) return;
-    const act = { x, y, k: v }, cells = new Set(); acts.push(act);
-    const add = (xx, yy) => { const id = yy * N + xx; if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(id)) { extra.add(id); cells.add(id); } };
-    if (v === 1) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(x + dx, y + dy); }
-    else if (v === 2) { for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) add(xx, yy); }
-    else if (v === 3) { for (let xx = 0; xx < N; xx++) add(xx, y); for (let yy = 0; yy < N; yy++) add(x, yy); }
-    else if (v === 4) { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) add(x + dx, y + dy); }
-    effects.push({ act, cells });
+    acts.push({ x, y, k: v });
+    const add = (xx, yy) => { if (xx >= 0 && yy >= 0 && xx < N && yy < N && occAt(xx, yy) && !base.has(yy * N + xx)) extra.add(yy * N + xx); };
+    for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) if (v === 2 || bombReach(v, x, y, xx, yy) >= 0) add(xx, yy);
   });
-  return { base, extra, acts, effects };
+  return { base, extra, acts };
 }
-function specialSprite(kind) { return kind === 1 ? 'sb' : kind === 2 ? 'sl' : kind === 3 ? 'scb' : kind === 4 ? 'smb' : 'sb'; }
-
-const spList = () => { const q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (sp[y][x]) q.push((y * N + x) * 8 + sp[y][x]); return q; };
-const qOk = (q, version) => { const bits = version === 3 ? 3 : 2, mask = (1 << bits) - 1, maxKind = version === 3 ? 4 : 2; return Array.isArray(q) && q.length <= N * N && q.every(v => Number.isInteger(v) && v >= 0 && v < N * N * (1 << bits) && (v & mask) >= 1 && (v & mask) <= maxKind); };
+const spList = () => { const q = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (sp[y][x]) q.push((y * N + x) * 8 + sp[y][x]); return q; };   // wire format: cell index * 8 + kind (2.9.0; before it was * 4)
+const qOk = q => Array.isArray(q) && q.length <= N * N && q.every(v => Number.isInteger(v) && v >= 0 && v < N * N * 8 && SP_INFO[v & 7] !== undefined);
 
 /* ---------- drawing ---------- */
+const BOMB_LOOK = {                                                   // [centre, mid, edge, rim] per bomb variant
+  sb: ['#ff9a3c', '#b53a12', '#3a0f05', '#ffb26a'], sc: ['#fff1a0', '#d99a12', '#4a2f04', '#ffe06a'],
+  sx: ['#f0b8ff', '#8a2fc0', '#260a42', '#e39bff'], sm: ['#ff9aa6', '#c4182e', '#3a050d', '#ff6b7c']
+};
 function paintSpecial(g, s, kind) {
-  const bomb = kind !== 'sl', cross = kind === 'scb', mega = kind === 'smb', R = s * 0.16;
+  const bomb = kind !== 'sl', R = s * 0.16, L = BOMB_LOOK[kind] || BOMB_LOOK.sb;
   roundRect(g, 1, 1, s - 2, s - 2, R);
   const bg = g.createRadialGradient(s * 0.5, s * 0.5, s * 0.05, s * 0.5, s * 0.5, s * 0.75);
-  if (kind === 'sb') { bg.addColorStop(0, '#ffb45c'); bg.addColorStop(0.55, '#c94a16'); bg.addColorStop(1, '#3a0f05'); }
-  else if (cross) { bg.addColorStop(0, '#fff0a0'); bg.addColorStop(0.55, '#d66a20'); bg.addColorStop(1, '#54200a'); }
-  else if (mega) { bg.addColorStop(0, '#f6b6ff'); bg.addColorStop(0.5, '#8b36c9'); bg.addColorStop(1, '#210b45'); }
+  if (bomb) { bg.addColorStop(0, L[0]); bg.addColorStop(0.55, L[1]); bg.addColorStop(1, L[2]); }
   else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.35, '#6fe3ff'); bg.addColorStop(1, '#0a2a70'); }
-  g.fillStyle = bg; g.fill(); g.lineWidth = Math.max(1.6, s * 0.06); g.strokeStyle = kind === 'sl' ? '#9ff0ff' : cross ? '#ffe28a' : mega ? '#f6c7ff' : '#ffb26a'; g.stroke();
-  if (kind === 'sl') {
-    g.beginPath(); [[0.58, 0.1], [0.28, 0.54], [0.47, 0.54], [0.38, 0.92], [0.74, 0.4], [0.54, 0.4], [0.66, 0.1]].forEach((p, i) => i ? g.lineTo(s * p[0], s * p[1]) : g.moveTo(s * p[0], s * p[1])); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1.2, s * 0.045); g.strokeStyle = '#1f9fe0'; g.stroke();
-  } else if (cross) {
-    g.fillStyle = '#fff2b0'; g.fillRect(s * 0.39, s * 0.18, s * 0.22, s * 0.64); g.fillRect(s * 0.18, s * 0.39, s * 0.64, s * 0.22);
-    g.strokeStyle = '#6b260d'; g.lineWidth = Math.max(1, s * 0.035); g.strokeRect(s * 0.39, s * 0.18, s * 0.22, s * 0.64); g.strokeRect(s * 0.18, s * 0.39, s * 0.64, s * 0.22);
-  } else if (mega) {
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(s * 0.5, s * 0.54, s * 0.23, 0, 7); g.fill();
-    g.strokeStyle = '#f7caff'; g.lineWidth = Math.max(1.5, s * 0.055); g.beginPath(); g.arc(s * 0.5, s * 0.54, s * 0.34, 0, 7); g.stroke();
-    g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.beginPath(); g.arc(s * (0.5 + Math.cos(a) * 0.39), s * (0.54 + Math.sin(a) * 0.39), s * 0.045, 0, 7); g.fill(); }
-  } else {
-    g.fillStyle = '#130806'; g.beginPath(); g.arc(s * 0.48, s * 0.58, s * 0.25, 0, 7); g.fill();
+  g.fillStyle = bg; g.fill();
+  g.lineWidth = Math.max(1.6, s * 0.06); g.strokeStyle = bomb ? L[3] : '#9ff0ff'; g.stroke();
+  if (bomb) {
+    const mega = kind === 'sm', rr = mega ? 0.3 : 0.25;
+    g.fillStyle = '#130806'; g.beginPath(); g.arc(s * 0.48, s * 0.58, s * rr, 0, 7); g.fill();
     g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(s * 0.4, s * 0.5, s * 0.06, 0, 7); g.fill();
+    if (kind === 'sc' || kind === 'sx') {                                // a plus or a cross engraved on the shell shows where it will blast
+      g.save(); g.translate(s * 0.48, s * 0.58); if (kind === 'sx') g.rotate(Math.PI / 4);
+      g.strokeStyle = L[0]; g.lineCap = 'round'; g.lineWidth = Math.max(1.6, s * 0.07);
+      g.beginPath(); g.moveTo(-s * 0.15, 0); g.lineTo(s * 0.15, 0); g.moveTo(0, -s * 0.15); g.lineTo(0, s * 0.15); g.stroke(); g.restore();
+    }
+    if (mega) { g.strokeStyle = L[3]; g.lineWidth = Math.max(1.2, s * 0.04); g.beginPath(); g.arc(s * 0.48, s * 0.58, s * 0.19, 0, 7); g.stroke();
+      g.fillStyle = L[0]; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(s * (0.34 + i * 0.14), s * 0.82, s * 0.03, 0, 7); g.fill(); } }
     g.strokeStyle = '#e8c88a'; g.lineWidth = Math.max(1.5, s * 0.055); g.lineCap = 'round'; g.beginPath(); g.moveTo(s * 0.6, s * 0.4); g.quadraticCurveTo(s * 0.68, s * 0.3, s * 0.76, s * 0.3); g.stroke();
     g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(s * 0.78, s * 0.29, s * 0.07, 0, 7); g.fill();
+  } else {
+    g.beginPath(); [[0.58, 0.1], [0.28, 0.54], [0.47, 0.54], [0.38, 0.92], [0.74, 0.4], [0.54, 0.4], [0.66, 0.1]].forEach((p, i) => i ? g.lineTo(s * p[0], s * p[1]) : g.moveTo(s * p[0], s * p[1])); g.closePath();
+    g.fillStyle = '#ffffff'; g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1.2, s * 0.045); g.strokeStyle = '#1f9fe0'; g.stroke();
   }
- }
-
+}
 /** Animated part of a special on the board: a pulsing glow, a fuse spark or small electric arcs. Static when motion is reduced. */
 function specialAnim(c, x, y, s, t, k) {
   const cx = (x + 0.5) * s, cy = (y + 0.5) * s, still = calm() || settings.fx === 0, ph = t / 260 + (x * 7 + y * 3);
   const a = still ? 0.3 : 0.28 + 0.2 * Math.sin(ph);
   c.save(); c.globalCompositeOperation = 'lighter';
-  const g = c.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.95); g.addColorStop(0, k === 2 ? 'rgba(120,225,255,' + a + ')' : k === 4 ? 'rgba(205,120,255,' + a + ')' : 'rgba(255,140,50,' + a + ')' ); g.addColorStop(1, 'rgba(0,0,0,0)');
+  const g = c.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.95); g.addColorStop(0, 'rgba(' + (SP_INFO[k] || SP_INFO[1]).rgb + ',' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = g; c.fillRect(cx - s, cy - s, s * 2, s * 2); c.restore();
   if (still) return;
-  if (k !== 2) {                                                       // bomb fuse / variant pulse
+  if (k !== 2) {                                                       // fuse spark
     const f = 0.5 + 0.5 * Math.sin(t / 55 + x); c.fillStyle = 'rgba(255,240,170,' + (0.5 + 0.5 * f) + ')'; c.beginPath(); c.arc(x * s + s * 0.78, y * s + s * 0.29, s * (0.07 + 0.05 * f), 0, 7); c.fill();
   } else {                                                             // two flickering arcs, re-rolled every ~90 ms
     const seed = Math.floor(t / 90) + x * 13 + y * 29; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(210,248,255,.85)'; c.lineWidth = Math.max(1, s * 0.04);
@@ -3550,16 +3753,33 @@ function specialAnim(c, x, y, s, t, k) {
 
 /* ---------- Bomb Block explosion ---------- */
 const flashes = [];                                                    // short radial flashes {t0, dur, x, y, r, rgb}
-function bombBlockFx(x, y, kind) {
-  const s = view.cell, px = (x + 0.5) * s, py = (y + 0.5) * s;
-  const pts = kind === 3 ? SPECIAL.crossPts : kind === 4 ? SPECIAL.megaPts : SPECIAL.bombPts;
-  floatText((kind === 3 ? 'CROSS BLAST' : kind === 4 ? 'MEGA BOOM' : 'BOOM!') + '  +' + pts, px, py - s * 0.9, kind === 4 ? '#dba2ff' : '#ffb15c', 26);
-  if (kind === 3) sfx.crossBomb(); else if (kind === 4) sfx.megaBomb(); else sfx.blast(); shakeBoard(); vibrate([50, 30, 90]);
+const areaHits = [];                                                   // brief highlights of the cells a bomb reaches {x, y, t0, dur, rgb}
+/** Lights up the cells a bomb blast covers so the player sees exactly what it hit. Capped so several bombs cannot pile up. */
+function areaFx(k, ax, ay) {
+  if (calm() || areaHits.length > 80) return; const I = SP_INFO[k], t0 = performance.now();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = bombReach(k, ax, ay, x, y); if (r >= 0) areaHits.push({ x, y, t0: t0 + r * 45, dur: 420, rgb: I.rgb }); }
+}
+function drawAreaHits(c, t) {
+  const s = view.cell;
+  for (let i = areaHits.length - 1; i >= 0; i--) {
+    const h = areaHits[i], u = (t - h.t0) / h.dur; if (u >= 1) { areaHits.splice(i, 1); continue; } if (u < 0) continue;
+    c.fillStyle = 'rgba(' + h.rgb + ',' + (0.5 * (1 - u) * Math.min(1, u * 8)).toFixed(3) + ')'; c.fillRect(h.x * s + 1, h.y * s + 1, s - 2, s - 2);
+  }
+}
+function bombBlockFx(x, y, k) {
+  k = k || 1; const I = SP_INFO[k], s = view.cell, px = (x + 0.5) * s, py = (y + 0.5) * s;
+  floatText(I.blast + '  +' + SPECIAL.pts[k], px, py - s * 0.9, I.col, k === 5 ? 30 : 26);
+  areaFx(k, x, y); sfx.blast(k); if (settings.fx > 0) shakeBoard(); vibrate(k === 5 ? [60, 30, 120, 30, 60] : [50, 30, 90]);
   if (calm()) return;
-  flashes.push({ t0: performance.now(), dur: 380, x: px, y: py, r: s * 4.2, rgb: '255,150,60' });
-  ringFx(px, py, s * (kind === 4 ? 5.2 : kind === 3 ? 4.4 : 3.6), kind === 4 ? '#c88cff' : kind === 3 ? '#ffe28a' : '#ff8a3d'); if (settings.fx > 0) ringFx(px, py, s * 2.2, '#ffd36a');
+  const R = k === 5 ? 6.5 : k === 1 ? 4.2 : 3.4;
+  flashes.push({ t0: performance.now(), dur: k === 5 ? 520 : 380, x: px, y: py, r: s * R, rgb: I.rgb });
+  ringFx(px, py, s * (k === 5 ? 5.4 : 3.6), I.col); if (settings.fx > 0) ringFx(px, py, s * (k === 5 ? 3.4 : 2.2), '#ffd36a');
+  if (k === 3 || k === 4) {                                            // beams shoot along the blast lines
+    const dirs = k === 3 ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+    dirs.forEach(d => { for (let i = 1; i <= 8; i++) { const bx = px + d[0] * i * s, by = py + d[1] * i * s; if (bx < -s || by < -s || bx > N * s + s || by > N * s + s) break; flashes.push({ t0: performance.now() + i * 35, dur: 260, x: bx, y: by, r: s * 1.5, rgb: I.rgb }); } });
+  }
   if (particles.length > CFG.MAX_PARTICLES) return;
-  const nD = Math.round(16 * FX_MUL[settings.fx]), nS = Math.round(7 * FX_MUL[settings.fx]), cols = ['#ff8a3d', '#ffd36a', '#e8604c', '#ffffff'];
+  const nD = Math.round((k === 5 ? 30 : 16) * FX_MUL[settings.fx] * (areaHits.length > 40 ? 0.5 : 1)), nS = Math.round(7 * FX_MUL[settings.fx]), cols = [I.col, '#ffd36a', '#e8604c', '#ffffff'];
   for (let i = 0; i < nD; i++) { const a = Math.random() * 6.283, v = s * (0.1 + Math.random() * 0.22); particles.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.06, g: 1, d: 1.5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1, color: cols[i % 4], sz: s * (0.1 + Math.random() * 0.12), k: i % 3 ? 'sq' : 'streak', R: 0 }); }
   for (let i = 0; i < nS; i++) { const a = Math.random() * 6.283, v = s * (0.03 + Math.random() * 0.07); particles.push({ x: px + Math.cos(a) * s * 0.3, y: py + Math.sin(a) * s * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.03, g: -0.12, d: 0.8, r: 0, vr: 0, life: 1, color: '#6d6672', sz: s * (0.35 + Math.random() * 0.3), k: 'dot', R: 0 }); }
 }
@@ -3721,7 +3941,7 @@ function drawFlashes(c, t) {
 }
 
 function placePiece(i, gx, gy) {
-  takeSnap();
+  takeSnap(); runTick();
   const p = tray[i]; tray[i] = null;
   const now = performance.now(), fresh = new Set(), fillBefore = fillRatio();
   let lines = 0, parts, total, cleared = false, cx = 0, cy = 0, perfect = false, hold = false;
@@ -3747,7 +3967,7 @@ function placePiece(i, gx, gy) {
       grid[gy + y][gx + x] = p.color; pops[(gy + y) * N + gx + x] = now;
       nums[gy + y][gx + x] = i2 === p.numI ? p.numV : 0; sp[gy + y][gx + x] = i2 === p.spI ? p.spK : 0; fresh.add((gy + y) * N + gx + x);
     });
-    if (p.spK && p.spK !== 2) sfx.fuse();
+    if (isBombKind(p.spK)) sfx.fuse(p.spK);
     placeFx(p, gx, gy);
     const rows = [], cols = [], doomed = new Map();
     for (let y = 0; y < N; y++) if (grid[y].every(Boolean)) rows.push(y);
@@ -3757,28 +3977,23 @@ function placePiece(i, gx, gy) {
     rows.forEach(y => { for (let x = 0; x < N; x++) addCell(x, y, x * 22); });
     cols.forEach(x => { for (let y = 0; y < N; y++) addCell(x, y, y * 22); });
     const plan = lines ? specialPlan((x, y) => !!grid[y][x], (x, y) => sp[y][x], rows, cols) : { extra: new Set(), acts: [] };
-    (plan.effects || []).forEach(({ act: a, cells }) => cells.forEach(k => {
-      const ex = k % N, ey = (k / N) | 0, cheb = Math.max(Math.abs(ex - a.x), Math.abs(ey - a.y));
-      const delay = a.k === 2 ? 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35) : 60 + cheb * (a.k === 4 ? 22 : 35);
-      addCell(ex, ey, delay);
-    }));
-    const bombs = plan.acts.filter(a => a.k !== 2), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0;
-    G.crossBombs = (G.crossBombs || 0) + bombs.filter(a => a.k === 3).length;
-    G.megaBombs = (G.megaBombs || 0) + bombs.filter(a => a.k === 4).length;
+    plan.acts.forEach(a => { plan.extra.forEach(k => {                         // bomb: its 3 x 3 area; Lightning: every block on the board
+      const ex = k % N, ey = (k / N) | 0, reach = bombReach(a.k, a.x, a.y, ex, ey);
+      if (a.k === 2) addCell(ex, ey, 60 + Math.round(Math.hypot(ex - a.x, ey - a.y) * 35)); else if (reach >= 0) addCell(ex, ey, 60 + reach * 35);
+    }); });
+    const bombs = plan.acts.filter(a => isBombKind(a.k)), lights = plan.acts.filter(a => a.k === 2); hold = lights.length > 0; plan.acts.forEach(a => { G.kinds = (G.kinds | 0) | (1 << a.k); G.specials = (G.specials | 0) + 1; if (a.k === 2) G.nl = (G.nl | 0) + 1; else G.nb = (G.nb | 0) + 1; });
     let numSum = 0, filled = 0, sx = 0, sy = 0;
     doomed.forEach((d, k) => { numSum += nums[(k / N) | 0][k % N]; sx += (k % N) + 0.5; sy += ((k / N) | 0) + 0.5; });
     if (doomed.size) { cx = sx / doomed.size * view.cell; cy = sy / doomed.size * view.cell; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) filled++;
-    const bombPoints = bombs.reduce((n, a) => n + (a.k === 3 ? SPECIAL.crossPts : a.k === 4 ? SPECIAL.megaPts : SPECIAL.bombPts), 0);
-    const bombLabel = bombs.length ? bombs.map(a => a.k === 3 ? 'Cross Bomb' : a.k === 4 ? 'Mega Bomb' : 'Bomb').join(' + ') : '';
-    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, bombPoints, bombLabel, lights: lights.length });
+    const sc = scoreMove({ cells: p.cells.length, rows: rows.length, cols: cols.length, combo, numbers: numSum, board: lines > 0 && filled === doomed.size && !lights.length, bombs: bombs.length, bombPts: bombs.reduce((t, a) => t + SPECIAL.pts[a.k], 0), lights: lights.length });
     parts = sc.parts; total = sc.total;
     if (lines) {
       cleared = true; prog.stats.lines += lines; gameLines += lines; movesSinceClear = 0; noteMove(true);
       if (!hold) { rows.forEach(y => waves.push({ k: 'r', i: y, t0: now + 60 })); cols.forEach(x => waves.push({ k: 'c', i: x, t0: now + 60 })); }
       doomed.forEach((d, k) => {
         const x = k % N, y = (k / N) | 0;
-        clears.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
+        clears.push({ x, y, color: sp[y][x] ? SPR[sp[y][x]] : grid[y][x], t0: hold ? 1e15 : now + 60 + d }); grid[y][x] = 0; sp[y][x] = 0; takeNumber(x, y);
       });
       if (!calm() && settings.fx > 0) {                       // neighbours of the cleared cells ripple outward as if the board settles
         const ks = [...doomed.keys()];
@@ -3787,7 +4002,7 @@ function placePiece(i, gx, gy) {
           if (dm <= 2) ripT[yy * N + xx] = now + 140 + dm * 55 + (hold ? 1500 : 0);
         }
       }
-      combo = sc.combo; gameBestCombo = Math.max(gameBestCombo, combo);
+      combo = sc.combo; G.missed = 0; gameBestCombo = Math.max(gameBestCombo, combo);
       if (combo > prog.stats.bestCombo) prog.stats.bestCombo = combo;
       if (!mp.match && !G.shield && (combo === 4 || combo === 8 || combo === 12 || combo === 16)) { G.shield = 1; floatText('Shield ready', cx, cy + view.cell * 2.3, '#7be3ff', 20); }
       if (parts.some(q => q.label === 'Perfect clear')) { G.sweeps++; perfect = true; }
@@ -3804,9 +4019,11 @@ function placePiece(i, gx, gy) {
       for (let b = 0; b < lines - 1; b++) burst(Math.random() * N, Math.random() * N, p.color, 6);
     } else {
       const mx = (gx + p.w / 2) * view.cell, my = (gy + p.h / 2) * view.cell - view.cell;
-      if (!mp.match && combo >= 2 && G.shield > 0) {            // the shield absorbs one move without a clear
-        G.shield--; G.saves++; floatText('Streak saved!', mx, my, '#7be3ff', 26); ringFx(mx, my + view.cell, view.cell * 3.2, '#7be3ff'); toast('Streak saved by your shield');
-      } else { if (combo >= 4) floatText('Streak ended', mx, my, '#b9c0cc', 18); combo = 0; }
+      // Block Blast style grace: a streak survives two placements without a clear and only ends on the third.
+      if (combo > 0 && ++G.missed < 3) { if (combo >= 2) floatText('Streak holds - ' + (3 - G.missed) + ' left', mx, my, '#d6dde8', 17); }
+      else if (!mp.match && combo >= 2 && G.shield > 0) {      // the shield absorbs the move that would have ended the streak
+        G.shield--; G.saves++; G.missed = 2; floatText('Streak saved!', mx, my, '#7be3ff', 26); ringFx(mx, my + view.cell, view.cell * 3.2, '#7be3ff'); toast('Streak saved by your shield');
+      } else { if (combo >= 4) floatText('Streak ended', mx, my, '#b9c0cc', 18); combo = 0; G.missed = 0; }
       movesSinceClear++; noteMove(false); vibrate(15); sfx.place();
     }
   }
@@ -3814,6 +4031,8 @@ function placePiece(i, gx, gy) {
   // The itemised breakdown is kept for a tap on the SCORE box, so nothing covers the board.
   lastMove = { parts, total };
   if (perfect) perfectFx();
+  scoreMilestoneFx();
+  { const cp = parts.find(q => /^Combo/.test(q.label)); if (cp && cp.v >= 50 && lines && !hold) floatText('+' + cp.v + ' combo bonus', cx, cy + view.cell * 1.05, '#ffd36a', 16); }   // base and bonus shown apart
   if (lines) {
     const say = () => {
       floatText('+' + total, cx, cy, '#f2b441', 30 + Math.min(lines, 4) * 6);
@@ -3847,13 +4066,40 @@ function afterMove() {
   if (refilled) animateTrayIn();
   renderPw(); scheduleDeadCheck();
 }
+let msScore = 0;                                                       // highest score milestone already shown this run
+const SCORE_MILESTONES = [5000, 10000, 25000, 50000, 100000, 250000, 500000];
+/** A small one-off note when the score passes a round number. */
+function scoreMilestoneFx() {
+  let m = 0; for (const v of SCORE_MILESTONES) if (score >= v && v > msScore) m = v;
+  if (!m) return; msScore = m;
+  if (state === 'play') floatText(m.toLocaleString('en-US') + ' points', view.size / 2, view.cell * 0.9, '#9ff0ff', 20);
+}
+/* ---------- 2.9.1 personal records (solo only) ---------- */
+let runLast = 0, lastRun = null;
+/** Adds the active play time since the last tick to G.ms. A gap is capped at 60 s, so leaving the game open on the board does not inflate survival time. */
+function runTick() { const n = performance.now(); if (runLast) G.ms = (G.ms | 0) + Math.min(60000, Math.max(0, n - runLast)); runLast = n; }
+/** Called once per finished solo game (from countGame, which is guarded by gameCounted). Compares the run with the saved records, saves them and builds the summary for the game-over card. */
+function finishRecords() {
+  runTick();
+  const r = prog.rec, prev = bestAtStart, secs = Math.round((G.ms | 0) / 1000);
+  const vals = { combo: gameBestCombo, lines: gameLines, bombs: G.nb | 0, lights: G.nl | 0, time: secs };
+  const run = { score, prev, secs, combo: vals.combo, lines: vals.lines, bombs: vals.bombs, lights: vals.lights, newBest: score > 0 && score > prev, first: prev === 0, broken: [], diff: score - prev, pct: null };
+  if (run.newBest) {
+    if (prev > 0) run.pct = Math.round((score - prev) / prev * 1000) / 10;
+    if (r.score < score) r.score = score;
+    if (!r.hist.length || r.hist[0].s !== score) { r.hist.unshift({ t: Date.now(), s: score, p: prev }); r.hist.length = Math.min(r.hist.length, 10); }
+  }
+  Object.keys(vals).forEach(k => { const v = vals[k], p0 = r[k]; if (v > p0 && v > 0) { run.broken.push({ k, v, p: p0 }); r[k] = v; } });
+  if (score > best) best = score;                          // normally already true (placePiece keeps it live); this covers any other scoring path
+  lastRun = run; Store.touch(true);
+}
 /** Records a finished game exactly once (guarded by gameCounted), however it ended. */
 function countGame() {
   if (gameCounted) return;
   gameCounted = true;
   const st = prog.stats; st.games++; st.longest = Math.max(st.longest, G.moves);
   if (mp.match) { st.mGames++; st.mBest = Math.max(st.mBest, score); }
-  else { st.sGames++; st.sN++; st.sScore += score; prog.hist.push(score); if (prog.hist.length > 12) prog.hist.shift(); }
+  else { st.sGames++; st.sN++; st.sScore += score; prog.hist.push(score); if (prog.hist.length > 12) prog.hist.shift(); finishRecords(); }
   updateRating();
   addXp(10 + (score / 10 | 0) + gameLines * 2);
   checkUnlocks();
@@ -3868,7 +4114,7 @@ function gameOver() {
   if (state !== 'play') return;
   cineStop(true);
   aim = null; snap = null; renderPw();
-  state = 'over'; stopMusic(); combo = 0; updateHud(); countGame(); Store.touch(true);
+  state = 'over'; stopMusic(); combo = 0; updateHud(); reviveCapture(); countGame(); Store.touch(true);
   sfx.over(); vibrate([100, 50, 200]);
   if (mp.match) {
     mp.me.over = true; mp.me.final = score;
@@ -3878,7 +4124,6 @@ function gameOver() {
     return;
   }
   renderOver();
-  beginReviveOffer();
 }
 /** Fills and shows the end-of-game card for solo games and versus matches. */
 let ovRaf = 0;
@@ -3892,10 +4137,26 @@ function countUp(el, to) {
 function renderOver() {
   if (mp.match && !mp.ended && mp.me.over) { showSpectate(); return; }
   hideSpectate();
-  const solo = !mp.match;
+  const solo = !mp.match; adUi();
   const card = $('over').querySelector('.over-card');
   countUp($('oScore'), score); $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
+  const run = solo && lastRun && lastRun.score === score ? lastRun : null, fmt = v => Number(v).toLocaleString('en-US');
   $('oNew').hidden = !(solo && score > bestAtStart && score > 0);
+  $('oPb').hidden = !(run && run.newBest);
+  if (run && run.newBest) {
+    $('oPbUp').textContent = run.first ? 'First record set' : '\u25b2 +' + fmt(run.diff);
+    $('oPbPrev').textContent = run.first ? '-' : fmt(run.prev); $('oPbPct').textContent = run.pct === null ? '-' : '+' + run.pct + '%';
+    if (!calm()) { const b = $('oPb'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    sfx.pb();
+  }
+  ['oPrevRow', 'oSoloRows', 'oBombRow', 'oLightRow'].forEach(id => { $(id).hidden = !solo; });
+  if (solo) {
+    $('oPrev').textContent = bestAtStart > 0 ? fmt(bestAtStart) + (run && !run.newBest && score < bestAtStart ? '  (\u2212' + fmt(bestAtStart - score) + ')' : '') : '-';
+    const secs = run ? run.secs : Math.round((G.ms | 0) / 1000); $('oTime').textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+    $('oBombs').textContent = G.nb | 0; $('oLights').textContent = G.nl | 0;
+  }
+  const bro = run ? run.broken.map(b => ({ combo: 'Best combo x' + b.v, lines: b.v + ' lines in a run', bombs: b.v + ' bomb blocks', lights: b.v + ' lightning blocks', time: 'Longest run ' + Math.floor(b.v / 60) + ':' + String(b.v % 60).padStart(2, '0') }[b.k])) : [];
+  $('oBroken').hidden = !bro.length; $('oBroken').textContent = bro.length ? 'New records: ' + bro.join(' \u00b7 ') : '';
   $('oDiffRow').hidden = !solo; $('oDiff').textContent = profileOf(pace.D).name;
   $('oOppRow').hidden = solo; $('againBtn').hidden = !solo;
   $('oNote').hidden = solo;
@@ -3920,7 +4181,7 @@ function renderOver() {
 function resetBoardState() {
   newBoard();
   score = 0; shown = 0; combo = 0; gameLines = 0; gameBestCombo = 0; bestAtStart = best;
-  gameCounted = false; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG(); spawn.n = 0; spawn.last = -9; cineStop(false); flashes.length = 0;
+  adCancel(); reviveSnap = null; msScore = 0; msFired = 0; pbOn = false; $('pbTag').hidden = true; gameCounted = false; lastRun = null; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG(); spawn.n = 0; spawn.last = -9; cineStop(false); flashes.length = 0;
   pw = Object.assign({}, PW_LIMITS[mp.match ? 'versus' : 'solo']); snap = null; aim = null; clearTimeout(overTimer); renderPw();
   particles = []; fxAnims = []; texts = []; clears = []; bd = null; pops.fill(0); ripT.fill(0); lastTier = 0;
   $('score').textContent = 0; resetPace();
@@ -3928,22 +4189,21 @@ function resetBoardState() {
   layout(); updateHud(); animateTrayIn(); kick();
 }
 function startGame() {
-  resetReviveRun(); resetBoardState(); state = 'play';
+  resetBoardState(); state = 'play'; runLast = performance.now();
   $('menu').hidden = true; $('over').hidden = true;
   initAudio(); startMusic(); Store.touch(true);
 }
 function restoreSession(saved) {
   const sv = validateSession(saved); if (!sv) return false;
-  resetReviveRun();
   grid = sv.grid.map(r => r.slice()); nums = sv.nums.map(r => r.slice());
-  sp = Array.isArray(sv.sp) && sv.sp.length === N && sv.sp.every(r => Array.isArray(r) && r.length === N && r.every(v => v === 0 || v === 1 || v === 2)) ? sv.sp.map(r => r.slice()) : Array.from({ length: N }, () => Array(N).fill(0));
+  sp = Array.isArray(sv.sp) && sv.sp.length === N && sv.sp.every(r => Array.isArray(r) && r.length === N && r.every(v => v === 0 || SP_INFO[v] !== undefined)) ? sv.sp.map(r => r.slice()) : Array.from({ length: N }, () => Array(N).fill(0));
   spawn.n = nn(sv.spawn && sv.spawn.n); spawn.last = sv.spawn && Number.isFinite(+sv.spawn.last) ? +sv.spawn.last : -9; cineStop(false);
   syncOccupancy();
   tray = sv.tray; nextSet = sv.nextSet; score = nn(sv.score); shown = score; combo = nn(sv.combo);
   gameLines = nn(sv.gameLines); gameBestCombo = nn(sv.gameBestCombo); bestAtStart = nn(sv.bestAtStart);
   G = Object.assign(newG(), sv.G || {}); pw = Object.assign({}, PW_LIMITS.solo, sv.pw || {});
   trayRound = nn(sv.trayRound); movesSinceClear = nn(sv.movesSinceClear); recentClears = Array.isArray(sv.recentClears) ? sv.recentClears.slice(-10) : [];
-  gameCounted = false; mp.match = false; mp.ended = false; mp.me.over = false; mp.opp.over = false;
+  gameCounted = false; lastRun = null; runLast = performance.now(); mp.match = false; pbSync(true); msScore = SCORE_MILESTONES.filter(v => v <= score).pop() || 0; msFired = 0; mp.ended = false; mp.me.over = false; mp.opp.over = false;
   resetPace(); if (sv.pace && typeof sv.pace === 'object') { const f = v => (Number.isFinite(+v) ? Math.max(0, Math.min(1, +v)) : null); const D2 = f(sv.pace.D), a2 = f(sv.pace.assist), p2 = f(sv.pace.perf); if (D2 !== null) pace.D = D2; if (a2 !== null) pace.assist = a2; if (p2 !== null) pace.perf = p2; }
   state = 'play'; $('menu').hidden = true; $('over').hidden = true; $('score').textContent = score;
   refreshTray(); drawNext(); renderPw(); layout(); updateHud(); kick();
@@ -4115,7 +4375,7 @@ function endDrag(e, cancelled) {
     placePiece(d.i, d.gx, d.gy);
   } else {
     if (!cancelled && state === 'play' && e && view.rect && e.clientX > view.rect.left - view.cell && e.clientX < view.rect.right + view.cell &&
-        e.clientY > view.rect.top - view.cell * 2 && e.clientY < view.rect.bottom + view.cell) pace.fails = Math.min(8, pace.fails + 1);   // dropped on the board but it did not fit
+        e.clientY > view.rect.top - view.cell * 2 && e.clientY < view.rect.bottom + view.cell) { pace.fails = Math.min(8, pace.fails + 1); nudgeBoard(); }   // dropped on the board but it did not fit
     const r = d.slot.getBoundingClientRect(), p = d.p, cell = view.cell;
     const trayCell = Math.min(d.slot.clientWidth, d.slot.clientHeight) / 5.4;
     d.slot.flying = true;
@@ -4161,7 +4421,7 @@ function layout() {
   view.cell = view.size / N;
   document.querySelectorAll('.fit').forEach(e => { e.style.width = panelW + 'px'; });
   view.slots.forEach(s => { s.style.height = slotH + 'px'; });
-  view.board.style.width = view.board.style.height = view.size + 'px';
+  view.board.style.width = view.board.style.height = view.size + 'px'; sizeBoardBg();
   view.board.width = view.board.height = Math.round(view.size * view.dpr);
   bctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   // cached empty-board background
@@ -4514,27 +4774,27 @@ const boardRows = () => grid.map(row => row.map(c => c ? String.fromCharCode(48 
 const cellsOk = (a, max) => Array.isArray(a) && a.length <= max && a.every(i => Number.isInteger(i) && i >= 0 && i < N * N);
 function netEv(t, cells, k, q) {
   if (!mp.match) return;
-  const m = { t, s: score, o: combo, h: hashRows(boardRows()) }; if (cells) m.c = cells; if (k !== undefined) m.k = k; if (q && q.length) { m.sx = q; m.sxv = 3; }
+  const m = { t, s: score, o: combo, h: hashRows(boardRows()) }; if (cells) m.c = cells; if (k !== undefined) m.k = k; if (q && q.length) m.sx = q;
   sendEv(m);
 }
 function netPlaced(p, gx, gy) {
   if (p.bomb) netEv('b', [gy * N + gx]);
   else netEv('p', p.cells.map(([x, y]) => (gy + y) * N + gx + x), Math.max(0, PALETTE.indexOf(p.color)), p.spI >= 0 ? [((gy + p.cells[p.spI][1]) * N + gx + p.cells[p.spI][0]) * 8 + p.spK] : null);
 }
-function sendSnapshot() { if (mp.match) { const m = { t: 'sn', r: boardRows(), s: score, o: combo }, q = spList(); if (q.length) { m.sx = q; m.sxv = 3; } sendEv(m); } }
+function sendSnapshot() { if (mp.match) { const m = { t: 'sn', r: boardRows(), s: score, o: combo }, q = spList(); if (q.length) m.sx = q; sendEv(m); } }
 function requestSnap() { const now = performance.now(); if (now - proto.rqAt > 3000) { proto.rqAt = now; sendRaw({ t: 'rq' }); } }
 let specFxId = 0;
 function oppEvent(m) {
   const o = mp.opp, cells = Array.isArray(m.c) ? m.c : [];
   if (!cellsOk(cells, m.t === 'pr' ? 16 : 12)) { requestSnap(); return; }
   let g = (o.rows || EMPTY_ROWS).map(r => r.split('')), ok = true, acts = [];
-  if (m.sx !== undefined && !qOk(m.sx, m.sxv)) { requestSnap(); return; }
+  if (m.sx !== undefined && !qOk(m.sx)) { requestSnap(); return; }
   const sps = o.sp || (o.sp = {});
   const gone = [], at = i => [i / N | 0, i % N], wipe = (y, x) => { if (y >= 0 && x >= 0 && y < N && x < N) { if (g[y][x] !== '.') gone.push([y * N + x, g[y][x]]); g[y][x] = '.'; delete sps[y * N + x]; } };
   if (m.t === 'p') {
     const k = Number(m.k); if (!(k >= 0 && k < PALETTE.length)) ok = false;
     o.prev = o.rows; o.prevSp = Object.assign({}, sps); cells.forEach(i => { const [y, x] = at(i); if (g[y][x] !== '.') ok = false; g[y][x] = String.fromCharCode(48 + (k | 0)); });
-    (m.sx || []).forEach(v => { const bits = m.sxv === 3 ? 3 : 2, mask = (1 << bits) - 1, i = v >> bits; if (cells.includes(i)) sps[i] = v & mask; });
+    (m.sx || []).forEach(v => { const i = v >> 3; if (cells.includes(i)) sps[i] = v & 7; });
     const rows = [], cols = [];
     for (let y = 0; y < N; y++) if (g[y].every(c => c !== '.')) rows.push(y);
     for (let x = 0; x < N; x++) if (g.every(r => r[x] !== '.')) cols.push(x);
@@ -4554,7 +4814,7 @@ function oppEvent(m) {
 }
 function oppSnapshot(m) {
   if (!Array.isArray(m.r) || m.r.length !== N || !m.r.every(r => typeof r === 'string' && r.length === N && /^[.0-9:;<=>?@A-Za-z]*$/.test(r))) return;
-  mp.opp.sp = {}; if (qOk(m.sx || [], m.sxv)) (m.sx || []).forEach(v => { const bits = m.sxv === 3 ? 3 : 2, mask = (1 << bits) - 1; mp.opp.sp[v >> bits] = v & mask; });
+  mp.opp.sp = {}; if (qOk(m.sx || [])) (m.sx || []).forEach(v => { mp.opp.sp[v >> 3] = v & 7; });
   mp.opp.rows = m.r.slice(); mp.opp.prev = null; mp.opp.score = clampN(m.s, 1e7); mp.opp.combo = clampN(m.o, 100); updateOpp(); drawOpp();
 }
 
@@ -4736,7 +4996,7 @@ function drawOpp() {
     c.fillStyle = ch === '.' ? '#1c2129' : (PALETTE[ch.charCodeAt(0) - 48] || '#888');
     c.fillRect(x * s + 0.6, y * s + 0.6, s - 1.2, s - 1.2);
     const k = ch === '.' ? 0 : (mp.opp.sp || {})[y * N + x];
-    if (k) { c.fillStyle = k === 2 ? '#9ff0ff' : k === 3 ? '#ffe28a' : k === 4 ? '#dba2ff' : '#ff7a2e'; c.beginPath(); c.arc((x + 0.5) * s, (y + 0.5) * s, s * 0.22, 0, 7); c.fill(); }
+    if (k) { c.fillStyle = k === 2 ? '#9ff0ff' : SP_INFO[k] ? SP_INFO[k].col : '#ff7a2e'; c.beginPath(); c.arc((x + 0.5) * s, (y + 0.5) * s, s * 0.22, 0, 7); c.fill(); }
   }
 }
 /** The friend's special block went off: a quick matching flash on their board (the result itself is already in their shadow board). */
@@ -4744,7 +5004,7 @@ let oppZapT = 0;
 function oppSpecialFx(acts) {
   const cv = $('oppCv'), cls = acts.some(a => a.k === 2) ? 'zapL' : 'zapB';
   cv.classList.add(cls); clearTimeout(oppZapT); oppZapT = setTimeout(() => cv.classList.remove('zapL', 'zapB'), 450);
-  const kinds = acts.map(a => a.k); const detail = kinds.includes(2) ? ' used a Lightning Block' : kinds.includes(4) ? ' detonated a Mega Bomb' : kinds.includes(3) ? ' triggered a Cross Bomb' : ' detonated a Bomb Block'; toast(mp.oppName + detail);
+  const b = acts.find(a => a.k !== 2); toast(mp.oppName + (cls === 'zapL' ? ' wiped their board with a Lightning Block' : ' set off a ' + (SP_INFO[b ? b.k : 1] || SP_INFO[1]).name + ' Block'));
 }
 
 /* ---------- versus dialog ---------- */
@@ -4926,7 +5186,11 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
-  { v: '2.8.6', t: 'Rewarded revive', items: ['Solo Game Over offers a 5-second opportunity to initiate a rewarded revive in configured ad builds', 'A verified reward clears the full 8 x 8 board and continues the same run with score preserved', 'Local-only developer test simulation for reward, no reward, failure and early close', 'One revive maximum per Solo run; multiplayer is excluded'] },
+  { v: '2.9.3', t: 'Skins and backgrounds', items: ['Two new Legendary skins: Stormcaller (lightning strikes and rain on every clear) and Shogun Koi (water ripples and swimming koi), each with its own look, clear animation, particles and sound set', 'Unlock Stormcaller with a x15 streak and Shogun Koi with 150 blocks in one game without a bomb', 'Animated board backgrounds: Aurora, Stars, Embers, Storm and Waves, or Auto to match your skin (Settings > Board background). Reduce motion keeps them still'] },
+  { v: '2.9.2', t: 'Revive', items: ['Watch an ad to revive: after a solo game over, the Android app can offer one revive per game. You get it only after the ad finishes and the reward is confirmed; closing or skipping early gives nothing', 'Your score and board are kept, some blocks are cleared and new pieces that fit are dealt'] },
+  { v: '2.9.1', t: 'Personal bests', items: ['Personal records for solo play: high score, best combo, most lines, bombs, lightning and longest run, with a high-score history, in Statistics', 'A NEW PB tag appears in the game once you pass your previous best', 'The game-over screen shows the previous best, the improvement, survival time, bomb and lightning blocks and any records you broke', 'Game feel: bigger combo milestones that fire once per streak, bomb blasts light up the cells they hit, score milestone notes, a small nudge when a piece does not fit'] },
+  { v: '2.9.0', t: 'Big update', items: ['New bomb variants: Cross Bomb (row and column), X Bomb (both diagonals) and Mega Bomb (5 x 5), each with its own look, blast and sound', 'Block Blast style scoring: more lines at once pay much more, a streak survives 3 placements without a clear, perfect clear is worth 2000', 'New Legend Cat skin (Legendary) with a crown, shades, meme captions and its own clear animation and sounds; it replaces the five old cat skins', 'New catchy background music, better bomb sounds, a livelier title screen and new special-block challenges', 'Difficulty, effects intensity and the backup and relay options are now hidden (Auto and High stay selected)'] },
+  { v: '2.8.4', t: 'Update prompt', items: ['When a new version is published, a small bar offers Reload on the menu or game-over screen', 'It never interrupts a game or a versus match, and Later hides it for the visit'] },
   { v: '2.8.3', t: 'Lightning wipe', items: ['A Lightning Block now clears the ENTIRE board when its line clears, not just its row and column', 'New full-board scene: sky bolts, an electric web that spreads to every block, a shockwave and a screen-wide flash', 'Bigger thunder with a falling electric sweep, crackles that follow the shockwave and a rising chime when the board is clear', 'The wipe pays +1000 plus any number bonuses; Perfect Clear is not awarded for it'] },
   { v: '2.8.2', t: 'Animation polish', items: ['Blocks land with a squash, rebound and settle; each skin family lands differently (soft skins jiggle, stone and cyber skins snap)', 'Completed lines glow, then twist and dissolve, with an impact flash and a ripple through the neighbouring blocks', 'Combo counter bounces harder at higher tiers and each new tier gets its own flash, ring and banner', 'Special blocks in the tray pulse; menu, game over, skin and achievement screens animate in', 'All of it follows Effects (Low/Normal/High) and reduced motion']},
   { v: '2.8.1', t: 'Special blocks', items: ['Rare Bomb Blocks: when their line clears they blast the 3 x 3 area around them for +500', 'Rare Lightning Blocks: when their line clears they strike the whole row and column for +1000, with a short cinematic scene', 'In versus both players are dealt the same specials, and a special that fires is replayed on the friend\'s board and shown with a short flash']},
@@ -5001,7 +5265,7 @@ $('playBtn').onclick = () => {
 };
 $('newBtn').onclick = startGame;
 $('againBtn').onclick = startGame;
-$('overMenuBtn').onclick = () => { if (mp.match) { leaveMatch(); return; } $('over').hidden = true; state = 'menu'; showMenu(); };
+$('overMenuBtn').onclick = () => { if (mp.match) { leaveMatch(); return; } adCancel(); reviveSnap = null; $('over').hidden = true; state = 'menu'; showMenu(); };
 $('menuBtn').onclick = () => {
   if (mp.match) { confirmLeave(); return; }
   if (state === 'play') { state = 'paused'; stopMusic(); Store.touch(true); showMenu(); }
@@ -5018,7 +5282,7 @@ $('restartBtn').onclick = () => {
 $('mAboutBtn').onclick = () => { renderAbout(); openModal('about'); };
 
 /* ---------- skins dialog ---------- */
-function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); setGlow(streakTier(combo)); }
+function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); applyBoardBg(); setGlow(streakTier(combo)); }
 /** Unlock requirement of a skin: either a stat target or a challenge reward. */
 function skinReq(sk) {
   if (sk.chal) { const c = CH[sk.chal]; return { task: TIERS[c.tier] + ' challenge: ' + c.goal, cur: chalProgress(c), need: c.need }; }
@@ -5097,7 +5361,13 @@ function renderStats() {
   const decided = st.wins + st.losses + st.draws, rate = decided ? Math.round(st.wins / decided * 100) : 0;
   const bars = prog.hist.length ? prog.hist.map(v => '<i title="' + v + '" style="height:' + Math.max(4, v / Math.max(1, ...prog.hist) * 100) + '%"></i>').join('') : '';
   const part = v => decided ? (v / decided * 100) + '%' : '0';
-  $('statBody').innerHTML =
+  const R = prog.rec, f = v => Number(v).toLocaleString('en-US'), mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const rc = (ico, k, v) => '<div class="rec"><svg class="ico"><use href="#' + ico + '"/></svg><span>' + k + '</span><b>' + v + '</b></div>';
+  const hist = R.hist.length ? '<table class="rec-hist"><tbody>' + R.hist.map(h => '<tr><td>' + new Date(h.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</td><td>' + f(h.s) + '</td></tr>').join('') + '</tbody></table>' : '<p class="note">No record-breaking runs saved yet.</p>';
+  const records = '<div class="sec">Personal records (solo)</div><div class="rec-hero"><span class="eyebrow">High score</span><b>' + f(Math.max(best, R.score)) + '</b></div><div class="rec-grid">' +
+      rc('i-flame', 'Best combo', R.combo ? 'x' + R.combo : '-') + rc('i-lines', 'Most lines', R.lines || '-') + rc('i-bomb', 'Most bombs', R.bombs || '-') + rc('i-bolt', 'Most lightning', R.lights || '-') + rc('i-clock', 'Longest run', R.time ? mmss(R.time) : '-') + '</div>' +
+      '<div class="sec">High score history</div>' + hist + '<p class="note">Only your solo runs. Bombs and lightning are special blocks set off in one run.</p>';
+  $('statBody').innerHTML = records +
     '<div class="sec">Overview</div><div class="cards">' + card('Highest score', Math.max(best, st.bestScore)) + card('Games played', st.games) + card('Highest combo', 'x' + st.bestCombo) +
       card('Lines cleared', st.lines) + card('Blocks placed', st.blocks) + card('Longest survival', st.longest + ' moves') + '</div>' +
     '<div class="sec">Single player</div><div class="cards">' + card('Games', st.sGames) + card('Average score', st.sN ? Math.round(st.sScore / st.sN) : '-') + '</div>' +
@@ -5115,13 +5385,12 @@ $('statReset').onclick = () => {
   const label = $('statReset').querySelector('span');
   if (!statArmed) { statArmed = true; label.textContent = 'Confirm'; statTimer = setTimeout(() => { statArmed = false; label.textContent = 'Reset'; }, 2500); return; }
   clearTimeout(statTimer); statArmed = false; label.textContent = 'Reset';
-  prog.stats = defaultProgress().stats; prog.hist = []; best = 0; Store.touch(true); updateHud(); renderStats(); toast('Statistics reset');
+  prog.stats = defaultProgress().stats; prog.hist = []; prog.rec = defaultRec(); best = 0; Store.touch(true); updateHud(); renderStats(); toast('Statistics reset');
 };
 
 /* ---------- settings dialog ---------- */
 function syncSettingsUi() {
-  // v2.8.5 keeps the adaptive dealer and High effects active while their controls are hidden.
-  settings.diff = 'auto'; settings.fx = 2;
+  applyBoardBg();
   document.querySelectorAll('.switch').forEach(sw => sw.setAttribute('aria-checked', String(!!settings[sw.dataset.k])));
   const setRange = (el, v) => { el.value = Math.round(v * 100); el.style.setProperty('--p', Math.round(v * 100) + '%'); };
   setRange($('vol'), settings.volume); setRange($('sfxVol'), settings.sfxVol);
@@ -5144,7 +5413,7 @@ let savedTimer = 0;
 /** Small confirmation in the settings header after every change. */
 function flashSaved() { const e = $('setSaved'); e.classList.add('on'); clearTimeout(savedTimer); savedTimer = setTimeout(() => e.classList.remove('on'), 1300); }
 document.querySelectorAll('.switch').forEach(sw => sw.addEventListener('click', () => {
-  const k = sw.dataset.k; settings[k] = !settings[k]; saveSettings(); flashSaved();
+  const k = sw.dataset.k; settings[k] = !settings[k]; applyBoardBg(); saveSettings(); flashSaved();
   if (k === 'shake' && settings.shake) { const r = sw.closest('.row'); r.classList.remove('shaking'); void r.offsetWidth; r.classList.add('shaking'); }
   if (k === 'music') { initAudio(); if (settings.music) { if (state === 'play') startMusic(); } else stopMusic(); }
   if (k === 'sfx') { initAudio(); if (settings.sfx) setTimeout(sfx.pick, 50); }
@@ -5157,7 +5426,7 @@ $('vol').addEventListener('input', e => { settings.volume = e.target.value / 100
 $('sfxVol').addEventListener('input', e => { settings.sfxVol = e.target.value / 100; applyVolume(); saveSettings(); flashSaved(); syncSettingsUi(); });
 $('sfxVol').addEventListener('change', () => { initAudio(); if (settings.sfx) sfx.pick(); });           // let go of the slider: hear the new level
 $('fxSeg').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; settings.fx = 2; saveSettings(); flashSaved(); syncSettingsUi();
+  const b = e.target.closest('button'); if (!b) return; settings.fx = +b.dataset.fx; saveSettings(); flashSaved(); syncSettingsUi();
 });
 $('muteAll').addEventListener('click', () => {
   const on = !settings.music && !settings.sfx; settings.music = settings.sfx = on; saveSettings(); flashSaved(); initAudio();
@@ -5169,7 +5438,7 @@ Object.keys(THEMES).forEach(t => {
   const b = document.createElement('button'); b.dataset.t = t; b.style.background = THEMES[t][0]; b.setAttribute('aria-label', t + ' theme');
   b.onclick = () => { settings.theme = t; applyLook(); syncSettingsUi(); saveSettings(); flashSaved(); }; $('themes').appendChild(b);
 });
-$('diffSel').addEventListener('change', () => { settings.diff = 'auto'; syncSettingsUi(); saveSettings(); });
+$('diffSel').addEventListener('change', e => { settings.diff = PROFILES.some(q => q.id === e.target.value) ? e.target.value : 'auto'; saveSettings(); flashSaved(); syncSettingsUi(); toast('Difficulty: ' + diffName()); });
 $('score').parentNode.addEventListener('click', () => { if (lastMove && state === 'play') { const short = l => l.replace('Piece placed', 'Blocks').replace(/ \(.*\)/, ''); toast(lastMove.parts.map(q => short(q.label) + ' +' + q.v).join('  ') + '  = ' + lastMove.total); } });
 $('turnCheck').addEventListener('click', async () => {
   const b = $('turnCheck'); b.disabled = true; turnTest = 'Requesting credentials...'; renderTurnStatus();
@@ -5240,12 +5509,12 @@ function startLogo() {
 }
 function applyLook() {
   const [a, ink] = THEMES[settings.theme] || THEMES.amber, root = document.documentElement.style;
-  root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); document.body.classList.toggle('calm', !!settings.calm); startLogo();
+  root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); document.body.classList.toggle('calm', !!settings.calm); startLogo(); applyBoardBg();
 }
 /** Pushes a loaded or restored save into the running game and refreshes every screen that shows it. */
 function applySave(sv) {
   Object.assign(settings, sv.settings);
-  prog.stats = sv.stats; prog.hist = sv.hist; prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin; prog.skill = sv.skill || { r: 0.06 };
+  prog.stats = sv.stats; prog.hist = sv.hist; prog.rec = sv.rec || sanitizeRec(null, sv.best); prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin; prog.skill = sv.skill || { r: 0.06 };
   best = sv.best; skin = sv.skin;
   applyLook(); applyVolume(); syncSettingsUi(); if (tray) { layout(); updateHud(); }
   if (!$('menu').hidden) showMenu();
@@ -5296,7 +5565,7 @@ function confirmBox(title, text, okLabel, onOk) {
 $('resetBtn').onclick = () => confirmBox('Reset all progress?', 'This deletes your level, statistics, skins, challenge progress and settings on this device. Export a backup first if you might want them back.', 'Reset everything', () => {
   Store.epoch++; Store.bkAt = 0;
   Object.assign(settings, DEFAULT_SETTINGS); Object.assign(prog, defaultProgress()); best = 0; skin = 'classic';
-  applySave({ settings: Object.assign({}, DEFAULT_SETTINGS), stats: prog.stats, hist: prog.hist, xp: 0, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: 'classic', best: 0 });
+  applySave({ settings: Object.assign({}, DEFAULT_SETTINGS), stats: prog.stats, hist: prog.hist, rec: prog.rec, xp: 0, unlocked: prog.unlocked, chal: prog.chal, cbest: prog.cbest, skin: 'classic', best: 0 });
   Store.touch(true); toast('All progress reset');
 });
 
@@ -5468,6 +5737,122 @@ if (upd.build) {
   setInterval(() => updCheck(true), 30 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(false); });
 }
+/* A revive is granted ONLY by the plugin's reward event ('onRewardedVideoAdReward'). Opening, closing, skipping or failing an ad never grants one.
+   Settings come from window.PB_ADS (public/ads-config.js). With useTestAds true Google's sample ad unit is used; a production unit id is never invented. */
+const ADS_TEST = { rewarded: 'ca-app-pub-3940256099942544/5224354917' };       // Google's official sample rewarded ad unit
+const ADS_TIMEOUT_MS = 15000, ADS_SHOW_WATCHDOG_MS = 180000, ADS_REWARD_GRACE_MS = 6000;
+const ADS_MSG = {
+  browser: 'Rewarded ads are available in the Android app.', unavailable: 'Ad not available right now. Please try again later.', offline: 'No internet connection. Please check it and try again.',
+  timeout: 'The ad took too long to load. Please try again later.', failShow: 'The ad could not be shown. Please try again later.', closed: 'The ad was closed before the reward. No revive was given.',
+  init: 'Ads could not be started. Please try again later.', notConfigured: 'Ads are not set up yet.', consent: 'Ads need your privacy choice first. Please try again.'
+};
+const adRev = { busy: false, rewarded: false, done: true, token: 0, handles: [], timers: [], inited: false, shown: false };
+let reviveSnap = null;                                   // progress as it was just before the game-over counting, so a revive can undo that counting
+
+const adCfg = () => { const c = window.PB_ADS || {}; return { useTest: c.useTestAds !== false, unit: String(c.rewardedAdUnitId || '') }; };
+/** The AdMob plugin, or null in a browser / when the native plugin is missing. */
+function adPlugin() {
+  const C = window.Capacitor; if (!C || !(C.isNativePlatform ? C.isNativePlatform() : (C.getPlatform && C.getPlatform() !== 'web'))) return null;
+  return (C.Plugins && C.Plugins.AdMob) || null;
+}
+/** Is a revive on offer right now? Solo, game over, none used in this run. */
+const reviveOffered = () => !mp.match && state === 'over' && !!G && !G.revived && !!reviveSnap;
+function adMsg(text) { const el = $('adMsg'); el.textContent = text || ''; el.hidden = !text; }
+function adUi() {
+  const b = $('reviveBtn'), show = reviveOffered();
+  b.hidden = !show; b.classList.toggle('loading', adRev.busy); b.disabled = adRev.busy;
+  b.querySelector('span').textContent = adRev.busy ? 'Loading ad...' : 'Watch ad to revive';
+  $('againBtn').disabled = adRev.busy; $('overMenuBtn').disabled = adRev.busy;
+  if (!show) adMsg('');
+}
+function adClean() {
+  adRev.timers.forEach(clearTimeout); adRev.timers = [];
+  adRev.handles.forEach(h => { try { h && h.remove && h.remove(); } catch (e) { /* ignore */ } }); adRev.handles = [];
+}
+/** Forget any ad in progress (new game, menu). Late callbacks from it are ignored. */
+function adCancel() { adRev.token++; adRev.busy = false; adRev.rewarded = false; adRev.done = true; adClean(); }
+function adFail(token, key) {
+  if (token !== adRev.token || adRev.done) return;
+  adRev.done = true; adClean(); adRev.busy = false; adMsg(ADS_MSG[key] || ADS_MSG.unavailable); adUi();
+}
+/** Runs once when the ad is over. Grants the revive only if the reward event arrived. */
+function adFinish(token) {
+  if (token !== adRev.token || adRev.done) return;
+  adRev.done = true; const earned = adRev.rewarded; adClean(); adRev.busy = false;
+  if (earned && reviveOffered()) { adMsg(''); reviveRun(); }
+  else { adMsg(earned ? ADS_MSG.unavailable : ADS_MSG.closed); adUi(); }
+}
+async function adEnsureInit(P, test) {
+  if (adRev.inited) return;
+  await P.initialize({ initializeForTesting: test });
+  try {                                                  // Google UMP: ask for consent where required
+    const info = await P.requestConsentInfo();
+    if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') await P.showConsentForm();
+    const after = info && info.status === 'REQUIRED' ? await P.requestConsentInfo() : info;
+    if (after && after.canRequestAds === false) throw new Error('consent');
+  } catch (e) { const err = new Error(String(e && e.message || e)); err.consent = true; throw err; }
+  adRev.inited = true;
+}
+/** The button handler: explicit player choice -> load -> show -> wait for the reward event. */
+async function watchAdToRevive() {
+  if (adRev.busy || !reviveOffered()) return;
+  const P = adPlugin(); if (!P) { adMsg(ADS_MSG.browser); return; }
+  const cfg = adCfg(), unit = cfg.useTest ? ADS_TEST.rewarded : cfg.unit;
+  if (!unit) { adMsg(ADS_MSG.notConfigured); return; }
+  if (navigator.onLine === false) { adMsg(ADS_MSG.offline); return; }
+  const token = ++adRev.token; adRev.busy = true; adRev.done = false; adRev.rewarded = false; adRev.shown = false; adMsg(''); adUi();
+  try {
+    await adEnsureInit(P, cfg.useTest);
+    if (token !== adRev.token) return;
+    const on = async (ev, fn) => { const h = await P.addListener(ev, (...a) => { if (token === adRev.token) fn(...a); }); adRev.handles.push(h); };
+    await on('onRewardedVideoAdFailedToLoad', () => adFail(token, navigator.onLine === false ? 'offline' : 'unavailable'));
+    await on('onRewardedVideoAdFailedToShow', () => adFail(token, 'failShow'));
+    await on('onRewardedVideoAdReward', () => {          // the ONLY thing that authorises a revive
+      if (adRev.done || adRev.rewarded) return;          // duplicate callbacks are ignored
+      adRev.rewarded = true; adRev.timers.push(setTimeout(() => adFinish(token), ADS_REWARD_GRACE_MS));   // fallback if the dismiss event never comes
+    });
+    await on('onRewardedVideoAdDismissed', () => adFinish(token));
+    await on('onRewardedVideoAdLoaded', async () => {
+      if (adRev.shown) return; adRev.shown = true; adRev.timers.forEach(clearTimeout); adRev.timers = [];
+      adRev.timers.push(setTimeout(() => adFail(token, 'unavailable'), ADS_SHOW_WATCHDOG_MS));    // an ad that never reports back: give up, no reward
+      try { await P.showRewardVideoAd(); } catch (e) { adFail(token, 'failShow'); }
+    });
+    adRev.timers.push(setTimeout(() => adFail(token, 'timeout'), ADS_TIMEOUT_MS));
+    await P.prepareRewardVideoAd({ adId: unit, isTesting: cfg.useTest });
+  } catch (e) { adFail(token, e && e.consent ? 'consent' : adRev.inited ? 'unavailable' : 'init'); }
+}
+/** Takes a copy of progress just before the game-over counting (called from gameOver, solo only). */
+function reviveCapture() {
+  const c = v => JSON.parse(JSON.stringify(v));
+  reviveSnap = mp.match || G.revived ? null : { stats: c(prog.stats), hist: prog.hist.slice(), rec: c(prog.rec), xp: prog.xp, skill: c(prog.skill) };
+}
+/** Puts the run back in play: undoes the game-over counting, clears some blocks, deals pieces that fit and gives a short breather. One per run. */
+function reviveRun() {
+  if (!reviveOffered() || G.revived) return false;
+  const s = reviveSnap; reviveSnap = null; G.revived = true;
+  prog.stats = s.stats; prog.hist = s.hist; prog.rec = s.rec; prog.xp = s.xp; prog.skill = s.skill;
+  gameCounted = false; lastRun = null; cineStop(true);
+  const now = performance.now(), gone = [];
+  const clearCells = n => {                              // same idea as the Rescue power-up: take away the cells that hurt the board most
+    const m = occ.slice();
+    for (let k = 0; k < n; k++) {
+      let bc = Infinity, bx = -1, by = -1;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (!(m[y] >> x & 1)) continue; m[y] ^= 1 << x; const c = boardCost(m); m[y] ^= 1 << x; if (c < bc) { bc = c; bx = x; by = y; } }
+      if (bx < 0) break;
+      m[by] ^= 1 << bx; clears.push({ x: bx, y: by, color: grid[by][bx], t0: now + gone.length * 40 }); gone.push(by * N + bx); grid[by][bx] = 0; nums[by][bx] = 0; sp[by][bx] = 0;
+    }
+    syncOccupancy();
+  };
+  clearCells(12);
+  for (let tries = 0; tries < 6; tries++) { trayRound++; tray = dealSet(false, trayRound); if (tray.some(p => p && canFitAnywhere(p))) break; if (tries === 3) clearCells(10); }
+  state = 'play'; $('over').hidden = true; snap = null; combo = 0; G.missed = 0; G.revives = 1; movesSinceClear = 0; runLast = performance.now();
+  pbSync(true); refreshTray(); updateHud(); animateTrayIn(); kick(400);
+  burst(N / 2 - 0.5, N / 2 - 0.5, '#7be3ff', 14); ringFx(view.size / 2, view.size / 2, view.size * 0.6, '#7be3ff'); floatText('REVIVED', view.size / 2, view.size / 2, '#7be3ff', 32);
+  toast('Revived! Make it count.'); sfx.perfect(); vibrate([40, 30, 80]); startMusic(); adUi(); scheduleDeadCheck(); Store.touch(true);
+  return true;
+}
+$('reviveBtn').onclick = watchAdToRevive;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) adUi(); });
 /* ==========================================================================
    Rewarded revive system. Test simulation is restricted to localhost and an
    explicit query flag. The production adapter is intentionally unavailable until

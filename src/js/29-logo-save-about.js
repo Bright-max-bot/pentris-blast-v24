@@ -57,7 +57,7 @@ function startLogo() {
 }
 function applyLook() {
   const [a, ink] = THEMES[settings.theme] || THEMES.amber, root = document.documentElement.style;
-  root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); document.body.classList.toggle('calm', !!settings.calm); startLogo();
+  root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); document.body.classList.toggle('calm', !!settings.calm); startLogo(); applyBoardBg();
 }
 /** Pushes a loaded or restored save into the running game and refreshes every screen that shows it. */
 function applySave(sv) {

@@ -8,7 +8,7 @@ const FAMILY_OF = {};
 [['eclipse', 'eclipse'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
  ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void'],
  ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
- ['cat', 'megacat']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
+ ['cat', 'megacat'], ['storm', 'stormcaller'], ['koi', 'koi']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
 let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin
 const curId = () => fxId || skin, famOf = id => FAMILY_OF[id || curId()] || 'classic';
 const withSkin = (id, fn) => { const o = fxId; fxId = id; try { return fn(); } finally { fxId = o; } };
@@ -17,8 +17,8 @@ const easeIO = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 let fxAnims = [];                                              // board-level signature animations in progress
 
 /* ---------- signature clear animations ---------- */
-const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme' };
-const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620, meme: 1000 };
+const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme', storm: 'storm', koi: 'ripple' };
+const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620, meme: 1000, storm: 900, ripple: 1100 };
 /** Pushes a plain particle (respecting the particle cap and the effects-intensity setting). */
 function pPush(arr, o) { if (arr.length > CFG.MAX_PARTICLES + 30) return; arr.push(Object.assign({ vx: 0, vy: 0, g: 0, d: 1.8, r: 0, vr: 0, life: 1, sz: 3, k: 'dot' }, o)); }
 const fxN = n => Math.max(1, Math.round(n * FX_MUL[settings.fx]));
@@ -145,6 +145,29 @@ const SIG = {
     if (sd > 0) { c.save(); c.translate(x, y - a.R * 0.8 + bounce * a.R * 0.8 + a.cell * 0.4); catShades(c, a.cell * 1.7, 1); c.restore(); }
     for (let i = 0; i < 10; i++) { const p = clamp01((u - i * 0.015) / 0.8), ang = a.seed + i / 10 * 6.283, rr = R * (0.4 + 1.3 * easeOut(p)); c.globalAlpha = (1 - p) * fade; c.fillStyle = [a.c0, a.c1, a.c2][i % 3]; c.save(); c.translate(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr * 0.8 + p * p * a.cell * 1.5); c.rotate(p * 8 + i); c.fillRect(-a.cell * 0.07, -a.cell * 0.14, a.cell * 0.14, a.cell * 0.28); c.restore(); }
   },
+  /** Stormcaller: a forked lightning bolt strikes the clear, a shock ring and a rain squall follow. */
+  storm(c, a, u, parts) {
+    const x = a.x, y = a.y, R = a.R, fade = u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1;
+    if (!a.bolts) { a.bolts = []; const n = a.perfect ? 5 : 2 + Math.min(a.lines, 2); for (let b = 0; b < n; b++) { const pts = [], sx = x + (b - (n - 1) / 2) * R * 0.45, top = y - R * 1.6; let px = sx + (Math.random() - 0.5) * R * 0.3; for (let i = 0; i <= 7; i++) { pts.push([px, top + (y - top) * i / 7]); px += (Math.random() - 0.5) * R * 0.5; } pts[7][0] = sx; a.bolts.push(pts); } }
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
+    const flash = u < 0.18 ? 1 - u / 0.18 : 0; if (flash > 0) { c.globalAlpha = flash * 0.35; c.fillStyle = a.c1; c.fillRect(x - R * 2, y - R * 2, R * 4, R * 4); }
+    const reveal = clamp01(u / 0.12), flick = (u > 0.16 && u < 0.3) ? (Math.sin(u * 90) > 0 ? 0.35 : 1) : 1;
+    a.bolts.forEach(pts => { const upto = Math.ceil(reveal * (pts.length - 1)); [[7, 0.25, a.c0], [3, 0.9, a.c1]].forEach(([w, al, col]) => { c.globalAlpha = al * fade * flick; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.slice(0, upto + 1).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }); });
+    const rr = R * (0.2 + 1.3 * easeOut(clamp01((u - 0.1) / 0.6))); c.globalAlpha = (1 - clamp01((u - 0.1) / 0.6)) * 0.8 * (u > 0.1 ? 1 : 0); c.strokeStyle = a.c0; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y, rr, rr * 0.55, 0, 0, 6.3); c.stroke();
+    if (!a.spawned) { a.spawned = 1; for (let i = 0; i < fxN(a.perfect ? 26 : 12); i++) pPush(parts, { x: x + (Math.random() - 0.5) * R * 2, y: y - R * 1.2 * Math.random(), vx: 0.4, vy: 5 + Math.random() * 3, d: 1.3, color: [a.c0, a.c1, a.c2][i % 3], sz: a.cell * 0.12, k: 'streak', r: 1.2 }); }
+  },
+  /** Shogun Koi: golden water rings spread out from the clear while koi fish swim across the board. */
+  ripple(c, a, u, parts) {
+    const x = a.x, y = a.y, R = a.R, fade = u > 0.75 ? 1 - (u - 0.75) / 0.25 : 1;
+    c.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++) { const p = clamp01((u - k * 0.1) / 0.7); if (p <= 0) continue; c.globalAlpha = (1 - p) * 0.8; c.strokeStyle = k % 2 ? a.c1 : a.c0; c.lineWidth = 1.5 + 3 * (1 - p); c.beginPath(); c.ellipse(x, y, R * (0.2 + 1.5 * easeOut(p)), R * (0.2 + 1.5 * easeOut(p)) * 0.62, 0, 0, 6.3); c.stroke(); }
+    c.globalCompositeOperation = 'source-over';
+    const n = a.perfect ? 4 : 2; for (let f = 0; f < n; f++) {
+      const dir = f % 2 ? -1 : 1, p = clamp01(u * 1.05), lane = (f - (n - 1) / 2) * a.cell * 0.9, fx = x + dir * (p - 0.5) * R * 3.4, fy = y + lane + Math.sin(p * 10 + f) * a.cell * 0.25, ang = Math.cos(p * 10 + f) * 0.4 + (dir < 0 ? Math.PI : 0);
+      c.globalAlpha = Math.sin(p * Math.PI) * fade; c.save(); c.translate(fx, fy); c.rotate(ang); koiFish(c, a.cell * 1.1, f % 2 ? '#fff3e0' : '#ff7a3d'); c.restore();
+    }
+    if (!a.spawned && u > 0.2) { a.spawned = 1; for (let i = 0; i < fxN(a.perfect ? 20 : 8); i++) { const ang = Math.random() * 6.283; pPush(parts, { x: x + Math.cos(ang) * R * 0.5, y: y + Math.sin(ang) * R * 0.4, vx: Math.cos(ang) * 0.6, vy: -1.2 - Math.random(), g: 0.3, d: 1.5, color: a.c1, sz: a.cell * 0.1, k: 'dot' }); } }
+  },
   pop(c, a, u) {
     for (let j = 0; j < 4; j++) { const p = (u - j * 0.12) / 0.5; if (p < 0 || p > 1) continue; const ang = a.seed + j * 1.9, px = a.x + Math.cos(ang) * a.R * 0.8 * (j % 2 ? 1 : 0.5), py = a.y + Math.sin(ang) * a.R * 0.6; c.globalAlpha = 1 - p; c.strokeStyle = j % 2 ? a.c0 : a.c1; c.lineWidth = 2.5 * (1 - p) + 0.8; c.beginPath(); c.arc(px, py, a.cell * (0.15 + 0.75 * easeOut(p)), 0, 6.3); c.stroke(); c.fillStyle = '#fff'; c.globalAlpha = (1 - p) * 0.8; c.beginPath(); c.arc(px - a.cell * 0.1, py - a.cell * 0.1, a.cell * 0.05, 0, 6.3); c.fill(); }
   }
@@ -162,7 +185,7 @@ function famBomb(gx, gy, stage) {
 /** Placement animation per family; small, quick and only on the cells that were just filled. */
 function famPlace(cells, stage) {
   if (calm()) return; const fam = famOf(), parts = stage ? stage.parts : particles, cell = stage ? stage.cell : view.cell, f = curFx(), fc = f.c || ['#fff', '#fff', '#fff'], col = fc[0];
-  const kind = { eclipse: 'ecl', arcane: 'rune', fire: 'glow', cyber: 'glitch', frost: 'flake', cosmic: 'glow', gem: 'glint', stone: 'glow', soft: 'ring' }[fam]; if (!kind) return;
+  const kind = { eclipse: 'ecl', arcane: 'rune', fire: 'glow', cyber: 'glitch', frost: 'flake', cosmic: 'glow', gem: 'glint', stone: 'glow', soft: 'ring', storm: 'glitch', koi: 'ring' }[fam]; if (!kind) return;
   cells.forEach(([x, y]) => {
     if (settings.fx === 0 && Math.random() < 0.5) return;
     const o = { x: (x + 0.5) * cell, y: (y + 0.5) * cell, color: col, sz: cell, k: kind, d: 2.4 };
@@ -189,5 +212,5 @@ function idleCell(c, fam, x, y, s, t, h, ic) {
     case 'gem': case 'stone': { const bc = ((t / (fam === 'gem' ? 5200 : 8000)) % 1.7 - 0.3) * N * s * 2, d = Math.abs(px + py + s - bc), w = s * 1.6; if (d < w) { c.globalAlpha = (1 - d / w) * (fam === 'gem' ? 0.32 : 0.14); c.fillStyle = fam === 'gem' ? '#fff' : ic; c.fillRect(px + 2, py + 2, s - 4, s - 4); c.globalAlpha = 1; } break; }
   }
 }
-const IDLE_FAMS = new Set(['eclipse', 'arcane', 'fire', 'cyber', 'frost', 'cosmic', 'gem', 'stone']);
+const IDLE_FAMS = new Set(['eclipse', 'arcane', 'fire', 'cyber', 'frost', 'cosmic', 'gem', 'stone', 'storm', 'koi']);
 

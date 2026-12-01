@@ -46,6 +46,7 @@ function migrate(raw) {
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
     name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
     sfxVol: Number.isFinite(+se.sfxVol) && se.sfxVol !== null ? Math.max(0, Math.min(1, +se.sfxVol)) : D.sfxVol, shake: bool('shake'),
+    board: ['auto', 'off', 'aurora', 'stars', 'embers', 'storm', 'waves'].includes(se.board) ? se.board : 'auto',
     fx: 2,                                           // the Effects setting is hidden: always High
     relay: true, detail: bool('detail'), diff: 'auto' };                                  // the Difficulty setting is hidden: always Auto (adaptive)
   // player rating for the adaptive dealer; older saves are estimated from their recent scores, a little on the gentle side

@@ -3,6 +3,8 @@
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.9.3', t: 'Skins and backgrounds', items: ['Two new Legendary skins: Stormcaller (lightning strikes and rain on every clear) and Shogun Koi (water ripples and swimming koi), each with its own look, clear animation, particles and sound set', 'Unlock Stormcaller with a x15 streak and Shogun Koi with 150 blocks in one game without a bomb', 'Animated board backgrounds: Aurora, Stars, Embers, Storm and Waves, or Auto to match your skin (Settings > Board background). Reduce motion keeps them still'] },
+  { v: '2.9.2', t: 'Revive', items: ['Watch an ad to revive: after a solo game over, the Android app can offer one revive per game. You get it only after the ad finishes and the reward is confirmed; closing or skipping early gives nothing', 'Your score and board are kept, some blocks are cleared and new pieces that fit are dealt'] },
   { v: '2.9.1', t: 'Personal bests', items: ['Personal records for solo play: high score, best combo, most lines, bombs, lightning and longest run, with a high-score history, in Statistics', 'A NEW PB tag appears in the game once you pass your previous best', 'The game-over screen shows the previous best, the improvement, survival time, bomb and lightning blocks and any records you broke', 'Game feel: bigger combo milestones that fire once per streak, bomb blasts light up the cells they hit, score milestone notes, a small nudge when a piece does not fit'] },
   { v: '2.9.0', t: 'Big update', items: ['New bomb variants: Cross Bomb (row and column), X Bomb (both diagonals) and Mega Bomb (5 x 5), each with its own look, blast and sound', 'Block Blast style scoring: more lines at once pay much more, a streak survives 3 placements without a clear, perfect clear is worth 2000', 'New Legend Cat skin (Legendary) with a crown, shades, meme captions and its own clear animation and sounds; it replaces the five old cat skins', 'New catchy background music, better bomb sounds, a livelier title screen and new special-block challenges', 'Difficulty, effects intensity and the backup and relay options are now hidden (Auto and High stay selected)'] },
   { v: '2.8.4', t: 'Update prompt', items: ['When a new version is published, a small bar offers Reload on the menu or game-over screen', 'It never interrupts a game or a versus match, and Later hides it for the visit'] },
@@ -80,7 +82,7 @@ $('playBtn').onclick = () => {
 };
 $('newBtn').onclick = startGame;
 $('againBtn').onclick = startGame;
-$('overMenuBtn').onclick = () => { if (mp.match) { leaveMatch(); return; } $('over').hidden = true; state = 'menu'; showMenu(); };
+$('overMenuBtn').onclick = () => { if (mp.match) { leaveMatch(); return; } adCancel(); reviveSnap = null; $('over').hidden = true; state = 'menu'; showMenu(); };
 $('menuBtn').onclick = () => {
   if (mp.match) { confirmLeave(); return; }
   if (state === 'play') { state = 'paused'; stopMusic(); Store.touch(true); showMenu(); }

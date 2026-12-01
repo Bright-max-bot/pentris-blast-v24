@@ -1,7 +1,7 @@
 //# 15-sound-identity.js - Sound identity: per-family sound sets (SND)
 /* ---------- sound identity: eleven synthesized sound sets, tuned per skin by root note and scale ---------- */
 const SCALES = { maj: [0, 2, 4, 7, 9, 12, 16], min: [0, 3, 5, 7, 10, 12, 15], pent: [0, 2, 4, 7, 9, 12, 14], whole: [0, 2, 4, 6, 8, 10, 12], phr: [0, 1, 5, 7, 8, 12, 13], dor: [0, 2, 3, 7, 9, 12, 14] };
-const SND_BASE = { eclipse: [38, ['phr', 'dor']], arcane: [62, ['pent', 'maj']], fire: [36, ['min', 'phr']], cyber: [60, ['min', 'pent']], frost: [72, ['maj', 'whole']], cosmic: [45, ['whole', 'dor']], gem: [60, ['maj', 'pent']], stone: [46, ['pent', 'min']], soft: [64, ['pent', 'maj']], cat: [67, ['pent']] };
+const SND_BASE = { eclipse: [38, ['phr', 'dor']], arcane: [62, ['pent', 'maj']], fire: [36, ['min', 'phr']], cyber: [60, ['min', 'pent']], frost: [72, ['maj', 'whole']], cosmic: [45, ['whole', 'dor']], gem: [60, ['maj', 'pent']], stone: [46, ['pent', 'min']], soft: [64, ['pent', 'maj']], cat: [67, ['pent']], storm: [50, ['min', 'phr']], koi: [57, ['pent', 'dor']] };
 const sndCache = {};
 function sndProfile(id) {
   if (sndCache[id]) return sndCache[id];
@@ -92,6 +92,20 @@ const SND = (() => {
       special() { T(0, 0, .2, 'sine', .22, { to: hz(0) * 2.4 }); N(0, .25, .09, { type: 'bandpass', f0: 1200, f1: 400, q: 1 }); T(7, .1, .1, 'sine', .1, { to: hz(7) * 1.8 }); },
       perfect() { for (let i = 0; i < 10; i++) T(7 + i, i * .055, .1, 'sine', .12, { to: hz(7 + i) * 1.6 }); T(21, .6, .6, 'sine', .08); },
       combo() { T(7, 0, .08, 'sine', .14, { to: hz(7) * 1.7 }); T(11, .06, .1, 'sine', .14, { to: hz(11) * 1.7 }); }
+    },
+    storm: {                                                       // Stormcaller: crackle, low thunder, bright zaps
+      place() { N(0, .05, .07, { type: 'highpass', f0: 3500, q: 1 }); T(12, 0, .06, 'square', .06, { to: hz(12) * 2 }); },
+      clear(n) { for (let i = 0; i < 3 + Math.min(n, 4); i++) T(12 + i * 2, i * .045, .07, 'sawtooth', .08, { to: hz(12 + i * 2) * 2.2 }); N(0, .3, .1, { type: 'lowpass', f0: 900, f1: 80 }); T(-12, .05, .45, 'sine', .2, { to: hz(-12) * .6 }); },
+      special() { N(0, .45, .16, { type: 'lowpass', f0: 1800, f1: 60 }); T(-12, 0, .5, 'sine', .3, { to: hz(-12) * .5 }); T(19, .02, .12, 'sawtooth', .08, { to: hz(19) * .5 }); },
+      perfect() { for (let i = 0; i < 8; i++) T(12 + i * 2, i * .05, .08, 'sawtooth', .08, { to: hz(12 + i * 2) * 2 }); N(0, .6, .14, { type: 'lowpass', f0: 1200, f1: 60 }); T(-12, 0, .7, 'sine', .26, { to: hz(-12) * .5 }); },
+      combo() { T(12, 0, .06, 'square', .07, { to: hz(12) * 2 }); T(19, .06, .09, 'square', .07, { to: hz(19) * 2 }); }
+    },
+    koi: {                                                         // Shogun Koi: plucked strings and water drops
+      place() { T(7, 0, .12, 'triangle', .13, { to: hz(7) * .96 }); T(19, .02, .05, 'sine', .05); },
+      clear(n) { for (let i = 0; i < 3 + Math.min(n, 3); i++) { T(7 + i * 2, i * .07, .22, 'triangle', .12, { to: hz(7 + i * 2) * .97 }); } T(26, .3, .3, 'sine', .06, { to: hz(26) * .8 }); },
+      special() { T(-5, 0, .5, 'triangle', .26, { to: hz(-5) * .6 }); N(0, .3, .08, { type: 'bandpass', f0: 600, f1: 200, q: 1 }); T(14, .1, .3, 'sine', .08); },
+      perfect() { [0, 2, 4, 7, 9, 12, 14].forEach((d, i) => T(7 + d, i * .08, .35, 'triangle', .11, { to: hz(7 + d) * .98 })); T(0, .6, .7, 'sine', .15); },
+      combo() { T(14, 0, .15, 'triangle', .11, { to: hz(14) * .97 }); T(16, .08, .2, 'triangle', .11, { to: hz(16) * .97 }); }
     },
     cat: {                                                         // Legend Cat: bouncy, bright, a little cheeky
       place() { T(7, 0, .07, 'triangle', .13, { to: hz(7) * 1.5 }); T(14, .035, .05, 'sine', .07); },

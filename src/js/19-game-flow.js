@@ -173,7 +173,7 @@ function gameOver() {
   if (state !== 'play') return;
   cineStop(true);
   aim = null; snap = null; renderPw();
-  state = 'over'; stopMusic(); combo = 0; updateHud(); countGame(); Store.touch(true);
+  state = 'over'; stopMusic(); combo = 0; updateHud(); reviveCapture(); countGame(); Store.touch(true);
   sfx.over(); vibrate([100, 50, 200]);
   if (mp.match) {
     mp.me.over = true; mp.me.final = score;
@@ -196,7 +196,7 @@ function countUp(el, to) {
 function renderOver() {
   if (mp.match && !mp.ended && mp.me.over) { showSpectate(); return; }
   hideSpectate();
-  const solo = !mp.match;
+  const solo = !mp.match; adUi();
   const card = $('over').querySelector('.over-card');
   countUp($('oScore'), score); $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
   const run = solo && lastRun && lastRun.score === score ? lastRun : null, fmt = v => Number(v).toLocaleString('en-US');
@@ -240,7 +240,7 @@ function renderOver() {
 function resetBoardState() {
   newBoard();
   score = 0; shown = 0; combo = 0; gameLines = 0; gameBestCombo = 0; bestAtStart = best;
-  msScore = 0; msFired = 0; pbOn = false; $('pbTag').hidden = true; gameCounted = false; lastRun = null; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG(); spawn.n = 0; spawn.last = -9; cineStop(false); flashes.length = 0;
+  adCancel(); reviveSnap = null; msScore = 0; msFired = 0; pbOn = false; $('pbTag').hidden = true; gameCounted = false; lastRun = null; movesSinceClear = 0; trayRound = 0; recentClears = []; G = newG(); spawn.n = 0; spawn.last = -9; cineStop(false); flashes.length = 0;
   pw = Object.assign({}, PW_LIMITS[mp.match ? 'versus' : 'solo']); snap = null; aim = null; clearTimeout(overTimer); renderPw();
   particles = []; fxAnims = []; texts = []; clears = []; bd = null; pops.fill(0); ripT.fill(0); lastTier = 0;
   $('score').textContent = 0; resetPace();

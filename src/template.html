@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script src="ads-config.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
 <style>
@@ -89,6 +90,7 @@
       <button class="icon-btn" id="setBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-sliders"/></svg></button>
     </nav>
   </div>
+  <div id="boardBg" aria-hidden="true"></div>
   <canvas id="board" aria-label="Game board"></canvas>
 </main>
 
@@ -155,7 +157,9 @@
       <div class="sr" id="oLightRow" hidden><dt>Lightning blocks</dt><dd id="oLights">0</dd></div>
       <div id="oDiffRow"><dt>Difficulty</dt><dd id="oDiff"></dd></div>
     </dl>
+    <p class="ad-msg" id="adMsg" role="status" hidden></p>
     <div class="over-actions">
+      <button class="btn reward" id="reviveBtn" hidden><svg class="ico"><use href="#i-play"/></svg><span>Watch ad to revive</span><i class="spin" aria-hidden="true"></i></button>
       <button class="btn primary" id="againBtn"><svg class="ico"><use href="#i-restart"/></svg>Play again</button>
       <button class="btn primary" id="rematchBtn" hidden><svg class="ico"><use href="#i-restart"/></svg><span>Rematch</span></button>
       <button class="btn" id="overMenuBtn"><svg class="ico"><use href="#i-home"/></svg>Menu</button>
@@ -331,6 +335,7 @@
     <h3 class="sec-title">Appearance</h3>
     <div class="set-card">
       <div class="row"><div class="lbl">Accent colour<small>Buttons, highlights and the streak meter</small></div><div class="swatches" id="themes" role="group" aria-label="Accent colour"></div></div>
+      <div class="row"><div class="lbl">Board background<small id="boardBgNote"></small></div><button class="btn sm" id="boardBgBtn" aria-label="Board background">Auto</button></div>
       <div class="row"><div class="lbl">Block skin<small id="skinNote"></small></div><button class="btn sm" id="setSkinBtn">Change</button></div>
     </div>
 

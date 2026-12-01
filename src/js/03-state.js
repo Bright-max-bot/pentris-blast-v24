@@ -2,7 +2,7 @@
 /* ==========================================================================
    Persistent state: settings, progress, best score
    ========================================================================== */
-const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 2 });
+const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 2, board: 'auto' });
 /** Difficulty profiles are bands of one continuous 0..1 level, so difficulty can only drift, never jump. */
 const PROFILES = Object.freeze([
   { id: 'beginner',     name: 'Beginner',     lo: 0,   hi: 0.2 },

@@ -1,0 +1,36 @@
+/*# 16-board-bg.css - animated board backgrounds (transform / opacity only) */
+#boardBg { grid-area: board; border-radius: 10px; background: #12151b; overflow: hidden; position: relative; pointer-events: none; z-index: 0;
+           box-shadow: 0 0 0 1px var(--line), 0 14px 34px rgba(0,0,0,.5); contain: strict; }
+#board { position: relative; z-index: 1; }
+#board.hasbg { background: transparent; box-shadow: none; }
+#boardBg::before, #boardBg::after { content: ""; position: absolute; inset: -50%; opacity: 0; transition: opacity .5s; will-change: transform; }
+#boardBg[data-bg]::before, #boardBg[data-bg]::after { opacity: 1; }
+
+/* aurora: two slow colour curtains */
+#boardBg[data-bg="aurora"] { background: #0a1220; }
+#boardBg[data-bg="aurora"]::before { background: radial-gradient(40% 30% at 30% 40%, rgba(60,255,170,.28), transparent 70%), radial-gradient(35% 28% at 70% 60%, rgba(120,90,255,.26), transparent 70%); animation: bgDrift 16s ease-in-out infinite alternate; }
+#boardBg[data-bg="aurora"]::after { background: radial-gradient(30% 22% at 60% 30%, rgba(90,200,255,.22), transparent 70%); animation: bgDrift 23s ease-in-out infinite alternate-reverse; }
+/* stars: two tiled star layers drifting at different speeds */
+#boardBg[data-bg="stars"] { background: #070a18; }
+#boardBg[data-bg="stars"]::before { background-image: radial-gradient(1.6px 1.6px at 20px 30px, #fff, transparent), radial-gradient(1.2px 1.2px at 90px 80px, #cfe0ff, transparent), radial-gradient(1.4px 1.4px at 150px 20px, #fff, transparent); background-size: 180px 120px; animation: bgDriftX 90s linear infinite, bgTwinkle 4s ease-in-out infinite alternate; }
+#boardBg[data-bg="stars"]::after { --dx: -260px; --dy: -180px; background-image: radial-gradient(1px 1px at 40px 60px, #b9a6ff, transparent), radial-gradient(1px 1px at 120px 100px, #fff, transparent); background-size: 130px 90px; animation: bgDriftX 55s linear infinite reverse, bgTwinkle 6s ease-in-out infinite alternate-reverse; }
+/* embers: warm sparks rising */
+#boardBg[data-bg="embers"] { background: linear-gradient(180deg, #14100f, #24120a); }
+#boardBg[data-bg="embers"]::before { background-image: radial-gradient(2px 2px at 30px 40px, #ffb347, transparent), radial-gradient(1.6px 1.6px at 100px 90px, #ff6a2a, transparent), radial-gradient(1.4px 1.4px at 160px 20px, #ffd27a, transparent); background-size: 190px 140px; animation: bgRise 14s linear infinite; }
+#boardBg[data-bg="embers"]::after { --dy: -220px; background-image: radial-gradient(1.2px 1.2px at 60px 70px, #ff8a3d, transparent), radial-gradient(1.2px 1.2px at 130px 30px, #ffc266, transparent); background-size: 150px 110px; animation: bgRise 22s linear infinite; }
+/* storm: dark clouds, distant lightning flashes */
+#boardBg[data-bg="storm"] { background: linear-gradient(180deg, #0a1030, #0b1226 60%, #070a18); }
+#boardBg[data-bg="storm"]::before { background: radial-gradient(30% 14% at 25% 25%, rgba(120,140,200,.22), transparent 70%), radial-gradient(34% 14% at 75% 40%, rgba(120,140,200,.18), transparent 70%); animation: bgDrift 20s ease-in-out infinite alternate; }
+#boardBg[data-bg="storm"]::after { inset: 0; background: radial-gradient(60% 50% at 60% 20%, rgba(190,215,255,.45), transparent 70%); opacity: 0; animation: bgFlash 7s linear infinite; }
+/* waves: slow water bands */
+#boardBg[data-bg="waves"] { background: linear-gradient(180deg, #072a38, #06202c); }
+#boardBg[data-bg="waves"]::before { --dx: -400px; --dy: 0px; background: repeating-radial-gradient(60% 18% at 30% 100%, transparent 0 22px, rgba(120,220,240,.12) 23px 25px); animation: bgDriftX 40s linear infinite; }
+#boardBg[data-bg="waves"]::after { --dx: 400px; --dy: 0px; background: repeating-radial-gradient(50% 16% at 70% 0%, transparent 0 28px, rgba(255,200,100,.08) 29px 31px); animation: bgDriftX 60s linear infinite reverse; }
+
+#boardBg.still::before, #boardBg.still::after, body.calm #boardBg::before, body.calm #boardBg::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #boardBg::before, #boardBg::after { animation: none !important; } }
+@keyframes bgDrift { from { transform: translate3d(-6%, -3%, 0); } to { transform: translate3d(6%, 4%, 0); } }
+@keyframes bgDriftX { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--dx, -180px), var(--dy, -120px), 0); } }
+@keyframes bgRise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--dy, -280px), 0); } }
+@keyframes bgTwinkle { from { opacity: .55; } to { opacity: 1; } }
+@keyframes bgFlash { 0%, 90%, 100% { opacity: 0; } 91% { opacity: .9; } 93% { opacity: .15; } 95% { opacity: .7; } 98% { opacity: 0; } }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.9.3 - Skins and board backgrounds
+- Two Legendary skins: **Stormcaller** (family `storm`: forked lightning, shock ring, rain streaks, idle shimmer, crackle/thunder sounds) and **Shogun Koi** (family `koi`: ripples, swimming koi, plucked-string sounds). Unlock challenges `s1` (x15 streak) and `s2` (150 blocks in one game without a bomb).
+- **Board background** setting (`settings.board`: auto/off/aurora/stars/embers/storm/waves, default auto = follows the skin family). A `#boardBg` div behind the transparent canvas, animated with CSS transform/opacity only; Reduce motion shows it still.
+- Not verified: how it looks or runs on a real phone; sounds were not heard.
+
+## 2.9.2 - Rewarded-ad revive
+- **Watch ad to revive** on the solo game-over card (`src/js/34-ads.js`). Uses the `@capacitor-community/admob` plugin through `Capacitor.Plugins.AdMob` when running in the Android app; in a browser it only says rewarded ads are in the Android app.
+- A revive is granted **only** by the plugin's reward event. Closing early, skipping, failing to load or show, timeouts, offline and consent problems all keep the player on the game-over card with a short message. Duplicate reward events give one revive; late events from an old ad are ignored; rapid taps make one request. One revive per run (`G.revived`), reset by a new game.
+- A revive undoes the game-over counting (stats, history, records, XP, skill), keeps board and score, clears 12 blocks like the Rescue power-up, deals pieces that fit and resets the streak grace. Solo only: no button in versus.
+- Settings in `public/ads-config.js` (`useTestAds`, `rewardedAdUnitId`). Test mode uses Google's sample unit. Production mode with an empty unit id shows "Ads are not set up yet" and never falls back to test ads. Google UMP consent is requested before the first ad.
+- `tools/setup-admob.js` installs the plugin version matching your Capacitor major (6, 7 or 8), adds the AdMob App ID to the manifest (test ID unless `--app-id`), raises minSdk to 23 and sets versionName 2.9.2 / versionCode 20902. Signing is not touched. See docs/ADMOB.md.
+- Not verified: real ads. Tested with a fake plugin in a desktop browser only; no Android build, device, real AdMob unit or consent form was run.
+
 ## 2.9.1 - Personal bests and game feel
 - **Records (solo only)**: `prog.rec` inside the existing save (no new storage key): score, combo, lines, bombs, lightning, longest run (seconds) and a 10-entry high-score history `{t, s, p}` newest first. Saved through the normal save path, merged across tabs with max/union, included in backup export/import and reset with Statistics. Old saves load fine (score record starts at the saved best).
 - **Detection**: runs once per finished solo game (inside the existing `countGame` guard). A record needs a strictly higher value, a tie does not count, zero never counts, the first ever score is shown as "First record set" without a made-up comparison. The previous record is the best as it was when the run began (`bestAtStart`, kept in the saved session).

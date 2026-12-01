@@ -29,7 +29,7 @@ function layout() {
   view.cell = view.size / N;
   document.querySelectorAll('.fit').forEach(e => { e.style.width = panelW + 'px'; });
   view.slots.forEach(s => { s.style.height = slotH + 'px'; });
-  view.board.style.width = view.board.style.height = view.size + 'px';
+  view.board.style.width = view.board.style.height = view.size + 'px'; sizeBoardBg();
   view.board.width = view.board.height = Math.round(view.size * view.dpr);
   bctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   // cached empty-board background

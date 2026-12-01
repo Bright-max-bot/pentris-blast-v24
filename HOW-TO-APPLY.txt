@@ -1,8 +1,13 @@
-Pentris Blast 2.9.1 update
+Pentris Blast 2.9.3 update
 1. Unzip this over your project folder (replace files when asked).
 2. In cmd, inside the project folder:
      git add -A
-     git commit -m "2.9.1 personal bests and game feel"
+     git commit -m "2.9.3 skins and backgrounds"
      git push
 3. Vercel rebuilds automatically (npm run build -> dist). Players see the "new version" bar.
 Do not delete your vercel.json or .well-known/assetlinks.json.
+
+Android (AdMob): read docs/ADMOB.md. In short, in your Capacitor project folder:
+  node tools\setup-admob.js        (installs the plugin matching your Capacitor, sets the TEST App ID)
+  npm run build ; npx cap sync android
+  cd android ; .\gradlew.bat assembleRelease

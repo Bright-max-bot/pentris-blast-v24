@@ -538,6 +538,29 @@ const SKIN_PAINTERS = {
     g.beginPath(); g.arc(cx, cy, s * 0.07, 0, 7); g.fillStyle = '#c8ffd9'; g.fill();
     g.fillStyle = '#aebdc4'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
   },
+  /** Stormcaller (Legendary): a thundercloud tile with a forked bolt and a charged rim. */
+  stormcaller(g, s, c) {
+    const r = s * 0.16; roundRect(g, 1, 1, s - 2, s - 2, r);
+    const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#1b2a55'); gr.addColorStop(0.6, '#0d1432'); gr.addColorStop(1, '#070a1c'); g.fillStyle = gr; g.fill();
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, r); g.clip();
+    g.fillStyle = 'rgba(150,170,230,.28)'; [[0.25, 0.22, 0.2], [0.55, 0.16, 0.24], [0.8, 0.26, 0.18]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * q[2], 0, 7); g.fill(); });
+    g.strokeStyle = 'rgba(160,200,255,.35)'; g.lineWidth = Math.max(1, s * 0.02); g.beginPath(); for (let i = 0; i < 5; i++) { const x = s * (0.1 + i * 0.2); g.moveTo(x, s * 0.72); g.lineTo(x - s * 0.06, s * 0.92); } g.stroke();
+    g.restore();
+    const bolt = () => { g.beginPath(); g.moveTo(s * 0.58, s * 0.14); g.lineTo(s * 0.34, s * 0.54); g.lineTo(s * 0.5, s * 0.54); g.lineTo(s * 0.4, s * 0.88); g.lineTo(s * 0.7, s * 0.44); g.lineTo(s * 0.53, s * 0.44); g.closePath(); };
+    g.save(); g.shadowColor = '#7fd4ff'; g.shadowBlur = s * 0.2; bolt(); g.fillStyle = '#fff6b0'; g.fill(); g.restore();
+    bolt(); g.fillStyle = '#ffffff'; g.fill();
+    g.strokeStyle = '#7fd4ff'; g.lineWidth = Math.max(1.5, s * 0.05); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  },
+  /** Shogun Koi (Legendary): dark lacquer with gold rim, ripples and a koi. */
+  koi(g, s, c) {
+    const r = s * 0.16; roundRect(g, 1, 1, s - 2, s - 2, r);
+    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#0f3a4a'); gr.addColorStop(1, '#06202c'); g.fillStyle = gr; g.fill();
+    g.save(); roundRect(g, 1, 1, s - 2, s - 2, r); g.clip();
+    g.strokeStyle = 'rgba(160,230,240,.3)'; g.lineWidth = Math.max(1, s * 0.025); [0.2, 0.34, 0.48].forEach(k => { g.beginPath(); g.ellipse(s * 0.72, s * 0.3, s * k, s * k * 0.65, 0, 0, 7); g.stroke(); });
+    g.translate(s * 0.46, s * 0.58); g.rotate(-0.5); koiFish(g, s * 0.78, '#ff7a3d'); g.restore();
+    g.fillStyle = '#ffc24a'; [[0.12, 0.12], [0.88, 0.12], [0.12, 0.88], [0.88, 0.88]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
+    g.strokeStyle = '#e8b64a'; g.lineWidth = Math.max(1.5, s * 0.055); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  },
   regent(g, s, c) {
     const r = s * 0.14, base = shade('#2b3a38', 0), m = Math.max(1, s * 0.035);
     roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#52645f'); gr.addColorStop(0.5, '#2c3a38'); gr.addColorStop(1, '#161f1f'); g.fillStyle = gr; g.fill();
@@ -550,6 +573,12 @@ const SKIN_PAINTERS = {
     g.beginPath(); g.moveTo(cx, cy - d * 0.45); g.lineTo(cx + d * 0.45, cy); g.lineTo(cx, cy + d * 0.45); g.lineTo(cx - d * 0.45, cy); g.closePath(); g.fillStyle = '#b6ffd0'; g.fill();
   },
 };
+/** A small koi seen from above, nose to the right, centred on the origin and about s long. Shared by the Shogun Koi tile and its clear animation. */
+function koiFish(g, s, col) {
+  g.fillStyle = col; g.beginPath(); g.moveTo(s * 0.5, 0); g.quadraticCurveTo(s * 0.2, -s * 0.22, -s * 0.2, -s * 0.07); g.lineTo(-s * 0.5, -s * 0.2); g.quadraticCurveTo(-s * 0.38, 0, -s * 0.5, s * 0.2); g.lineTo(-s * 0.2, s * 0.07); g.quadraticCurveTo(s * 0.2, s * 0.22, s * 0.5, 0); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(s * 0.02, 0, s * 0.14, s * 0.07, 0, 0, 6.3); g.fill();
+  g.fillStyle = '#1a0f0a'; g.beginPath(); g.arc(s * 0.33, -s * 0.05, s * 0.025, 0, 7); g.arc(s * 0.33, s * 0.05, s * 0.025, 0, 7); g.fill();
+}
 function paintSkin(id, g, s, c) { (SKIN_PAINTERS[id] || SKIN_PAINTERS.classic)(g, s, c); }
 function paintBomb(g, s, fx) {
   const acc = fx && fx.c ? fx.c[0] : '#e8604c', spark = fx && fx.c ? (fx.c[1] || '#f2b441') : '#f2b441';      // the bomb takes the skin's accent colours

@@ -50,7 +50,7 @@ with sync_playwright() as p:
     pg.screenshot(path='m29_menu2.png')
     pg.click('#mSkinBtn') if pg.query_selector('#mSkinBtn') else None; pg.wait_for_timeout(500)
     n=pg.evaluate("document.querySelectorAll('#skinList .skin').length"); heads=pg.evaluate("[...document.querySelectorAll('.skin-head')].map(h=>h.innerText.replace(/\\n/g,' '))"); print(n,heads)
-    ok('43 skins in 5 rarity groups', n==44 and len(heads)==5, heads)
+    ok('43 skins in 5 rarity groups', n==46 and len(heads)==5, heads)
     pg.evaluate("()=>{const l=document.getElementById('skinList'); l.style.maxHeight='none'; l.parentElement.style.maxHeight='none'; l.parentElement.style.overflow='visible'}"); pg.set_viewport_size({'width':420,'height':6600}); pg.wait_for_timeout(300); pg.screenshot(path='m29_skins.png',full_page=True)
     print('errors',errs); ok('no page errors',not errs,errs); b.close()
 print('ALL PASSED' if all(R) else 'FAILURES %d'%R.count(False))

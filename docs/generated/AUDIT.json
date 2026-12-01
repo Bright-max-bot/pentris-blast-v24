@@ -219,6 +219,7 @@
     "catShades",
     "catNose",
     "catWhiskers",
+    "koiFish",
     "paintSkin",
     "paintBomb",
     "paintBadge",
@@ -348,6 +349,19 @@
     "fxN",
     "SIG",
     "IDLE_FAMS"
+   ],
+   "classes": []
+  },
+  "14a-board-bg": {
+   "functions": [
+    "boardBgKind",
+    "applyBoardBg",
+    "sizeBoardBg",
+    "cycleBoardBg"
+   ],
+   "vars": [
+    "BOARD_BGS",
+    "BG_AUTO"
    ],
    "classes": []
   },
@@ -729,6 +743,33 @@
     "updSkip"
    ],
    "classes": []
+  },
+  "34-ads": {
+   "functions": [
+    "adPlugin",
+    "adMsg",
+    "adUi",
+    "adClean",
+    "adCancel",
+    "adFail",
+    "adFinish",
+    "adEnsureInit",
+    "watchAdToRevive",
+    "reviveCapture",
+    "reviveRun"
+   ],
+   "vars": [
+    "ADS_TEST",
+    "ADS_TIMEOUT_MS",
+    "ADS_SHOW_WATCHDOG_MS",
+    "ADS_REWARD_GRACE_MS",
+    "ADS_MSG",
+    "adRev",
+    "reviveSnap",
+    "adCfg",
+    "reviveOffered"
+   ],
+   "classes": []
   }
  },
  "dependencies": {
@@ -754,7 +795,7 @@
    "08-audio(1)"
   ],
   "06-challenges": [
-   "11-game-state-hud(21)",
+   "11-game-state-hud(22)",
    "04-storage(10)",
    "02-utils(4)",
    "08-audio(2)",
@@ -822,16 +863,24 @@
    "12-scoring(1)"
   ],
   "14-skin-identity": [
-   "02-utils(30)",
+   "02-utils(38)",
    "01-config(7)",
-   "10-sprites-skin-painters(6)",
+   "10-sprites-skin-painters(7)",
    "09-board-dealer(6)",
    "13-board-render-effects(4)",
    "11-game-state-hud(4)",
    "04-storage(3)"
   ],
+  "14a-board-bg": [
+   "04-storage(10)",
+   "02-utils(5)",
+   "10-sprites-skin-painters(2)",
+   "14-skin-identity(1)",
+   "13-board-render-effects(1)",
+   "28-dialogs(1)"
+  ],
   "15-sound-identity": [
-   "01-config(42)",
+   "01-config(47)",
    "08-audio(9)",
    "14-skin-identity(2)"
   ],
@@ -878,6 +927,7 @@
    "20-powerups(15)",
    "25-match(7)",
    "12-scoring(4)",
+   "34-ads(4)",
    "14-skin-identity(3)",
    "05-skins-tasks(2)",
    "24-net-events(2)",
@@ -921,6 +971,7 @@
    "11-game-state-hud(4)",
    "01-config(3)",
    "02-utils(1)",
+   "14a-board-bg(1)",
    "25-match(1)",
    "04-storage(1)"
   ],
@@ -981,6 +1032,7 @@
    "06-challenges(3)",
    "08-audio(3)",
    "25-match(2)",
+   "34-ads(2)",
    "13-board-render-effects(2)",
    "28-dialogs(2)",
    "29-logo-save-about(2)",
@@ -997,6 +1049,7 @@
    "16-skin-preview(8)",
    "27-screens(5)",
    "03-state(5)",
+   "14a-board-bg(3)",
    "13-board-render-effects(3)",
    "10-sprites-skin-painters(2)",
    "09-board-dealer(2)",
@@ -1012,6 +1065,7 @@
    "01-config(3)",
    "08-audio(2)",
    "11-game-state-hud(2)",
+   "14a-board-bg(1)",
    "28-dialogs(1)",
    "22-layout(1)",
    "19-game-flow(1)",
@@ -1053,10 +1107,25 @@
    "11-game-state-hud(1)",
    "01-config(1)",
    "04-storage(1)"
+  ],
+  "34-ads": [
+   "09-board-dealer(12)",
+   "04-storage(11)",
+   "11-game-state-hud(10)",
+   "06-challenges(7)",
+   "02-utils(6)",
+   "10-sprites-skin-painters(6)",
+   "01-config(5)",
+   "13-board-render-effects(5)",
+   "08-audio(3)",
+   "23-net-core(2)",
+   "19-game-flow(2)",
+   "20-powerups(2)",
+   "18-special-blocks(1)"
   ]
  },
- "domIdsDefinedInTemplate": 231,
- "domIdsReferenced": 174,
+ "domIdsDefinedInTemplate": 236,
+ "domIdsReferenced": 179,
  "domIdsReferencedButNotStatic": [],
  "storage": [
   "key",
@@ -1127,6 +1196,7 @@
   "12-scoring": 0,
   "13-board-render-effects": 0,
   "14-skin-identity": 0,
+  "14a-board-bg": 1,
   "15-sound-identity": 2,
   "16-skin-preview": 2,
   "17-number-tiles": 0,
@@ -1145,7 +1215,8 @@
   "30-boot": 0,
   "31-dev-console": 0,
   "32-init": 2,
-  "33-update": 3
+  "33-update": 3,
+  "34-ads": 2
  },
  "timers": {
   "01-config": {
@@ -1214,6 +1285,11 @@
    "raf": 1
   },
   "14-skin-identity": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "14a-board-bg": {
    "setTimeout": 0,
    "setInterval": 0,
    "raf": 0
@@ -1311,6 +1387,11 @@
   "33-update": {
    "setTimeout": 3,
    "setInterval": 1,
+   "raf": 0
+  },
+  "34-ads": {
+   "setTimeout": 3,
+   "setInterval": 0,
    "raf": 0
   }
  }

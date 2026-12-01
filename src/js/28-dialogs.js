@@ -1,6 +1,6 @@
 //# 28-dialogs.js - Skins, challenges, statistics and settings dialogs
 /* ---------- skins dialog ---------- */
-function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); setGlow(streakTier(combo)); }
+function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); applyBoardBg(); setGlow(streakTier(combo)); }
 /** Unlock requirement of a skin: either a stat target or a challenge reward. */
 function skinReq(sk) {
   if (sk.chal) { const c = CH[sk.chal]; return { task: TIERS[c.tier] + ' challenge: ' + c.goal, cur: chalProgress(c), need: c.need }; }
@@ -108,6 +108,7 @@ $('statReset').onclick = () => {
 
 /* ---------- settings dialog ---------- */
 function syncSettingsUi() {
+  applyBoardBg();
   document.querySelectorAll('.switch').forEach(sw => sw.setAttribute('aria-checked', String(!!settings[sw.dataset.k])));
   const setRange = (el, v) => { el.value = Math.round(v * 100); el.style.setProperty('--p', Math.round(v * 100) + '%'); };
   setRange($('vol'), settings.volume); setRange($('sfxVol'), settings.sfxVol);
@@ -130,7 +131,7 @@ let savedTimer = 0;
 /** Small confirmation in the settings header after every change. */
 function flashSaved() { const e = $('setSaved'); e.classList.add('on'); clearTimeout(savedTimer); savedTimer = setTimeout(() => e.classList.remove('on'), 1300); }
 document.querySelectorAll('.switch').forEach(sw => sw.addEventListener('click', () => {
-  const k = sw.dataset.k; settings[k] = !settings[k]; saveSettings(); flashSaved();
+  const k = sw.dataset.k; settings[k] = !settings[k]; applyBoardBg(); saveSettings(); flashSaved();
   if (k === 'shake' && settings.shake) { const r = sw.closest('.row'); r.classList.remove('shaking'); void r.offsetWidth; r.classList.add('shaking'); }
   if (k === 'music') { initAudio(); if (settings.music) { if (state === 'play') startMusic(); } else stopMusic(); }
   if (k === 'sfx') { initAudio(); if (settings.sfx) setTimeout(sfx.pick, 50); }
