@@ -3,6 +3,7 @@
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.9.4', t: 'New main menu', items: ['Redesigned main menu: a big card for your equipped skin with its rarity badge, level and XP bar (Legendary and Mythic skins glow and shine)', 'Multiplayer, Challenges and Skins are now three tiles; Challenges shows how many you have completed', 'A stats strip with your best score, best combo and games played opens Statistics', 'Bigger glowing Play button and a twinkling night sky'] },
   { v: '2.9.3', t: 'Skins and backgrounds', items: ['Two new Legendary skins: Stormcaller (lightning strikes and rain on every clear) and Shogun Koi (water ripples and swimming koi), each with its own look, clear animation, particles and sound set', 'Unlock Stormcaller with a x15 streak and Shogun Koi with 150 blocks in one game without a bomb', 'Animated board backgrounds: Aurora, Stars, Embers, Storm and Waves, or Auto to match your skin (Settings > Board background). Reduce motion keeps them still'] },
   { v: '2.9.2', t: 'Revive', items: ['Watch an ad to revive: after a solo game over, the Android app can offer one revive per game. You get it only after the ad finishes and the reward is confirmed; closing or skipping early gives nothing', 'Your score and board are kept, some blocks are cleared and new pieces that fit are dealt'] },
   { v: '2.9.1', t: 'Personal bests', items: ['Personal records for solo play: high score, best combo, most lines, bombs, lightning and longest run, with a high-score history, in Statistics', 'A NEW PB tag appears in the game once you pass your previous best', 'The game-over screen shows the previous best, the improvement, survival time, bomb and lightning blocks and any records you broke', 'Game feel: bigger combo milestones that fire once per streak, bomb blasts light up the cells they hit, score milestone notes, a small nudge when a piece does not fit'] },
@@ -49,12 +50,13 @@ function showMenu() {
   const paused = state === 'paused';
   $('playLabel').textContent = paused ? 'Continue' : 'Play';
   $('newBtn').hidden = !paused;
-  $('mBest').textContent = best; 
+  $('mBest').textContent = best.toLocaleString('en-US'); $('mCombo').textContent = 'x' + (prog.rec ? prog.rec.combo : 0); $('mGames').textContent = (prog.stats.games || 0).toLocaleString('en-US');
+  const done = CHALLENGES.filter(c => prog.chal[c.id]).length; $('chBadge').textContent = done + '/' + CHALLENGES.length;
   const li = levelInfo(prog.xp);
   $('pfLv').textContent = 'Lv ' + li.lv; $('pfName').textContent = playerName();
-  $('pfXpTxt').textContent = li.cur + ' / ' + li.need + ' XP'; $('pfSkinName').textContent = SKINS.find(k => k.id === skin).name + ' skin';
-  $('pfXp').style.width = (li.cur / li.need * 100) + '%'; $('pfDiff').textContent = 'Difficulty: ' + diffName();
-  const pg = $('pfSkin').getContext('2d'); pg.clearRect(0, 0, 108, 108);
+  $('pfXpTxt').textContent = li.cur + ' / ' + li.need + ' XP'; { const sk = SKINS.find(k => k.id === skin), r = skinRarity(sk); $('pfSkinName').textContent = sk.name; $('pfRar').textContent = RARITIES[r]; $('pcard').dataset.rar = r; }
+  $('pfXp').style.width = (li.cur / li.need * 100) + '%'; $('pfDiff').textContent = '';
+  const pg = $('pfSkin').getContext('2d'); pg.clearRect(0, 0, 108, 108); pg.fillStyle = 'rgba(8,10,40,.4)'; roundRect(pg, 0, 0, 108, 108, 18); pg.fill();
   ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => { pg.save(); pg.translate(4 + (i % 2) * 50, 4 + (i >> 1) * 50); paintSkin(skin, pg, 50, col); pg.restore(); });
   renderGoal();
   $('menu').hidden = false; fitMenu(); requestAnimationFrame(fitMenu);

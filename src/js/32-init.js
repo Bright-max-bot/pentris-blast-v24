@@ -1,5 +1,5 @@
 //# 32-init.js - Init: version labels, save load, rAF start, lifecycle listeners
-$('mFoot').textContent = 'v' + APP.version; $('setVer').textContent = 'Pentris Blast v' + APP.version; $('changeBox').innerHTML = changelogHtml(3);
+$('mFoot').innerHTML = 'Developed by Kian of PixelStudio<br>v' + APP.version; $('setVer').textContent = 'Pentris Blast v' + APP.version; $('changeBox').innerHTML = changelogHtml(3);
 grantEarned(true); buildLogo(); buildDrift(); applyLook(); layout(); updateHud(); syncSettingsUi(); showMenu();
 requestAnimationFrame(frame);
 warmTurnCredentials();

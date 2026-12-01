@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.4 - New main menu
+- Menu redesign (`src/css/17-menu-v294.css`, template, `showMenu()`): equipped-skin hero card with rarity badge, level/XP and sheen for rarity 3-4; Multiplayer/Challenges/Skins tiles (Challenges badge = completed/total); stats strip (best, best combo, games) = the Stats button; bigger Play button; star layer.
+- All previous element ids kept. The daily-streak chip and a 'new' badge from the concept image were left out: they need new saved data.
+- Stormcaller and Shogun Koi challenges are now tier 4, so they really are Legendary (they were Mythic by mistake in 2.9.3).
+- Not verified on a real phone.
+
 ## 2.9.3 - Skins and board backgrounds
 - Two Legendary skins: **Stormcaller** (family `storm`: forked lightning, shock ring, rain streaks, idle shimmer, crackle/thunder sounds) and **Shogun Koi** (family `koi`: ripples, swimming koi, plucked-string sounds). Unlock challenges `s1` (x15 streak) and `s2` (150 blocks in one game without a bomb).
 - **Board background** setting (`settings.board`: auto/off/aurora/stars/embers/storm/waves, default auto = follows the skin family). A `#boardBg` div behind the transparent canvas, animated with CSS transform/opacity only; Reduce motion shows it still.

@@ -58,8 +58,8 @@ const CHALLENGES = [
   { id: 'k1', tier: 4, title: 'Legendary meme', goal: 'Reach a x10 streak', need: 10, val: () => gameBestCombo, reward: 'megacat' },
   { id: 'd1', tier: 5, title: 'Iron will', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
   { id: 'd2', tier: 5, title: 'Iron and sorcery', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
-  { id: 's1', tier: 5, title: 'Eye of the storm', goal: 'Reach a x15 streak', need: 15, val: () => gameBestCombo, reward: 'stormcaller' },
-  { id: 's2', tier: 5, title: 'Still waters', goal: 'Place 150 blocks in one game without a bomb', need: 150, val: () => G.bombs ? 0 : G.moves, reward: 'koi' },
+  { id: 's1', tier: 4, title: 'Eye of the storm', goal: 'Reach a x15 streak', need: 15, val: () => gameBestCombo, reward: 'stormcaller' },
+  { id: 's2', tier: 4, title: 'Still waters', goal: 'Place 150 blocks in one game without a bomb', need: 150, val: () => G.bombs ? 0 : G.moves, reward: 'koi' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 20000 points without using a bomb',          need: 20000, val: () => G.bombs ? 0 : score }
 ];
 const CH = Object.fromEntries(CHALLENGES.map(c => [c.id, c]));

@@ -28,8 +28,6 @@
 .wm-b { display: block; margin-top: 6px; font-size: clamp(26px, 8vw, 34px); letter-spacing: .1em; color: #bff4ff; font-style: italic;
         text-shadow: -2px -2px 0 #0b3f7a, 2px -2px 0 #0b3f7a, -2px 2px 0 #0b3f7a, 2px 2px 0 #0b3f7a, 0 3px 0 #0b3f7a, 0 4px 0 #0b3f7a, 0 5px 0 #0b3f7a, 0 6px 0 #0b3f7a, 0 11px 10px rgba(0, 0, 0, .3); }
 
-.pcard { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; margin: 6px 0 20px; padding: 10px 14px 10px 10px; text-align: left;
-         background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .2); border-radius: 18px; }
 .pcard canvas { width: 52px; height: 52px; background: rgba(8, 10, 40, .35); border-radius: 12px; }
 .pf-main { min-width: 0; }
 .pf-top { display: flex; align-items: baseline; gap: 8px; }
@@ -38,7 +36,6 @@
 .xp { height: 6px; margin: 7px 0 5px; background: rgba(8, 10, 40, .4); border-radius: 3px; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd36b, #ff9f3a); border-radius: 3px; transition: width .6s cubic-bezier(.2, .9, .3, 1); }
 .pf-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: rgba(255, 255, 255, .75); }
-#pfSkinName, #pfDiff { display: none; }
 .pf-best { text-align: center; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .22); }
 .pf-best .eyebrow { font-size: 10px; color: rgba(255, 255, 255, .7); }
 .pf-best b { display: block; font: 800 20px/1.15 var(--mono); color: #fff; }

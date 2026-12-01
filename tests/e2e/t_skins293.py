@@ -6,7 +6,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg=b.new_page(viewport={'width':400,'height':860},device_scale_factor=1)
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' and 'Failed to load' not in m.text else None)
     pg.goto('http://localhost:8790/t.html'); pg.wait_for_function("!document.getElementById('playBtn').disabled"); pg.wait_for_timeout(400)
-    ok('both new skins exist and are Legendary', pg.evaluate("['stormcaller','koi'].every(id=>{const t=window.__t;const s=t.SKINS.find(k=>k.id===id);return s&&t.skinRarity(s)===4})"))
+    ok('both new skins exist and are Legendary', pg.evaluate("['stormcaller','koi'].every(id=>{const t=window.__t;const s=t.SKINS.find(k=>k.id===id);return s&&t.skinRarity(s)===3})"))
     pg.evaluate("window.__t.startGame()"); pg.wait_for_timeout(400)
     dom=pg.evaluate("window.__t.SHAPES.findIndex(s => s.n === 2 && s.cells.every(c => c[1] === 0))")
     for sk,ov in (('stormcaller','storm'),('koi','ripple')):

@@ -111,14 +111,15 @@
         <span class="wm-b" aria-hidden="true">BLAST</span>
       </h1>
     </div>
-    <div class="pcard">
-      <canvas id="pfSkin" width="108" height="108" aria-hidden="true"></canvas>
+    <div class="pcard" id="pcard" data-rar="0">
       <div class="pf-main">
-        <div class="pf-top"><strong id="pfName">Player</strong><span id="pfLv">Lv 1</span></div>
+        <span class="rarbadge" id="pfRar">Common</span>
+        <strong class="pc-skin" id="pfSkinName">Classic</strong>
+        <div class="pf-top"><span id="pfName">Player</span><span id="pfLv">Lv 1</span></div>
         <div class="xp" role="progressbar" aria-label="XP progress"><i id="pfXp"></i></div>
-        <div class="pf-sub"><span id="pfXpTxt"></span><span id="pfSkinName"></span><span id="pfDiff"></span></div>
+        <div class="pf-sub"><span id="pfXpTxt"></span><span id="pfDiff" hidden></span></div>
       </div>
-      <div class="pf-best"><span class="eyebrow">Best</span><b id="mBest">0</b></div>
+      <canvas id="pfSkin" width="108" height="108" aria-hidden="true"></canvas>
     </div>
     <button class="goal" id="goalCard" type="button" aria-label="Next skin goal">
       <canvas id="goalSkin" width="104" height="104" aria-hidden="true"></canvas>
@@ -127,12 +128,14 @@
     </button>
     <button class="cbtn play" id="playBtn" aria-label="Play"><svg class="ico"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
     <button class="link" id="newBtn" hidden><svg class="ico"><use href="#i-restart"/></svg>New game</button>
-    <button class="cbtn vs" id="mVsBtn"><svg class="ico"><use href="#i-users"/></svg>Multiplayer</button>
-    <button class="cbtn ch" id="mChalBtn"><svg class="ico"><use href="#i-trophy"/></svg>Challenges</button>
-    <div class="duo">
-      <button class="cbtn sk" id="mSkinBtn"><svg class="ico"><use href="#i-skins"/></svg>Skins</button>
-      <button class="cbtn st" id="mStatBtn"><svg class="ico"><use href="#i-chart"/></svg>Stats</button>
+    <div class="tiles">
+      <button class="cbtn tile vs" id="mVsBtn"><svg class="ico"><use href="#i-users"/></svg><span>Multiplayer</span></button>
+      <button class="cbtn tile ch" id="mChalBtn"><svg class="ico"><use href="#i-trophy"/></svg><span>Challenges</span><em class="tbadge" id="chBadge"></em></button>
+      <button class="cbtn tile sk" id="mSkinBtn"><svg class="ico"><use href="#i-skins"/></svg><span>Skins</span></button>
     </div>
+    <button class="sstrip" id="mStatBtn" type="button" aria-label="Statistics">
+      <span><small>Best</small><b id="mBest">0</b></span><span><small>Best combo</small><b id="mCombo">0</b></span><span><small>Games</small><b id="mGames">0</b></span>
+    </button>
   </div>
   <div class="menu-foot" id="mFoot"></div>
 </section>

@@ -1022,21 +1022,20 @@
    "19-game-flow(1)"
   ],
   "27-screens": [
-   "02-utils(33)",
-   "04-storage(7)",
+   "02-utils(38)",
+   "04-storage(11)",
    "11-game-state-hud(7)",
+   "05-skins-tasks(6)",
+   "10-sprites-skin-painters(5)",
+   "06-challenges(5)",
    "19-game-flow(5)",
-   "10-sprites-skin-painters(4)",
    "23-net-core(4)",
-   "05-skins-tasks(4)",
-   "06-challenges(3)",
    "08-audio(3)",
    "25-match(2)",
    "34-ads(2)",
    "13-board-render-effects(2)",
    "28-dialogs(2)",
-   "29-logo-save-about(2)",
-   "09-board-dealer(1)"
+   "29-logo-save-about(2)"
   ],
   "28-dialogs": [
    "04-storage(66)",
@@ -1124,8 +1123,8 @@
    "18-special-blocks(1)"
   ]
  },
- "domIdsDefinedInTemplate": 236,
- "domIdsReferenced": 179,
+ "domIdsDefinedInTemplate": 241,
+ "domIdsReferenced": 184,
  "domIdsReferencedButNotStatic": [],
  "storage": [
   "key",

@@ -4,8 +4,8 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 
 ## Summary
 
-- Parts: 35 JavaScript, 16 CSS
-- DOM ids defined in the template: 236; referenced from code: 179
+- Parts: 35 JavaScript, 17 CSS
+- DOM ids defined in the template: 241; referenced from code: 184
 - Referenced but not defined in the static template (created dynamically or missing): none
 - Inline `on*=` handlers in the template: 0
 - Globals exposed on `window`: PB
@@ -89,7 +89,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 - **24-net-events** -> 23-net-core(127), 01-config(22), 25-match(11), 02-utils(6), 11-game-state-hud(4), 18-special-blocks(4), 09-board-dealer(1)
 - **25-match** -> 23-net-core(79), 02-utils(40), 01-config(18), 11-game-state-hud(15), 08-audio(8), 13-board-render-effects(6), 24-net-events(5), 10-sprites-skin-painters(5), 19-game-flow(4), 18-special-blocks(4), 27-screens(2), 04-storage(2), 05-skins-tasks(1), 22-layout(1)
 - **26-matchmaking** -> 23-net-core(31), 25-match(27), 02-utils(27), 13-board-render-effects(5), 24-net-events(4), 08-audio(3), 04-storage(3), 27-screens(2), 19-game-flow(1)
-- **27-screens** -> 02-utils(33), 04-storage(7), 11-game-state-hud(7), 19-game-flow(5), 10-sprites-skin-painters(4), 23-net-core(4), 05-skins-tasks(4), 06-challenges(3), 08-audio(3), 25-match(2), 34-ads(2), 13-board-render-effects(2), 28-dialogs(2), 29-logo-save-about(2), 09-board-dealer(1)
+- **27-screens** -> 02-utils(38), 04-storage(11), 11-game-state-hud(7), 05-skins-tasks(6), 10-sprites-skin-painters(5), 06-challenges(5), 19-game-flow(5), 23-net-core(4), 08-audio(3), 25-match(2), 34-ads(2), 13-board-render-effects(2), 28-dialogs(2), 29-logo-save-about(2)
 - **28-dialogs** -> 04-storage(66), 02-utils(41), 08-audio(15), 23-net-core(13), 05-skins-tasks(11), 11-game-state-hud(10), 06-challenges(8), 16-skin-preview(8), 27-screens(5), 03-state(5), 14a-board-bg(3), 13-board-render-effects(3), 10-sprites-skin-painters(2), 09-board-dealer(2), 29-logo-save-about(2), 22-layout(1)
 - **29-logo-save-about** -> 04-storage(44), 02-utils(28), 13-board-render-effects(10), 03-state(5), 27-screens(5), 01-config(3), 08-audio(2), 11-game-state-hud(2), 14a-board-bg(1), 28-dialogs(1), 22-layout(1), 19-game-flow(1), 05-skins-tasks(1)
 - **30-boot** -> 09-board-dealer(3), 11-game-state-hud(2), 20-powerups(1)

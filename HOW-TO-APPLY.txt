@@ -1,8 +1,8 @@
-Pentris Blast 2.9.3 update
+Pentris Blast 2.9.4 update
 1. Unzip this over your project folder (replace files when asked).
 2. In cmd, inside the project folder:
      git add -A
-     git commit -m "2.9.3 skins and backgrounds"
+     git commit -m "2.9.4 new main menu"
      git push
 3. Vercel rebuilds automatically (npm run build -> dist). Players see the "new version" bar.
 Do not delete your vercel.json or .well-known/assetlinks.json.
