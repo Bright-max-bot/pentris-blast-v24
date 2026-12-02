@@ -8,6 +8,7 @@
 - The game was already dark only, so "Dark mode" is the existing look, kept as the default.
 - Rework of the two Mythic skins into original designs (same ids, same unlocks): Verdant Regent is now **Solar Oracle** (golden sun on navy, `regent`) and Iron Sorcerer is now **Crimson Hourglass** (red and gold hourglass, `sorcerer`). New colours (`SKIN_FX`), words, painters, sound profiles (`SKIN_SND`) and challenge titles 'Sunrise' and 'Hourglass'.
 - New skins **Blood Moon** (`bloodmoon`, challenge `bm1` Blood oath: x25 streak) and **Solar Dial** (`solardial`, challenge `sd1` Eternal noon: 45 minutes of active play in one game). Both Mythic. Painters, `SKIN_FX`, `SKIN_SND`, families (eclipse, cosmic).
+- Logo: the animated logo and the small logo mark now use only the game's official pieces (line, square, T, L, Z) with their official colours. The old logo used pentominoes the game does not have (U, F, V and a 5-block L).
 - Not verified: a real phone (frame-rate behaviour of the budget, how Light looks on a real screen), how the new sound profiles sound (measured offline only, not heard), Material You / system accent colours (a web page cannot read them; the Skin accent is the replacement).
 
 ## 2.9.4 - New main menu

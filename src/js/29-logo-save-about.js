@@ -1,10 +1,11 @@
 //# 29-logo-save-about.js - Animated logo, save data panel, about dialog
 /* ---------- animated logo: four pentominoes slide and drop together, the board clears, repeat ---------- */
+/* Only the game's own official pieces (the shapes in 07-shapes.js, with their colours), so the logo never shows a piece players can't get. */
 const PUZZLE = [   // [colour, entry direction, cells as [col, row] on a 5 x 4 board]; order = order of arrival
-  ['#5b8def',  'L', [[0, 2], [0, 3], [1, 3], [2, 2], [2, 3]]],
-  ['#e8604c', 'R', [[3, 3], [4, 0], [4, 1], [4, 2], [4, 3]]],
-  ['#f2b441', 'T', [[0, 0], [0, 1], [1, 1], [1, 2], [2, 1]]],
-  ['#3fb59a',  'T', [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2]]]
+  ['#b07ee0', 'L', [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3]]],                 // 5-block line
+  ['#f2b441', 'R', [[0, 1], [1, 1], [0, 2], [1, 2]]],                         // 2 x 2 square
+  ['#52b7d9', 'T', [[3, 1], [2, 2], [3, 2], [4, 2]]],                         // T (4 blocks)
+  ['#8fbf5a', 'T', [[0, 0], [1, 0], [2, 0], [2, 1]]]                          // L (4 blocks)
 ];
 function buildLogo() {
   const host = $('puzzle'), step = 24;
