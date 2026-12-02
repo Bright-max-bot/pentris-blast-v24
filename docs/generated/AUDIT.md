@@ -4,14 +4,14 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 
 ## Summary
 
-- Parts: 35 JavaScript, 17 CSS
-- DOM ids defined in the template: 241; referenced from code: 184
+- Parts: 36 JavaScript, 18 CSS
+- DOM ids defined in the template: 243; referenced from code: 186
 - Referenced but not defined in the static template (created dynamically or missing): none
 - Inline `on*=` handlers in the template: 0
 - Globals exposed on `window`: PB
 - IndexedDB opens: 'pentrisBlast'
 - Storage constants: TURN_CACHE_KEY = 'pb_metered_ice_v2'
-- Storage calls: key; 'pentrisBlastDevice'; TURN_CACHE_KEY; 'pb_upd_later'
+- Storage calls: key; 'pentrisBlastDevice'; MODE_KEY; TURN_CACHE_KEY; 'pb_upd_later'
 
 ## Network message types seen per networking part
 
@@ -24,7 +24,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 
 | Part | Functions | Other top-level names | Listeners | Timers (timeout/interval/raf) |
 |---|---|---|---|---|
-| 01-config | 0 | 5 | 0 | 0/0/0 |
+| 01-config | 0 | 6 | 0 | 0/0/0 |
 | 02-utils | 1 | 7 | 0 | 0/0/0 |
 | 03-state | 0 | 5 | 0 | 0/0/0 |
 | 04-storage | 6 | 17 | 11 | 3/0/0 |
@@ -36,10 +36,11 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 | 10-sprites-skin-painters | 16 | 8 | 0 | 0/0/0 |
 | 11-game-state-hud | 6 | 30 | 0 | 1/0/0 |
 | 12-scoring | 1 | 3 | 0 | 0/0/0 |
-| 13-board-render-effects | 14 | 10 | 0 | 2/0/1 |
+| 13-board-render-effects | 16 | 11 | 0 | 2/0/1 |
 | 14-skin-identity | 6 | 13 | 0 | 0/0/0 |
 | 14a-board-bg | 4 | 2 | 1 | 0/0/0 |
-| 15-sound-identity | 3 | 8 | 2 | 0/0/0 |
+| 14b-appearance | 5 | 4 | 2 | 0/0/0 |
+| 15-sound-identity | 3 | 10 | 2 | 0/0/0 |
 | 16-skin-preview | 7 | 4 | 2 | 0/0/3 |
 | 17-number-tiles | 1 | 0 | 0 | 0/0/0 |
 | 18-special-blocks | 15 | 16 | 0 | 0/0/0 |
@@ -52,7 +53,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 | 25-match | 21 | 4 | 1 | 5/0/3 |
 | 26-matchmaking | 9 | 3 | 22 | 6/0/0 |
 | 27-screens | 8 | 4 | 13 | 2/0/2 |
-| 28-dialogs | 7 | 3 | 18 | 4/0/0 |
+| 28-dialogs | 7 | 3 | 19 | 4/0/0 |
 | 29-logo-save-about | 9 | 3 | 7 | 1/0/0 |
 | 30-boot | 0 | 0 | 0 | 0/0/0 |
 | 31-dev-console | 0 | 1 | 0 | 0/0/0 |
@@ -74,10 +75,11 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 - **10-sprites-skin-painters** -> 02-utils(3), 04-storage(3), 20-powerups(3), 18-special-blocks(2), 05-skins-tasks(1)
 - **11-game-state-hud** -> 10-sprites-skin-painters(14), 02-utils(6), 13-board-render-effects(6), 01-config(4), 04-storage(3), 05-skins-tasks(3), 06-challenges(3), 23-net-core(1), 09-board-dealer(1), 14-skin-identity(1), 18-special-blocks(1)
 - **12-scoring** -> 11-game-state-hud(8), 18-special-blocks(2)
-- **13-board-render-effects** -> 11-game-state-hud(121), 10-sprites-skin-painters(58), 01-config(22), 14-skin-identity(16), 18-special-blocks(16), 09-board-dealer(12), 04-storage(10), 08-audio(5), 20-powerups(5), 02-utils(3), 12-scoring(1)
+- **13-board-render-effects** -> 11-game-state-hud(127), 10-sprites-skin-painters(58), 01-config(53), 14-skin-identity(17), 18-special-blocks(17), 09-board-dealer(12), 04-storage(10), 08-audio(5), 20-powerups(5), 02-utils(3), 12-scoring(1)
 - **14-skin-identity** -> 02-utils(38), 01-config(7), 10-sprites-skin-painters(7), 09-board-dealer(6), 13-board-render-effects(4), 11-game-state-hud(4), 04-storage(3)
 - **14a-board-bg** -> 04-storage(10), 02-utils(5), 10-sprites-skin-painters(2), 14-skin-identity(1), 13-board-render-effects(1), 28-dialogs(1)
-- **15-sound-identity** -> 01-config(47), 08-audio(9), 14-skin-identity(2)
+- **14b-appearance** -> 04-storage(16), 02-utils(4), 03-state(3), 28-dialogs(1), 11-game-state-hud(1)
+- **15-sound-identity** -> 01-config(48), 08-audio(9), 14-skin-identity(2), 05-skins-tasks(2)
 - **16-skin-preview** -> 14-skin-identity(11), 01-config(10), 08-audio(9), 02-utils(8), 13-board-render-effects(5), 04-storage(4), 10-sprites-skin-painters(3), 05-skins-tasks(3), 28-dialogs(3), 27-screens(1)
 - **17-number-tiles** -> 01-config(3), 09-board-dealer(3), 13-board-render-effects(1)
 - **18-special-blocks** -> 01-config(29), 13-board-render-effects(22), 11-game-state-hud(16), 04-storage(15), 10-sprites-skin-painters(13), 08-audio(7), 02-utils(3), 09-board-dealer(2), 23-net-core(1)
@@ -90,8 +92,8 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 - **25-match** -> 23-net-core(79), 02-utils(40), 01-config(18), 11-game-state-hud(15), 08-audio(8), 13-board-render-effects(6), 24-net-events(5), 10-sprites-skin-painters(5), 19-game-flow(4), 18-special-blocks(4), 27-screens(2), 04-storage(2), 05-skins-tasks(1), 22-layout(1)
 - **26-matchmaking** -> 23-net-core(31), 25-match(27), 02-utils(27), 13-board-render-effects(5), 24-net-events(4), 08-audio(3), 04-storage(3), 27-screens(2), 19-game-flow(1)
 - **27-screens** -> 02-utils(38), 04-storage(11), 11-game-state-hud(7), 05-skins-tasks(6), 10-sprites-skin-painters(5), 06-challenges(5), 19-game-flow(5), 23-net-core(4), 08-audio(3), 25-match(2), 34-ads(2), 13-board-render-effects(2), 28-dialogs(2), 29-logo-save-about(2)
-- **28-dialogs** -> 04-storage(66), 02-utils(41), 08-audio(15), 23-net-core(13), 05-skins-tasks(11), 11-game-state-hud(10), 06-challenges(8), 16-skin-preview(8), 27-screens(5), 03-state(5), 14a-board-bg(3), 13-board-render-effects(3), 10-sprites-skin-painters(2), 09-board-dealer(2), 29-logo-save-about(2), 22-layout(1)
-- **29-logo-save-about** -> 04-storage(44), 02-utils(28), 13-board-render-effects(10), 03-state(5), 27-screens(5), 01-config(3), 08-audio(2), 11-game-state-hud(2), 14a-board-bg(1), 28-dialogs(1), 22-layout(1), 19-game-flow(1), 05-skins-tasks(1)
+- **28-dialogs** -> 04-storage(68), 02-utils(42), 08-audio(15), 23-net-core(13), 05-skins-tasks(11), 11-game-state-hud(10), 06-challenges(8), 16-skin-preview(8), 27-screens(5), 03-state(5), 13-board-render-effects(4), 14a-board-bg(3), 29-logo-save-about(3), 14b-appearance(2), 10-sprites-skin-painters(2), 09-board-dealer(2), 22-layout(1)
+- **29-logo-save-about** -> 04-storage(43), 02-utils(28), 13-board-render-effects(10), 27-screens(5), 03-state(3), 01-config(3), 14b-appearance(2), 08-audio(2), 11-game-state-hud(2), 14a-board-bg(1), 28-dialogs(1), 22-layout(1), 19-game-flow(1), 05-skins-tasks(1)
 - **30-boot** -> 09-board-dealer(3), 11-game-state-hud(2), 20-powerups(1)
 - **31-dev-console** -> 04-storage(39), 06-challenges(11), 05-skins-tasks(8), 11-game-state-hud(7), 28-dialogs(4), 23-net-core(3), 09-board-dealer(2), 27-screens(1)
 - **32-init** -> 04-storage(17), 02-utils(5), 29-logo-save-about(4), 23-net-core(3), 01-config(2), 27-screens(2), 05-skins-tasks(1), 22-layout(1), 11-game-state-hud(1), 28-dialogs(1), 13-board-render-effects(1), 19-game-flow(1), 24-net-events(1)
@@ -104,7 +106,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 
 Functions: -
 
-Other: `APP`, `CFG`, `KEYS`, `N`, `FULL`
+Other: `APP`, `CFG`, `PERF`, `KEYS`, `N`, `FULL`
 
 ### 02-utils
 
@@ -174,9 +176,9 @@ Other: `SC`, `linePts`, `CLEAR_NAME`
 
 ### 13-board-render-effects
 
-Functions: `perfectFx`, `comboFx`, `animateTrayIn`, `nudgeBoard`, `shakeBoard`, `drawBoard`, `frame`, `ringFx`, `boltParticle`, `burst`, `placeFx`, `drawParticle`, `twinkle`, `toast`
+Functions: `perfectFx`, `comboFx`, `animateTrayIn`, `nudgeBoard`, `shakeBoard`, `drawBoard`, `frame`, `ringFx`, `perfSet`, `perfStep`, `boltParticle`, `burst`, `placeFx`, `drawParticle`, `twinkle`, `toast`
 
-Other: `MILESTONES`, `msFired`, `calm`, `lastT`, `twT`, `idleT`, `spT`, `FX_MUL`, `floatText`, `toastTimer`
+Other: `MILESTONES`, `msFired`, `calm`, `lastT`, `twT`, `idleT`, `spT`, `FX_BASE`, `FX_MUL`, `floatText`, `toastTimer`
 
 ### 14-skin-identity
 
@@ -190,11 +192,17 @@ Functions: `boardBgKind`, `applyBoardBg`, `sizeBoardBg`, `cycleBoardBg`
 
 Other: `BOARD_BGS`, `BG_AUTO`
 
+### 14b-appearance
+
+Functions: `appearanceMode`, `applyAppearance`, `cycleAppearance`, `skinAccent`, `applyAccent`
+
+Other: `APPEARANCES`, `MODE_KEY`, `MODE_BG`, `sysLight`
+
 ### 15-sound-identity
 
 Functions: `sndProfile`, `vc`, `nz`
 
-Other: `SCALES`, `SND_BASE`, `sndCache`, `sndVoices`, `sndLastPlace`, `noiseBuf`, `sndTrim`, `SND`
+Other: `SCALES`, `SND_BASE`, `SKIN_SND`, `sndCache`, `sndVoices`, `sndLastPlace`, `noiseBuf`, `sndTrim`, `sndP`, `SND`
 
 ### 16-skin-preview
 

@@ -1,4 +1,4 @@
-# Feature inventory (what actually exists in v2.9.2)
+# Feature inventory (what actually exists in v2.9.5)
 
 Verified present in the source. Items the brief mentions that do **not** exist are listed at the end.
 
@@ -15,3 +15,8 @@ Verified present in the source. Items the brief mentions that do **not** exist a
 **Backend**: `api/turn.js`.
 
 **Not present** (so not invented): hold piece, piece rotation, gravity, falling pieces, Achievements as a separate system (challenges/tiers exist), separate Profile page, server-authoritative scoring, room-manager server, offline-only vs online "mode" servers.
+
+## Added in 2.9.3 - 2.9.5
+- 2.9.3: Legendary skins Stormcaller and Shogun Koi; animated board backgrounds (`settings.board`).
+- 2.9.4: new main menu (skin card, tiles, stats strip).
+- 2.9.5: per-skin audio profiles (`SKIN_SND`), adaptive particle budget (`PERF`), Appearance Dark/Light/System (`settings.appearance`), "match my skin" accent (`settings.theme = 'skin'`).

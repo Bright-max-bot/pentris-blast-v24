@@ -5,6 +5,7 @@
    "vars": [
     "APP",
     "CFG",
+    "PERF",
     "KEYS",
     "N",
     "FULL"
@@ -305,6 +306,8 @@
     "drawBoard",
     "frame",
     "ringFx",
+    "perfSet",
+    "perfStep",
     "boltParticle",
     "burst",
     "placeFx",
@@ -320,6 +323,7 @@
     "twT",
     "idleT",
     "spT",
+    "FX_BASE",
     "FX_MUL",
     "floatText",
     "toastTimer"
@@ -365,6 +369,22 @@
    ],
    "classes": []
   },
+  "14b-appearance": {
+   "functions": [
+    "appearanceMode",
+    "applyAppearance",
+    "cycleAppearance",
+    "skinAccent",
+    "applyAccent"
+   ],
+   "vars": [
+    "APPEARANCES",
+    "MODE_KEY",
+    "MODE_BG",
+    "sysLight"
+   ],
+   "classes": []
+  },
   "15-sound-identity": {
    "functions": [
     "sndProfile",
@@ -374,11 +394,13 @@
    "vars": [
     "SCALES",
     "SND_BASE",
+    "SKIN_SND",
     "sndCache",
     "sndVoices",
     "sndLastPlace",
     "noiseBuf",
     "sndTrim",
+    "sndP",
     "SND"
    ],
    "classes": []
@@ -850,11 +872,11 @@
    "18-special-blocks(2)"
   ],
   "13-board-render-effects": [
-   "11-game-state-hud(121)",
+   "11-game-state-hud(127)",
    "10-sprites-skin-painters(58)",
-   "01-config(22)",
-   "14-skin-identity(16)",
-   "18-special-blocks(16)",
+   "01-config(53)",
+   "14-skin-identity(17)",
+   "18-special-blocks(17)",
    "09-board-dealer(12)",
    "04-storage(10)",
    "08-audio(5)",
@@ -879,10 +901,18 @@
    "13-board-render-effects(1)",
    "28-dialogs(1)"
   ],
+  "14b-appearance": [
+   "04-storage(16)",
+   "02-utils(4)",
+   "03-state(3)",
+   "28-dialogs(1)",
+   "11-game-state-hud(1)"
+  ],
   "15-sound-identity": [
-   "01-config(47)",
+   "01-config(48)",
    "08-audio(9)",
-   "14-skin-identity(2)"
+   "14-skin-identity(2)",
+   "05-skins-tasks(2)"
   ],
   "16-skin-preview": [
    "14-skin-identity(11)",
@@ -1038,8 +1068,8 @@
    "29-logo-save-about(2)"
   ],
   "28-dialogs": [
-   "04-storage(66)",
-   "02-utils(41)",
+   "04-storage(68)",
+   "02-utils(42)",
    "08-audio(15)",
    "23-net-core(13)",
    "05-skins-tasks(11)",
@@ -1048,20 +1078,22 @@
    "16-skin-preview(8)",
    "27-screens(5)",
    "03-state(5)",
+   "13-board-render-effects(4)",
    "14a-board-bg(3)",
-   "13-board-render-effects(3)",
+   "29-logo-save-about(3)",
+   "14b-appearance(2)",
    "10-sprites-skin-painters(2)",
    "09-board-dealer(2)",
-   "29-logo-save-about(2)",
    "22-layout(1)"
   ],
   "29-logo-save-about": [
-   "04-storage(44)",
+   "04-storage(43)",
    "02-utils(28)",
    "13-board-render-effects(10)",
-   "03-state(5)",
    "27-screens(5)",
+   "03-state(3)",
    "01-config(3)",
+   "14b-appearance(2)",
    "08-audio(2)",
    "11-game-state-hud(2)",
    "14a-board-bg(1)",
@@ -1123,12 +1155,13 @@
    "18-special-blocks(1)"
   ]
  },
- "domIdsDefinedInTemplate": 241,
- "domIdsReferenced": 184,
+ "domIdsDefinedInTemplate": 243,
+ "domIdsReferenced": 186,
  "domIdsReferencedButNotStatic": [],
  "storage": [
   "key",
   "'pentrisBlastDevice'",
+  "MODE_KEY",
   "TURN_CACHE_KEY",
   "'pb_upd_later'"
  ],
@@ -1196,6 +1229,7 @@
   "13-board-render-effects": 0,
   "14-skin-identity": 0,
   "14a-board-bg": 1,
+  "14b-appearance": 2,
   "15-sound-identity": 2,
   "16-skin-preview": 2,
   "17-number-tiles": 0,
@@ -1209,7 +1243,7 @@
   "25-match": 1,
   "26-matchmaking": 22,
   "27-screens": 13,
-  "28-dialogs": 18,
+  "28-dialogs": 19,
   "29-logo-save-about": 7,
   "30-boot": 0,
   "31-dev-console": 0,
@@ -1289,6 +1323,11 @@
    "raf": 0
   },
   "14a-board-bg": {
+   "setTimeout": 0,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "14b-appearance": {
    "setTimeout": 0,
    "setInterval": 0,
    "raf": 0

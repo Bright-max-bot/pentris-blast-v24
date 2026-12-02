@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e1013">
+<script>try{var m=localStorage.getItem("pentrisBlastMode");document.documentElement.dataset.mode=m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark"}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
@@ -337,7 +338,8 @@
 
     <h3 class="sec-title">Appearance</h3>
     <div class="set-card">
-      <div class="row"><div class="lbl">Accent colour<small>Buttons, highlights and the streak meter</small></div><div class="swatches" id="themes" role="group" aria-label="Accent colour"></div></div>
+      <div class="row"><div class="lbl">Accent colour<small>Buttons, highlights and the streak meter. The rainbow one follows your skin</small></div><div class="swatches" id="themes" role="group" aria-label="Accent colour"></div></div>
+      <div class="row"><div class="lbl">Appearance<small id="appearNote"></small></div><button class="btn sm" id="appearBtn" aria-label="Appearance">Dark</button></div>
       <div class="row"><div class="lbl">Board background<small id="boardBgNote"></small></div><button class="btn sm" id="boardBgBtn" aria-label="Board background">Auto</button></div>
       <div class="row"><div class="lbl">Block skin<small id="skinNote"></small></div><button class="btn sm" id="setSkinBtn">Change</button></div>
     </div>

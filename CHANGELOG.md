@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.5 - Sound profiles, particle budget, appearance
+- **Per-skin audio profiles** (`SKIN_SND` in `src/js/15-sound-identity.js`): for every skin except Classic, a hand-set `[root note, scale, length multiplier, low-pass Hz, detune cents, loudness trim]`. The family still decides what each event is made of; the profile decides how that skin voices it (`vc`/`nz` read `sndP`). The low-pass never drops below 2.5x the note frequency. Rare and better skins add a rarity tail (1 to 4 high pings, plus a sub drop from Legendary and an air swell for Mythic) after perfect clears, 2+ line clears and streaks of 5+.
+- **Adaptive particle budget** (`PERF` in `01-config.js`, `perfStep`/`perfSet` in `13-board-render-effects.js`): while effects run the frame time is averaged; slow (over 26 ms) steps down to level 1 (cap 100, 65% amount) then 2 (cap 56, 35%); fast (under 19 ms for 150 frames) steps back up, with hold-offs so it does not flap. Tab-switch gaps are ignored. Devices reporting 2 GB or 3 cores or fewer start at level 1. The particle list is now compacted in place instead of re-allocated every frame. Not saved, no gameplay effect.
+- **Appearance** setting (`settings.appearance`: dark default / light / auto): Light swaps the colour tokens (`src/css/18-appearance.css`); the board and the main menu keep their own look. System follows `prefers-color-scheme` live. `theme-color` meta follows, and a tiny head script plus the `pentrisBlastMode` key give the first paint the right mode.
+- **Skin accent**: a rainbow swatch (`settings.theme = 'skin'`) takes the accent from the equipped skin's most colourful particle colour; Classic falls back to amber.
+- The game was already dark only, so "Dark mode" is the existing look, kept as the default.
+- Not verified: a real phone (frame-rate behaviour of the budget, how Light looks on a real screen), how the new sound profiles sound (measured offline only, not heard), Material You / system accent colours (a web page cannot read them; the Skin accent is the replacement).
+
 ## 2.9.4 - New main menu
 - Menu redesign (`src/css/17-menu-v294.css`, template, `showMenu()`): equipped-skin hero card with rarity badge, level/XP and sheen for rarity 3-4; Multiplayer/Challenges/Skins tiles (Challenges badge = completed/total); stats strip (best, best combo, games) = the Stats button; bigger Play button; star layer.
 - All previous element ids kept. The daily-streak chip and a 'new' badge from the concept image were left out: they need new saved data.

@@ -1,0 +1,5 @@
+/*# 18-appearance.css - Light appearance: swaps the colour tokens; the board and the colourful menu keep their own look */
+html[data-mode="light"] { color-scheme: light;
+  --bg: #eef1f6; --s1: #ffffff; --s2: #e6eaf1; --line: #c9d0dc; --text: #161b26; --muted: #566074;
+  --coral: #d4442f; --danger: #c7381f; --teal: #1f8f77; --blue: #3b6fd6; --amber: #b87a00; }
+html[data-mode="dark"] { color-scheme: dark; }

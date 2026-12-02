@@ -44,7 +44,7 @@ function migrate(raw) {
   const bool = (k) => (typeof se[k] === 'boolean' ? se[k] : D[k]);
   out.settings = { music: bool('music'), sfx: bool('sfx'), vibration: bool('vibration'), calm: bool('calm'),
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
-    name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
+    name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] || se.theme === 'skin' ? se.theme : D.theme, appearance: ['dark', 'light', 'auto'].includes(se.appearance) ? se.appearance : 'dark',
     sfxVol: Number.isFinite(+se.sfxVol) && se.sfxVol !== null ? Math.max(0, Math.min(1, +se.sfxVol)) : D.sfxVol, shake: bool('shake'),
     board: ['auto', 'off', 'aurora', 'stars', 'embers', 'storm', 'waves'].includes(se.board) ? se.board : 'auto',
     fx: 2,                                           // the Effects setting is hidden: always High

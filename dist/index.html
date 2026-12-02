@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e1013">
+<script>try{var m=localStorage.getItem("pentrisBlastMode");document.documentElement.dataset.mode=m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark"}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="d04634d23e8a">
+<meta name="pb-build" content="621911f054f9">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -641,25 +642,6 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 .calm .hero::before, .calm .wm-a i, .calm .wm-b, .calm #playBtn { animation: none !important; }
 .calm .wm-b { background: none; -webkit-text-fill-color: #bff4ff; color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; }
 @media (prefers-reduced-motion: reduce) { .hero::before, .wm-a i, .wm-b, #playBtn { animation: none !important; } .wm-b { background: none; -webkit-text-fill-color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; } }
-.revive-offer { margin: 12px 0 16px; padding: 14px; border: 1px solid rgba(242,180,65,.38); border-radius: 14px; background: linear-gradient(135deg, rgba(242,180,65,.11), rgba(91,141,239,.08)); }
-.revive-heading { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .17em; }
-.revive-offer > p { color: var(--muted); font-size: 12px; margin: 5px 0 10px; }
-.revive-btn { width: 100%; min-height: 48px; background: var(--s2); border-color: rgba(242,180,65,.5); font-weight: 800; letter-spacing: .02em; gap: 8px; }
-.revive-btn:disabled { opacity: .55; }
-.revive-play { color: var(--accent); font-size: 13px; }
-.revive-time { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 7px; background: rgba(242,180,65,.15); color: var(--accent); font: 700 13px var(--mono); }
-.revive-timer { height: 3px; margin-top: 8px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.revive-timer i { display: block; height: 100%; width: 100%; transform-origin: left center; background: var(--accent); transition: transform .06s linear; }
-.revive-foot { font-size: 10px !important; margin: 7px 0 0 !important; }
-.revive-offer.expired { opacity: 0; transform: translateY(-5px); transition: opacity .18s, transform .18s; pointer-events: none; }
-.revive-test { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(5,7,10,.88); backdrop-filter: blur(8px); }
-.revive-test-card { width: min(360px, 100%); padding: 20px; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; text-align: center; box-shadow: 0 18px 60px rgba(0,0,0,.45); }
-.revive-test-label { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
-.revive-test-card h3 { margin: 8px 0; font-size: 19px; }
-.revive-test-card p { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
-.revive-test-actions { display: flex; flex-direction: column; gap: 8px; }
-.revive-test-actions .btn { width: 100%; min-height: 42px; font-size: 12px; }
-@media (prefers-reduced-motion: reduce) { .revive-offer.expired { transition: none; } }
 .stat { position: relative; }
 .pb-tag { position: absolute; right: 8px; top: 4px; padding: 1px 6px; border-radius: 8px; font: 700 9px/1.4 var(--mono); letter-spacing: .08em; color: var(--accent-ink, #111); background: var(--accent); }
 .pb-tag.pop { animation: pbPop .5s cubic-bezier(.2, 1.6, .4, 1); }
@@ -790,6 +772,10 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 @media (max-height: 600px) { #menu .pcard { display: none; } }
 .calm #menu .pcard::after, .calm #menu .drift::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #menu .pcard::after, #menu .drift::after { animation: none !important; } }
+html[data-mode="light"] { color-scheme: light;
+  --bg: #eef1f6; --s1: #ffffff; --s2: #e6eaf1; --line: #c9d0dc; --text: #161b26; --muted: #566074;
+  --coral: #d4442f; --danger: #c7381f; --teal: #1f8f77; --blue: #3b6fd6; --amber: #b87a00; }
+html[data-mode="dark"] { color-scheme: dark; }
 </style>
 </head>
 <body>
@@ -1110,7 +1096,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 
     <h3 class="sec-title">Appearance</h3>
     <div class="set-card">
-      <div class="row"><div class="lbl">Accent colour<small>Buttons, highlights and the streak meter</small></div><div class="swatches" id="themes" role="group" aria-label="Accent colour"></div></div>
+      <div class="row"><div class="lbl">Accent colour<small>Buttons, highlights and the streak meter. The rainbow one follows your skin</small></div><div class="swatches" id="themes" role="group" aria-label="Accent colour"></div></div>
+      <div class="row"><div class="lbl">Appearance<small id="appearNote"></small></div><button class="btn sm" id="appearBtn" aria-label="Appearance">Dark</button></div>
       <div class="row"><div class="lbl">Board background<small id="boardBgNote"></small></div><button class="btn sm" id="boardBgBtn" aria-label="Board background">Auto</button></div>
       <div class="row"><div class="lbl">Block skin<small id="skinNote"></small></div><button class="btn sm" id="setSkinBtn">Change</button></div>
     </div>
@@ -1214,7 +1201,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* ==========================================================================
    Configuration
    ========================================================================== */
-const APP = Object.freeze({ name: 'Pentris Blast', version: '2.9.4', build: '2026-11-16' });
+const APP = Object.freeze({ name: 'Pentris Blast', version: '2.9.5', build: '2026-11-16' });
 const CFG = Object.freeze({
   GRID: 8,               // board is GRID x GRID
   DRAG_LIFT: 46,         // px the dragged block floats above the finger
@@ -1223,8 +1210,12 @@ const CFG = Object.freeze({
   SOLVER_BUDGET: 6000,   // node budget for the exact solvability search
   DEAL_ATTEMPTS: 8,      // candidate sets scored per deal
   BEAM: 3,               // placements kept per piece when planning a set
-  MAX_PARTICLES: 120
+  MAX_PARTICLES: 160
 });
+/** Adaptive effects budget. The frame loop watches how long frames take while effects are on; on a slow phone it steps down (level 1, 2),
+    which shrinks the particle cap and the amount of particles each effect throws, and steps back up when the phone keeps up. Never saved, never
+    changes gameplay. Starts one step lower on devices that report little memory or few cores. */
+const PERF = { lvl: 0, cap: CFG.MAX_PARTICLES, ema: 16.7, slow: 0, fast: 0, hold: 0, caps: [CFG.MAX_PARTICLES, 100, 56], mul: [1, 0.65, 0.35] };
 const KEYS = Object.freeze({ settings: 'pentrisBlastSettings', progress: 'pentrisBlastProgress', best: 'pentrisBlastBest' });
 const N = CFG.GRID;
 const FULL = (1 << N) - 1;
@@ -1256,7 +1247,7 @@ let rnd = Math.random;     // swapped for a seeded generator while dealing a ver
 /* ==========================================================================
    Persistent state: settings, progress, best score
    ========================================================================== */
-const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 2, board: 'auto' });
+const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', appearance: 'dark', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 2, board: 'auto' });
 /** Difficulty profiles are bands of one continuous 0..1 level, so difficulty can only drift, never jump. */
 const PROFILES = Object.freeze([
   { id: 'beginner',     name: 'Beginner',     lo: 0,   hi: 0.2 },
@@ -1322,7 +1313,7 @@ function migrate(raw) {
   const bool = (k) => (typeof se[k] === 'boolean' ? se[k] : D[k]);
   out.settings = { music: bool('music'), sfx: bool('sfx'), vibration: bool('vibration'), calm: bool('calm'),
     volume: Number.isFinite(+se.volume) && se.volume !== null ? Math.max(0, Math.min(1, +se.volume)) : D.volume,
-    name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] ? se.theme : D.theme,
+    name: String(se.name || pf.name || '').slice(0, 14), theme: THEMES[se.theme] || se.theme === 'skin' ? se.theme : D.theme, appearance: ['dark', 'light', 'auto'].includes(se.appearance) ? se.appearance : 'dark',
     sfxVol: Number.isFinite(+se.sfxVol) && se.sfxVol !== null ? Math.max(0, Math.min(1, +se.sfxVol)) : D.sfxVol, shake: bool('shake'),
     board: ['auto', 'off', 'aurora', 'stars', 'embers', 'storm', 'waves'].includes(se.board) ? se.board : 'auto',
     fx: 2,                                           // the Effects setting is hidden: always High
@@ -3134,12 +3125,13 @@ function drawBoard(t) {
 }
 let lastT = 0, twT = 0, idleT = 0, spT = 0;
 function frame(t) {
-  const dt = Math.min(50, t - (lastT || t)); lastT = t;
+  const raw = t - (lastT || t), dt = Math.min(50, raw); lastT = t;
+  if (state === 'play' && (particles.length > 6 || fxAnims.length || cine.on)) perfStep(raw, t); else PERF.slow = 0;
   const sdt = cine.on && t < cine.slowUntil ? dt * 0.25 : dt, f = sdt / 16.67;      // brief slow-motion at the lightning strike
   if (cine.on) cineTick(t);
   if (particles.length) {
     particles.forEach(p => { p.x += p.vx * f; p.y += p.vy * f; p.vy += view.cell * 0.012 * f * (p.g === undefined ? 1 : p.g); p.r += (p.vr || 0) * f; p.life -= sdt / 1000 * (p.d || 1.8); });
-    particles = particles.filter(p => p.life > 0);
+    let w = 0; for (let i = 0; i < particles.length; i++) { const p = particles[i]; if (p.life > 0) particles[w++] = p; } particles.length = w;       // in place: no new array every frame
   }
   if (texts.length) { texts.forEach(x => { x.y -= dt * 0.03; x.life -= dt / 1000 * 0.9; }); texts = texts.filter(x => x.life > 0); }
   if (drag) {
@@ -3165,10 +3157,25 @@ function frame(t) {
 }
 function ringFx(px, py, R, color, inward, into) {
   const arr = into || particles;
-  if (calm() || arr.length > CFG.MAX_PARTICLES + 24) return;
+  if (calm() || arr.length > PERF.cap + 24) return;
   arr.push({ x: px, y: py, vx: 0, vy: 0, g: 0, d: 2.1, r: 0, vr: 0, life: 1, color, sz: 2, k: 'ring', R, inward: !!inward });
 }
-const FX_MUL = [0.5, 1, 1.6];                                  // particle amount for Low / Normal / High effects
+const FX_BASE = [0.5, 1, 1.6], FX_MUL = FX_BASE.slice();      // particle amount for Low / Normal / High effects (FX_MUL is scaled down by perfStep on slow devices)
+function perfSet(l) {
+  PERF.lvl = l; PERF.cap = PERF.caps[l]; for (let i = 0; i < 3; i++) FX_MUL[i] = FX_BASE[i] * PERF.mul[l];
+  if (particles.length > PERF.cap) particles.length = PERF.cap;
+}
+/** Called once per frame with the frame time while effects are running. */
+function perfStep(dt, t) {
+  if (dt > 250) return;
+  PERF.ema += (dt - PERF.ema) * 0.1;
+  if (PERF.ema > 26) { PERF.slow++; PERF.fast = 0; } else if (PERF.ema < 19) { PERF.fast++; PERF.slow = 0; } else { PERF.slow = 0; PERF.fast = 0; }
+  if (t < PERF.hold) return;
+  if (PERF.slow > 18 && PERF.lvl < 2) { perfSet(PERF.lvl + 1); PERF.slow = 0; PERF.hold = t + 2500; }
+  else if (PERF.fast > 150 && PERF.lvl > PERF.floor) { perfSet(PERF.lvl - 1); PERF.fast = 0; PERF.hold = t + 6000; }
+}
+PERF.floor = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 3) ? 1 : 0;
+if (PERF.floor) perfSet(1);
 /** A short jagged lightning bolt (pts are relative to x, y). */
 function boltParticle(arr, x, y, ang, len, color, sz) {
   const pts = [[0, 0]], seg = 4; let px = 0, py = 0;
@@ -3178,7 +3185,7 @@ function boltParticle(arr, x, y, ang, len, color, sz) {
 /** Line-clear and placement particles in the equipped skin's own shapes and colours; Legendary and Mythic skins throw more. */
 function burst(x, y, color, n = 6, soft, into, cellPx) {
   const arr = into || particles;
-  if (arr.length > CFG.MAX_PARTICLES || calm()) return;
+  if (arr.length > PERF.cap || calm()) return;
   n = Math.max(1, Math.round(n * FX_MUL[settings.fx]));
   if (color === 'bomb' || color === 'sb') color = '#e8604c'; else if (color === 'sl') color = '#7be3ff'; else if (color === 'sc') color = '#ffd23a'; else if (color === 'sx') color = '#d36bff'; else if (color === 'sm') color = '#ff4d5e';
   const f = curFx(), cell = cellPx || view.cell, sp = (soft ? 0.12 : 0.2) * f.spd;
@@ -3272,7 +3279,7 @@ let fxAnims = [];                                              // board-level si
 const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme', storm: 'storm', koi: 'ripple' };
 const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620, meme: 1000, storm: 900, ripple: 1100 };
 /** Pushes a plain particle (respecting the particle cap and the effects-intensity setting). */
-function pPush(arr, o) { if (arr.length > CFG.MAX_PARTICLES + 30) return; arr.push(Object.assign({ vx: 0, vy: 0, g: 0, d: 1.8, r: 0, vr: 0, life: 1, sz: 3, k: 'dot' }, o)); }
+function pPush(arr, o) { if (arr.length > PERF.cap + 30) return; arr.push(Object.assign({ vx: 0, vy: 0, g: 0, d: 1.8, r: 0, vr: 0, life: 1, sz: 3, k: 'dot' }, o)); }
 const fxN = n => Math.max(1, Math.round(n * FX_MUL[settings.fx]));
 function famClear(cx, cy, lines, cells, perfect, stage) {
   const id = curId(), ov = OVERLAY[famOf(id)]; if (!ov || calm()) return;
@@ -3491,25 +3498,70 @@ function cycleBoardBg() {
   settings.board = order[(i + 1) % order.length]; applyBoardBg(); saveSettings(); flashSaved();
 }
 $('boardBgBtn').addEventListener('click', cycleBoardBg);
+/* ==========================================================================
+   Appearance. Dark is the original look and stays the default. Light swaps the colour tokens (see 18-appearance.css); the board and the
+   colourful main menu keep their own look in both. System follows the phone's light/dark setting live. Accent "Skin" takes its colour from the
+   equipped skin. Nothing here touches gameplay, the board or the network.
+   ========================================================================== */
+const APPEARANCES = { dark: 'Dark', light: 'Light', auto: 'System' }, MODE_KEY = 'pentrisBlastMode', MODE_BG = { dark: '#0e1013', light: '#eef1f6' };
+const sysLight = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+function appearanceMode() { const a = settings.appearance; return a === 'light' ? 'light' : a === 'auto' && sysLight && sysLight.matches ? 'light' : 'dark'; }
+function applyAppearance() {
+  const m = appearanceMode(); document.documentElement.dataset.mode = m;
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', MODE_BG[m]);
+  try { localStorage.setItem(MODE_KEY, settings.appearance || 'dark'); } catch (e) { /* storage may be blocked */ }       // read by the page head so the first paint already has the right look
+  const btn = $('appearBtn'); if (btn) btn.textContent = APPEARANCES[settings.appearance] || 'Dark';
+  const n = $('appearNote'); if (n) n.textContent = settings.appearance === 'auto' ? 'Follows your phone - now ' + (m === 'light' ? 'light' : 'dark') : settings.appearance === 'light' ? 'Light screens, the board stays dark' : 'The original dark look';
+}
+function cycleAppearance() { const o = ['dark', 'light', 'auto'], i = o.indexOf(settings.appearance || 'dark'); settings.appearance = o[(i + 1) % 3]; applyAppearance(); saveSettings(); flashSaved(); }
+/** The strongest colour of the equipped skin (the one with the most chroma), with a readable text colour on top of it. */
+function skinAccent() {
+  const f = curFx(), list = f && f.c ? f.c : [], hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  let best = null, bc = 40;
+  list.forEach(h => { if (/^#[0-9a-f]{6}$/i.test(h)) { const [r, g, b] = hex(h), ch = Math.max(r, g, b) - Math.min(r, g, b); if (ch > bc) { bc = ch; best = h; } } });
+  if (!best) return THEMES.amber;
+  const [r, g, b] = hex(best); return [best, (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? '#1a1405' : '#ffffff'];
+}
+function applyAccent() { const [a, ink] = settings.theme === 'skin' ? skinAccent() : (THEMES[settings.theme] || THEMES.amber), root = document.documentElement.style; root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); }
+if (sysLight) { const onSys = () => { if (settings.appearance === 'auto') applyAppearance(); }; sysLight.addEventListener ? sysLight.addEventListener('change', onSys) : sysLight.addListener(onSys); }
+if ($('appearBtn')) $('appearBtn').addEventListener('click', cycleAppearance);
 /* ---------- sound identity: eleven synthesized sound sets, tuned per skin by root note and scale ---------- */
 const SCALES = { maj: [0, 2, 4, 7, 9, 12, 16], min: [0, 3, 5, 7, 10, 12, 15], pent: [0, 2, 4, 7, 9, 12, 14], whole: [0, 2, 4, 6, 8, 10, 12], phr: [0, 1, 5, 7, 8, 12, 13], dor: [0, 2, 3, 7, 9, 12, 14] };
 const SND_BASE = { eclipse: [38, ['phr', 'dor']], arcane: [62, ['pent', 'maj']], fire: [36, ['min', 'phr']], cyber: [60, ['min', 'pent']], frost: [72, ['maj', 'whole']], cosmic: [45, ['whole', 'dor']], gem: [60, ['maj', 'pent']], stone: [46, ['pent', 'min']], soft: [64, ['pent', 'maj']], cat: [67, ['pent']], storm: [50, ['min', 'phr']], koi: [57, ['pent', 'dor']] };
+/** Full audio profile per skin: [root note (MIDI), scale, length multiplier, low-pass cutoff in Hz (0 = open), detune in cents, loudness trim].
+    The family decides the sound design (what each event is made of); this table decides how each skin voices it: pitch and scale, how long
+    notes ring, how dark or bright they are, how wide the detune is and how loud. Skins missing here fall back to a pitch derived from the family. */
+const SKIN_SND = {
+  candy: [72, 'maj', .9, 6500, 4, .9], wood: [43, 'pent', .8, 2200, 0, 1], glass: [79, 'maj', 1, 0, 3, .75], neon: [62, 'min', .8, 5600, -6, .95],
+  pixel: [67, 'pent', .7, 0, 0, .9], galaxy: [48, 'whole', 1.4, 4000, 6, .85], gold: [60, 'maj', 1.15, 5200, 2, .9],
+  ice: [76, 'maj', 1.2, 7000, 4, .8], brick: [41, 'pent', .85, 2400, 0, 1], circuit: [60, 'min', .8, 5600, -5, .95], bubble: [67, 'maj', .9, 6500, 6, .9],
+  lava: [34, 'min', 1.15, 2200, -7, 1], sunset: [57, 'maj', 1.2, 4800, 3, .95], obsidian: [36, 'phr', 1.2, 2000, -5, 1], prism: [79, 'whole', 1.1, 0, 5, .75],
+  jade: [62, 'pent', 1.1, 4500, 0, .9], marble: [55, 'dor', 1.05, 3800, 0, .95], steel: [48, 'min', .85, 3200, 0, 1], aurora: [74, 'whole', 1.4, 6000, 7, .75],
+  toxic: [53, 'phr', .9, 3600, -9, .95], royal: [58, 'maj', 1.15, 5000, 2, .9], facet: [81, 'maj', .85, 0, 0, .7], crystal: [83, 'pent', 1.1, 0, 4, .7],
+  inferno: [31, 'phr', 1.2, 2000, -8, 1], void: [29, 'whole', 1.5, 1500, -10, 1], diamond: [84, 'maj', 1, 0, 3, .7], celestial: [69, 'dor', 1.4, 5500, 5, .8],
+  mint: [72, 'pent', .9, 6000, 0, .85], amber: [52, 'maj', 1.1, 3600, 2, .95], sakura: [76, 'pent', 1.2, 5200, 3, .8], carbon: [45, 'min', .8, 2800, 0, 1],
+  ruby: [60, 'phr', 1.05, 4200, -3, .95], emerald: [64, 'dor', 1.1, 4800, 2, .9], sapphire: [71, 'min', 1.15, 5600, 0, .85], dragon: [38, 'phr', 1.2, 2600, -6, 1],
+  phoenix: [64, 'maj', 1.3, 5200, 5, .95], nebula: [50, 'whole', 1.5, 3600, 6, .85], eclipse: [38, 'phr', 1.3, 3200, -6, 1], singularity: [26, 'whole', 1.6, 1800, -11, 1],
+  zenith: [67, 'dor', 1.3, 0, 6, .8], megacat: [67, 'pent', 1, 0, 0, 1], regent: [55, 'maj', 1.2, 4200, 0, .95], sorcerer: [50, 'dor', 1.2, 3400, -4, .95],
+  stormcaller: [50, 'min', 1, 0, 0, 1], koi: [57, 'pent', 1.2, 4600, 2, .9]
+};
 const sndCache = {};
 function sndProfile(id) {
   if (sndCache[id]) return sndCache[id];
-  const fam = famOf(id), b = SND_BASE[fam] || SND_BASE.soft, h = [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  return (sndCache[id] = { fam, root: id === 'eclipse' ? 38 : b[0] + (h % 9) - 4, sc: SCALES[b[1][h % b[1].length]], v: (h >> 3) % 3 });
+  const fam = famOf(id), b = SND_BASE[fam] || SND_BASE.soft, h = [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), k = SKIN_SND[id], sk = SKINS.find(s => s.id === id);
+  return (sndCache[id] = { fam, root: k ? k[0] : id === 'eclipse' ? 38 : b[0] + (h % 9) - 4, sc: SCALES[k ? k[1] : b[1][h % b[1].length]], v: (h >> 3) % 3, len: k ? k[2] : 1, lp: k ? k[3] : 0, det: k ? k[4] : 0, tr: k ? k[5] : 1, rar: sk ? skinRarity(sk) : 0 });
 }
-let sndVoices = 0, sndLastPlace = -1, noiseBuf = null, sndTrim = 0.8;      // per-family loudness balance: bright chimes read louder than low thuds
+let sndVoices = 0, sndLastPlace = -1, noiseBuf = null, sndTrim = 0.8, sndP = null;      // per-family loudness balance: bright chimes read louder than low thuds
 function vc(f, t, dur, type, vol, o) {
   o = o || {}; const a = audio.ctx, os = a.createOscillator(), g = a.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+  if (sndP) { dur *= sndP.len; if (sndP.det) os.detune.value = sndP.det; if (!o.lp && !o.hp && sndP.lp) o = Object.assign({}, o, { lp: Math.max(sndP.lp, f * 2.5) }); }       // this skin's voicing: ring length, detune, darkness (never below 2.5x the note, so the note stays clear)
   if (o.to) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
   let n = os; if (o.lp || o.hp) { const b = a.createBiquadFilter(); b.type = o.lp ? 'lowpass' : 'highpass'; b.frequency.value = o.lp || o.hp; os.connect(b); n = b; }
   g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * sndTrim, t + (o.att || 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   n.connect(g); g.connect(audio.skin || audio.sfx); os.start(t); os.stop(t + dur + 0.05); sndVoices++; os.onended = () => { sndVoices--; };
 }
 function nz(t, dur, vol, o) {
-  o = o || {}; const a = audio.ctx;
+  o = o || {}; const a = audio.ctx; if (sndP) dur *= sndP.len;
   if (!noiseBuf || noiseBuf.sampleRate !== a.sampleRate) { noiseBuf = a.createBuffer(1, Math.floor(a.sampleRate * 1.6), a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = noiseBuf; b.type = o.type || 'bandpass'; b.Q.value = o.q || 1; b.frequency.setValueAtTime(o.f0 || 1000, t);
   if (o.f1) b.frequency.exponentialRampToValueAtTime(o.f1, t + dur);
@@ -3607,13 +3659,22 @@ const SND = (() => {
       combo() { T(11, 0, .09, 'triangle', .12, { to: hz(11) * 1.5 }); T(14, .07, .09, 'triangle', .12, { to: hz(14) * 1.5 }); T(18, .14, .14, 'triangle', .12, { to: hz(18) * 1.5 }); }
     }
   };
+  /** Rarity tail: the better the skin, the longer and richer the shimmer after a big moment (Rare 1 ping ... Mythic 4 pings, a sub drop and an air swell). */
+  const tail = (rar, big) => {
+    const n = Math.min(4, rar) + (big ? 1 : 0), base = 21 + (big ? 2 : 0);
+    for (let i = 0; i < n; i++) T(base + i * 2, 0.16 + i * 0.07, 0.3, 'sine', 0.045 + rar * 0.006);
+    if (rar >= 3) T(-7, 0.05, 0.4, 'sine', 0.1 + rar * 0.02, { to: hz(-7) * 0.6 });
+    if (rar >= 4) N(0.05, 0.5, 0.05, { type: 'bandpass', f0: 900, f1: 5000, q: 0.8, att: 0.25 });
+  };
   return {
     /** Plays one sound event in the given (or equipped) skin's sound set. Returns false when the skin uses the classic sounds. */
     play(ev, arg, id) {
       id = id || curId(); const pr = sndProfile(id), r = R[pr.fam]; if (!r || !r[ev] || !audio.ctx) return false;
       const now = audio.ctx.currentTime;
       if (ev === 'place') { if (now - sndLastPlace < 0.04 || sndVoices > 12) return true; sndLastPlace = now; } else if (sndVoices > 24) return true;       // too busy: skip instead of piling up
-      P = pr; sndTrim = pr.fam === 'frost' ? 0.7 : pr.fam === 'arcane' || pr.fam === 'gem' ? 0.75 : 1; t0 = now + 0.01; r[ev](arg); return true;
+      P = sndP = pr; sndTrim = (pr.fam === 'frost' ? 0.7 : pr.fam === 'arcane' || pr.fam === 'gem' ? 0.75 : 1) * pr.tr; t0 = now + 0.01; r[ev](arg);
+      if (pr.rar > 0 && (ev === 'perfect' || (ev === 'clear' && arg >= 2) || (ev === 'combo' && arg >= 5))) tail(pr.rar, ev === 'perfect');
+      return true;
     },
     families: () => Object.keys(R)
   };
@@ -3832,7 +3893,7 @@ function bombBlockFx(x, y, k) {
     const dirs = k === 3 ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[1, 1], [1, -1], [-1, 1], [-1, -1]];
     dirs.forEach(d => { for (let i = 1; i <= 8; i++) { const bx = px + d[0] * i * s, by = py + d[1] * i * s; if (bx < -s || by < -s || bx > N * s + s || by > N * s + s) break; flashes.push({ t0: performance.now() + i * 35, dur: 260, x: bx, y: by, r: s * 1.5, rgb: I.rgb }); } });
   }
-  if (particles.length > CFG.MAX_PARTICLES) return;
+  if (particles.length > PERF.cap) return;
   const nD = Math.round((k === 5 ? 30 : 16) * FX_MUL[settings.fx] * (areaHits.length > 40 ? 0.5 : 1)), nS = Math.round(7 * FX_MUL[settings.fx]), cols = [I.col, '#ffd36a', '#e8604c', '#ffffff'];
   for (let i = 0; i < nD; i++) { const a = Math.random() * 6.283, v = s * (0.1 + Math.random() * 0.22); particles.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.06, g: 1, d: 1.5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1, color: cols[i % 4], sz: s * (0.1 + Math.random() * 0.12), k: i % 3 ? 'sq' : 'streak', R: 0 }); }
   for (let i = 0; i < nS; i++) { const a = Math.random() * 6.283, v = s * (0.03 + Math.random() * 0.07); particles.push({ x: px + Math.cos(a) * s * 0.3, y: py + Math.sin(a) * s * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * 0.03, g: -0.12, d: 0.8, r: 0, vr: 0, life: 1, color: '#6d6672', sz: s * (0.35 + Math.random() * 0.3), k: 'dot', R: 0 }); }
@@ -3863,7 +3924,7 @@ function cineStart(lights, cells, now) {
   }
   if (!lite && !calm() && settings.fx > 0) for (let band = 0; band < 5; band++) cineAt(T.destroy + band * 2 * step, () => {   // crackling sparks follow the shockwave
     const sz = view.cell; let n = 0;
-    cells.forEach(c => { const d = dist(c); if (d >= band * 2 && d < band * 2 + 2 && n < 14 && particles.length < CFG.MAX_PARTICLES) { n++; const ang = Math.random() * 6.283, v = sz * (0.12 + Math.random() * 0.22); particles.push({ x: (c[0] + 0.5) * sz, y: (c[1] + 0.5) * sz, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 0.12, d: 1.3, r: 0, vr: 0, life: 1, color: n % 2 ? '#7be3ff' : '#ffffff', sz: sz * (0.06 + Math.random() * 0.08), k: n % 2 ? 'streak' : 'dot', R: 0 }); } });
+    cells.forEach(c => { const d = dist(c); if (d >= band * 2 && d < band * 2 + 2 && n < 14 && particles.length < PERF.cap) { n++; const ang = Math.random() * 6.283, v = sz * (0.12 + Math.random() * 0.22); particles.push({ x: (c[0] + 0.5) * sz, y: (c[1] + 0.5) * sz, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 0.12, d: 1.3, r: 0, vr: 0, life: 1, color: n % 2 ? '#7be3ff' : '#ffffff', sz: sz * (0.06 + Math.random() * 0.08), k: n % 2 ? 'streak' : 'dot', R: 0 }); } });
   }, false);
   view.board.style.transformOrigin = ((sx + 0.5) / N * 100) + '% ' + ((sy + 0.5) / N * 100) + '%';
   cineAt(T.trans, () => sfx.charge(lite ? 0.45 : 1.0), false);
@@ -3888,7 +3949,7 @@ function cineStrike() {
       if (lvl > 0) for (let b = 0; b < (lvl === 2 ? 3 : 2); b++) { const p = main[2 + ((Math.random() * (main.length - 4)) | 0)], a = Math.random() * 6.283; cine.bolts.push(jag(p[0], p[1], p[0] + Math.cos(a) * s * 2.2, p[1] + Math.sin(a) * s * 2.2, s * 0.6, 4)); }
     });
     flashes.push({ t0: now, dur: 700, x: bx, y: by, r: size * 0.9, rgb: '170,225,255', ring: true });
-    if (lvl > 0 && particles.length < CFG.MAX_PARTICLES) {
+    if (lvl > 0 && particles.length < PERF.cap) {
       const n = Math.round(22 * FX_MUL[settings.fx]);
       for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = s * (0.15 + Math.random() * 0.3); particles.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.15, d: 1.6, r: 0, vr: 0, life: 1, color: i % 3 ? '#7be3ff' : '#ffffff', sz: s * (0.08 + Math.random() * 0.1), k: i % 2 ? 'streak' : 'dot', R: 0 }); }
     }
@@ -3935,7 +3996,7 @@ function cineArcs(t, ch, s) {
     cine.arcs.push(pts);
     if (lvl > 0 && Math.random() < 0.45) { const p = pts[2 + (Math.random() * 2 | 0)], fa = a + (Math.random() < 0.5 ? 1 : -1) * 0.9; cine.arcs.push([p, [p[0] + Math.cos(fa) * len * 0.35, p[1] + Math.sin(fa) * len * 0.35], [p[0] + Math.cos(fa + 0.5) * len * 0.55, p[1] + Math.sin(fa + 0.5) * len * 0.55]]); }
   }
-  if (lvl > 0 && particles.length < CFG.MAX_PARTICLES && ch > 0.15) { const a = Math.random() * 6.283; particles.push({ x: bx + Math.cos(a) * s * 0.4, y: by + Math.sin(a) * s * 0.4, vx: Math.cos(a) * s * 0.05, vy: Math.sin(a) * s * 0.05, g: 0, d: 2.4, r: 0, vr: 0, life: 1, color: '#9ff0ff', sz: s * 0.1, k: 'dot', R: 0 }); }
+  if (lvl > 0 && particles.length < PERF.cap && ch > 0.15) { const a = Math.random() * 6.283; particles.push({ x: bx + Math.cos(a) * s * 0.4, y: by + Math.sin(a) * s * 0.4, vx: Math.cos(a) * s * 0.05, vy: Math.sin(a) * s * 0.05, g: 0, d: 2.4, r: 0, vr: 0, life: 1, color: '#9ff0ff', sz: s * 0.1, k: 'dot', R: 0 }); }
 }
 const strokePts = (c, pts) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); };
 function drawCine(c, t) {
@@ -5240,6 +5301,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.9.5', t: 'Sound, speed and looks', items: ['Every skin now has its own full sound profile: pitch, scale, how long notes ring, how dark or bright they are and how loud. Rarer skins add a longer shimmer after big clears', 'Smoother effects on slower phones: the game watches its own frame rate and thins out particles when needed, and brings them back when the phone keeps up', 'New Appearance setting: Dark (the original look), Light, or System to follow your phone', 'New rainbow accent colour that matches your equipped skin'] },
   { v: '2.9.4', t: 'New main menu', items: ['Redesigned main menu: a big card for your equipped skin with its rarity badge, level and XP bar (Legendary and Mythic skins glow and shine)', 'Multiplayer, Challenges and Skins are now three tiles; Challenges shows how many you have completed', 'A stats strip with your best score, best combo and games played opens Statistics', 'Bigger glowing Play button and a twinkling night sky'] },
   { v: '2.9.3', t: 'Skins and backgrounds', items: ['Two new Legendary skins: Stormcaller (lightning strikes and rain on every clear) and Shogun Koi (water ripples and swimming koi), each with its own look, clear animation, particles and sound set', 'Unlock Stormcaller with a x15 streak and Shogun Koi with 150 blocks in one game without a bomb', 'Animated board backgrounds: Aurora, Stars, Embers, Storm and Waves, or Auto to match your skin (Settings > Board background). Reduce motion keeps them still'] },
   { v: '2.9.2', t: 'Revive', items: ['Watch an ad to revive: after a solo game over, the Android app can offer one revive per game. You get it only after the ad finishes and the reward is confirmed; closing or skipping early gives nothing', 'Your score and board are kept, some blocks are cleared and new pieces that fit are dealt'] },
@@ -5338,7 +5400,7 @@ $('restartBtn').onclick = () => {
 $('mAboutBtn').onclick = () => { renderAbout(); openModal('about'); };
 
 /* ---------- skins dialog ---------- */
-function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); applyBoardBg(); setGlow(streakTier(combo)); }
+function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); applyBoardBg(); applyAccent(); setGlow(streakTier(combo)); }
 /** Unlock requirement of a skin: either a stat target or a challenge reward. */
 function skinReq(sk) {
   if (sk.chal) { const c = CH[sk.chal]; return { task: TIERS[c.tier] + ' challenge: ' + c.goal, cur: chalProgress(c), need: c.need }; }
@@ -5446,7 +5508,7 @@ $('statReset').onclick = () => {
 
 /* ---------- settings dialog ---------- */
 function syncSettingsUi() {
-  applyBoardBg();
+  applyBoardBg(); applyAppearance();
   document.querySelectorAll('.switch').forEach(sw => sw.setAttribute('aria-checked', String(!!settings[sw.dataset.k])));
   const setRange = (el, v) => { el.value = Math.round(v * 100); el.style.setProperty('--p', Math.round(v * 100) + '%'); };
   setRange($('vol'), settings.volume); setRange($('sfxVol'), settings.sfxVol);
@@ -5494,6 +5556,8 @@ Object.keys(THEMES).forEach(t => {
   const b = document.createElement('button'); b.dataset.t = t; b.style.background = THEMES[t][0]; b.setAttribute('aria-label', t + ' theme');
   b.onclick = () => { settings.theme = t; applyLook(); syncSettingsUi(); saveSettings(); flashSaved(); }; $('themes').appendChild(b);
 });
+{ const b = document.createElement('button'); b.dataset.t = 'skin'; b.style.background = 'conic-gradient(#ff5a47, #ffb62e, #3fd6a6, #45b7ff, #8a7cff, #ff5a47)'; b.setAttribute('aria-label', 'Match my skin');
+  b.onclick = () => { settings.theme = 'skin'; applyLook(); syncSettingsUi(); saveSettings(); flashSaved(); toast('Accent follows your skin'); }; $('themes').appendChild(b); }
 $('diffSel').addEventListener('change', e => { settings.diff = PROFILES.some(q => q.id === e.target.value) ? e.target.value : 'auto'; saveSettings(); flashSaved(); syncSettingsUi(); toast('Difficulty: ' + diffName()); });
 $('score').parentNode.addEventListener('click', () => { if (lastMove && state === 'play') { const short = l => l.replace('Piece placed', 'Blocks').replace(/ \(.*\)/, ''); toast(lastMove.parts.map(q => short(q.label) + ' +' + q.v).join('  ') + '  = ' + lastMove.total); } });
 $('turnCheck').addEventListener('click', async () => {
@@ -5564,8 +5628,7 @@ function startLogo() {
   });
 }
 function applyLook() {
-  const [a, ink] = THEMES[settings.theme] || THEMES.amber, root = document.documentElement.style;
-  root.setProperty('--accent', a); root.setProperty('--accent-ink', ink); document.body.classList.toggle('calm', !!settings.calm); startLogo(); applyBoardBg();
+  applyAccent(); applyAppearance(); document.body.classList.toggle('calm', !!settings.calm); startLogo(); applyBoardBg();
 }
 /** Pushes a loaded or restored save into the running game and refreshes every screen that shows it. */
 function applySave(sv) {
@@ -5909,110 +5972,6 @@ function reviveRun() {
 }
 $('reviveBtn').onclick = watchAdToRevive;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) adUi(); });
-/* ==========================================================================
-   Rewarded revive system. Test simulation is restricted to localhost and an
-   explicit query flag. The production adapter is intentionally unavailable until
-   a real rewarded-web provider is configured.
-   ========================================================================== */
-const REVIVE_DURATION_MS = 5000;
-const REVIVE_TEST_MODE = ['localhost', '127.0.0.1', '::1'].includes(location.hostname)
-  && new URLSearchParams(location.search).get('pbReviveTest') === '1';
-const revive = { used: false, offer: false, requested: false, deadline: 0, raf: 0, test: false, run: 0, timer: 0 };
-function resetReviveRun() {
-  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
-  revive.used = false; revive.offer = false; revive.requested = false; revive.deadline = 0; revive.test = false; revive.run++;
-  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
-  $('reviveOffer').classList.remove('expired');
-}
-/** Provider boundary: connect a real rewarded-web ad SDK here after account/inventory setup. */
-const rewardedAdProvider = Object.freeze({
-  ready: () => false,
-  show: async () => ({ rewarded: false, reason: 'provider-not-configured' })
-});
-function reviveAvailable() { return REVIVE_TEST_MODE || rewardedAdProvider.ready(); }
-function beginReviveOffer() {
-  resetReviveOfferOnly();
-  if (mp.match || revive.used || !reviveAvailable()) return;
-  revive.offer = true; revive.deadline = performance.now() + REVIVE_DURATION_MS;
-  $('reviveOffer').hidden = false;
-  $('reviveTestPanel').hidden = true;
-  if (REVIVE_TEST_MODE) $('reviveFoot').textContent = 'LOCAL TEST MODE • no real ad';
-  else $('reviveFoot').textContent = 'One revive per run';
-  updateReviveTimer();
-  revive.timer = setInterval(updateReviveTimer, 40);
-}
-function resetReviveOfferOnly() {
-  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
-  revive.offer = false; revive.requested = false;
-  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
-}
-function updateReviveTimer() {
-  if (!revive.offer || revive.requested) { clearInterval(revive.timer); return; }
-  const left = Math.max(0, revive.deadline - performance.now());
-  const seconds = Math.ceil(left / 1000);
-  $('reviveCountdown').textContent = String(seconds);
-  $('reviveTimerBar').style.transform = 'scaleX(' + Math.max(0, left / REVIVE_DURATION_MS) + ')';
-  if (left <= 0) {
-    revive.offer = false; clearInterval(revive.timer);
-    const el = $('reviveOffer'); el.classList.add('expired');
-    setTimeout(() => { el.hidden = true; el.classList.remove('expired'); }, 190);
-  }
-}
-async function requestRevive() {
-  if (!revive.offer || revive.requested || revive.used || state !== 'over' || mp.match || performance.now() > revive.deadline) return;
-  revive.requested = true; clearInterval(revive.timer);
-  $('reviveBtn').disabled = true;
-  $('reviveCountdown').textContent = '…';
-  const runId = revive.run;
-  if (REVIVE_TEST_MODE) {
-    revive.test = true;
-    $('reviveTestPanel').hidden = false;
-    return;
-  }
-  const result = await rewardedAdProvider.show();
-  if (runId !== revive.run || state !== 'over') return;
-  if (result && result.rewarded) acceptReviveReward(runId, 'provider');
-  else failRevive(result && result.reason);
-}
-function acceptReviveReward(runId, source) {
-  if (source === 'test' && (!REVIVE_TEST_MODE || !revive.test)) return;
-  if (source !== 'test' && source !== 'provider') return;
-  if (runId !== revive.run || revive.used || state !== 'over' || mp.match || !revive.requested) return;
-  revive.used = true; revive.offer = false; revive.requested = false;
-  clearInterval(revive.timer); $('reviveTestPanel').hidden = true;
-  const now = performance.now(), old = [];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) {
-    old.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x] });
-  }
-  newBoard();
-  clears = old.map((c, i) => ({ x: c.x, y: c.y, color: c.color, t0: now + Math.max(c.x, c.y) * 18 + i % 3 * 20 }));
-  waves = []; flashes = []; fxAnims = []; texts = []; bd = null; pops.fill(0); ripT.fill(0);
-  particles = []; flyers = [];
-  if (!calm() && settings.fx > 0) old.slice(0, CFG.MAX_PARTICLES / 2).forEach(c => burst(c.x, c.y, c.color, 2));
-  ringFx(view.size / 2, view.size / 2, view.size * .48, '#f2b441');
-  floatText('SECOND CHANCE', view.size / 2, view.size / 2, '#f2b441', 30);
-  combo = 0; snap = null; aim = null; state = 'play';
-  $('over').hidden = true; $('reviveOffer').hidden = true; $('reviveBtn').disabled = false;
-  stopMusic(); initAudio(); startMusic(); updateHud(); refreshTray(); drawNext(); renderPw(); layout(); kick(950);
-  toast('Revived! Board cleared');
-  vibrate([45, 25, 90]);
-  Store.touch(true);
-  scheduleDeadCheck();
-}
-function failRevive(reason) {
-  revive.requested = false; revive.offer = false; revive.used = true;
-  $('reviveTestPanel').hidden = true; $('reviveOffer').hidden = true;
-  $('reviveBtn').disabled = false;
-  if (reason === 'closed') toast('Ad closed. Revive not earned');
-  else if (reason === 'failed') toast('Ad failed. Revive not earned');
-  else if (reason === 'no-reward') toast('Reward not earned. Game over');
-  else toast('Rewarded ad unavailable');
-}
-$('reviveBtn').addEventListener('click', requestRevive);
-$('reviveTestReward').addEventListener('click', () => acceptReviveReward(revive.run, 'test'));
-$('reviveTestNoReward').addEventListener('click', () => failRevive('no-reward'));
-$('reviveTestFail').addEventListener('click', () => failRevive('failed'));
-$('reviveTestClose').addEventListener('click', () => failRevive('closed'));
 })();
 </script>
 </body>

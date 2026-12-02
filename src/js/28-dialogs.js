@@ -1,6 +1,6 @@
 //# 28-dialogs.js - Skins, challenges, statistics and settings dialogs
 /* ---------- skins dialog ---------- */
-function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); applyBoardBg(); setGlow(streakTier(combo)); }
+function setSkin(id) { skin = id; prog.skin = id; Store.touch(true); layout(); applyBoardBg(); applyAccent(); setGlow(streakTier(combo)); }
 /** Unlock requirement of a skin: either a stat target or a challenge reward. */
 function skinReq(sk) {
   if (sk.chal) { const c = CH[sk.chal]; return { task: TIERS[c.tier] + ' challenge: ' + c.goal, cur: chalProgress(c), need: c.need }; }
@@ -108,7 +108,7 @@ $('statReset').onclick = () => {
 
 /* ---------- settings dialog ---------- */
 function syncSettingsUi() {
-  applyBoardBg();
+  applyBoardBg(); applyAppearance();
   document.querySelectorAll('.switch').forEach(sw => sw.setAttribute('aria-checked', String(!!settings[sw.dataset.k])));
   const setRange = (el, v) => { el.value = Math.round(v * 100); el.style.setProperty('--p', Math.round(v * 100) + '%'); };
   setRange($('vol'), settings.volume); setRange($('sfxVol'), settings.sfxVol);
@@ -156,6 +156,8 @@ Object.keys(THEMES).forEach(t => {
   const b = document.createElement('button'); b.dataset.t = t; b.style.background = THEMES[t][0]; b.setAttribute('aria-label', t + ' theme');
   b.onclick = () => { settings.theme = t; applyLook(); syncSettingsUi(); saveSettings(); flashSaved(); }; $('themes').appendChild(b);
 });
+{ const b = document.createElement('button'); b.dataset.t = 'skin'; b.style.background = 'conic-gradient(#ff5a47, #ffb62e, #3fd6a6, #45b7ff, #8a7cff, #ff5a47)'; b.setAttribute('aria-label', 'Match my skin');
+  b.onclick = () => { settings.theme = 'skin'; applyLook(); syncSettingsUi(); saveSettings(); flashSaved(); toast('Accent follows your skin'); }; $('themes').appendChild(b); }
 $('diffSel').addEventListener('change', e => { settings.diff = PROFILES.some(q => q.id === e.target.value) ? e.target.value : 'auto'; saveSettings(); flashSaved(); syncSettingsUi(); toast('Difficulty: ' + diffName()); });
 $('score').parentNode.addEventListener('click', () => { if (lastMove && state === 'play') { const short = l => l.replace('Piece placed', 'Blocks').replace(/ \(.*\)/, ''); toast(lastMove.parts.map(q => short(q.label) + ' +' + q.v).join('  ') + '  = ' + lastMove.total); } });
 $('turnCheck').addEventListener('click', async () => {

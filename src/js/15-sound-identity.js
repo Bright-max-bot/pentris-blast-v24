@@ -2,22 +2,40 @@
 /* ---------- sound identity: eleven synthesized sound sets, tuned per skin by root note and scale ---------- */
 const SCALES = { maj: [0, 2, 4, 7, 9, 12, 16], min: [0, 3, 5, 7, 10, 12, 15], pent: [0, 2, 4, 7, 9, 12, 14], whole: [0, 2, 4, 6, 8, 10, 12], phr: [0, 1, 5, 7, 8, 12, 13], dor: [0, 2, 3, 7, 9, 12, 14] };
 const SND_BASE = { eclipse: [38, ['phr', 'dor']], arcane: [62, ['pent', 'maj']], fire: [36, ['min', 'phr']], cyber: [60, ['min', 'pent']], frost: [72, ['maj', 'whole']], cosmic: [45, ['whole', 'dor']], gem: [60, ['maj', 'pent']], stone: [46, ['pent', 'min']], soft: [64, ['pent', 'maj']], cat: [67, ['pent']], storm: [50, ['min', 'phr']], koi: [57, ['pent', 'dor']] };
+/** Full audio profile per skin: [root note (MIDI), scale, length multiplier, low-pass cutoff in Hz (0 = open), detune in cents, loudness trim].
+    The family decides the sound design (what each event is made of); this table decides how each skin voices it: pitch and scale, how long
+    notes ring, how dark or bright they are, how wide the detune is and how loud. Skins missing here fall back to a pitch derived from the family. */
+const SKIN_SND = {
+  candy: [72, 'maj', .9, 6500, 4, .9], wood: [43, 'pent', .8, 2200, 0, 1], glass: [79, 'maj', 1, 0, 3, .75], neon: [62, 'min', .8, 5600, -6, .95],
+  pixel: [67, 'pent', .7, 0, 0, .9], galaxy: [48, 'whole', 1.4, 4000, 6, .85], gold: [60, 'maj', 1.15, 5200, 2, .9],
+  ice: [76, 'maj', 1.2, 7000, 4, .8], brick: [41, 'pent', .85, 2400, 0, 1], circuit: [60, 'min', .8, 5600, -5, .95], bubble: [67, 'maj', .9, 6500, 6, .9],
+  lava: [34, 'min', 1.15, 2200, -7, 1], sunset: [57, 'maj', 1.2, 4800, 3, .95], obsidian: [36, 'phr', 1.2, 2000, -5, 1], prism: [79, 'whole', 1.1, 0, 5, .75],
+  jade: [62, 'pent', 1.1, 4500, 0, .9], marble: [55, 'dor', 1.05, 3800, 0, .95], steel: [48, 'min', .85, 3200, 0, 1], aurora: [74, 'whole', 1.4, 6000, 7, .75],
+  toxic: [53, 'phr', .9, 3600, -9, .95], royal: [58, 'maj', 1.15, 5000, 2, .9], facet: [81, 'maj', .85, 0, 0, .7], crystal: [83, 'pent', 1.1, 0, 4, .7],
+  inferno: [31, 'phr', 1.2, 2000, -8, 1], void: [29, 'whole', 1.5, 1500, -10, 1], diamond: [84, 'maj', 1, 0, 3, .7], celestial: [69, 'dor', 1.4, 5500, 5, .8],
+  mint: [72, 'pent', .9, 6000, 0, .85], amber: [52, 'maj', 1.1, 3600, 2, .95], sakura: [76, 'pent', 1.2, 5200, 3, .8], carbon: [45, 'min', .8, 2800, 0, 1],
+  ruby: [60, 'phr', 1.05, 4200, -3, .95], emerald: [64, 'dor', 1.1, 4800, 2, .9], sapphire: [71, 'min', 1.15, 5600, 0, .85], dragon: [38, 'phr', 1.2, 2600, -6, 1],
+  phoenix: [64, 'maj', 1.3, 5200, 5, .95], nebula: [50, 'whole', 1.5, 3600, 6, .85], eclipse: [38, 'phr', 1.3, 3200, -6, 1], singularity: [26, 'whole', 1.6, 1800, -11, 1],
+  zenith: [67, 'dor', 1.3, 0, 6, .8], megacat: [67, 'pent', 1, 0, 0, 1], regent: [55, 'maj', 1.2, 4200, 0, .95], sorcerer: [50, 'dor', 1.2, 3400, -4, .95],
+  stormcaller: [50, 'min', 1, 0, 0, 1], koi: [57, 'pent', 1.2, 4600, 2, .9]
+};
 const sndCache = {};
 function sndProfile(id) {
   if (sndCache[id]) return sndCache[id];
-  const fam = famOf(id), b = SND_BASE[fam] || SND_BASE.soft, h = [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  return (sndCache[id] = { fam, root: id === 'eclipse' ? 38 : b[0] + (h % 9) - 4, sc: SCALES[b[1][h % b[1].length]], v: (h >> 3) % 3 });
+  const fam = famOf(id), b = SND_BASE[fam] || SND_BASE.soft, h = [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), k = SKIN_SND[id], sk = SKINS.find(s => s.id === id);
+  return (sndCache[id] = { fam, root: k ? k[0] : id === 'eclipse' ? 38 : b[0] + (h % 9) - 4, sc: SCALES[k ? k[1] : b[1][h % b[1].length]], v: (h >> 3) % 3, len: k ? k[2] : 1, lp: k ? k[3] : 0, det: k ? k[4] : 0, tr: k ? k[5] : 1, rar: sk ? skinRarity(sk) : 0 });
 }
-let sndVoices = 0, sndLastPlace = -1, noiseBuf = null, sndTrim = 0.8;      // per-family loudness balance: bright chimes read louder than low thuds
+let sndVoices = 0, sndLastPlace = -1, noiseBuf = null, sndTrim = 0.8, sndP = null;      // per-family loudness balance: bright chimes read louder than low thuds
 function vc(f, t, dur, type, vol, o) {
   o = o || {}; const a = audio.ctx, os = a.createOscillator(), g = a.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+  if (sndP) { dur *= sndP.len; if (sndP.det) os.detune.value = sndP.det; if (!o.lp && !o.hp && sndP.lp) o = Object.assign({}, o, { lp: Math.max(sndP.lp, f * 2.5) }); }       // this skin's voicing: ring length, detune, darkness (never below 2.5x the note, so the note stays clear)
   if (o.to) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
   let n = os; if (o.lp || o.hp) { const b = a.createBiquadFilter(); b.type = o.lp ? 'lowpass' : 'highpass'; b.frequency.value = o.lp || o.hp; os.connect(b); n = b; }
   g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * sndTrim, t + (o.att || 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   n.connect(g); g.connect(audio.skin || audio.sfx); os.start(t); os.stop(t + dur + 0.05); sndVoices++; os.onended = () => { sndVoices--; };
 }
 function nz(t, dur, vol, o) {
-  o = o || {}; const a = audio.ctx;
+  o = o || {}; const a = audio.ctx; if (sndP) dur *= sndP.len;
   if (!noiseBuf || noiseBuf.sampleRate !== a.sampleRate) { noiseBuf = a.createBuffer(1, Math.floor(a.sampleRate * 1.6), a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = noiseBuf; b.type = o.type || 'bandpass'; b.Q.value = o.q || 1; b.frequency.setValueAtTime(o.f0 || 1000, t);
   if (o.f1) b.frequency.exponentialRampToValueAtTime(o.f1, t + dur);
@@ -115,13 +133,22 @@ const SND = (() => {
       combo() { T(11, 0, .09, 'triangle', .12, { to: hz(11) * 1.5 }); T(14, .07, .09, 'triangle', .12, { to: hz(14) * 1.5 }); T(18, .14, .14, 'triangle', .12, { to: hz(18) * 1.5 }); }
     }
   };
+  /** Rarity tail: the better the skin, the longer and richer the shimmer after a big moment (Rare 1 ping ... Mythic 4 pings, a sub drop and an air swell). */
+  const tail = (rar, big) => {
+    const n = Math.min(4, rar) + (big ? 1 : 0), base = 21 + (big ? 2 : 0);
+    for (let i = 0; i < n; i++) T(base + i * 2, 0.16 + i * 0.07, 0.3, 'sine', 0.045 + rar * 0.006);
+    if (rar >= 3) T(-7, 0.05, 0.4, 'sine', 0.1 + rar * 0.02, { to: hz(-7) * 0.6 });
+    if (rar >= 4) N(0.05, 0.5, 0.05, { type: 'bandpass', f0: 900, f1: 5000, q: 0.8, att: 0.25 });
+  };
   return {
     /** Plays one sound event in the given (or equipped) skin's sound set. Returns false when the skin uses the classic sounds. */
     play(ev, arg, id) {
       id = id || curId(); const pr = sndProfile(id), r = R[pr.fam]; if (!r || !r[ev] || !audio.ctx) return false;
       const now = audio.ctx.currentTime;
       if (ev === 'place') { if (now - sndLastPlace < 0.04 || sndVoices > 12) return true; sndLastPlace = now; } else if (sndVoices > 24) return true;       // too busy: skip instead of piling up
-      P = pr; sndTrim = pr.fam === 'frost' ? 0.7 : pr.fam === 'arcane' || pr.fam === 'gem' ? 0.75 : 1; t0 = now + 0.01; r[ev](arg); return true;
+      P = sndP = pr; sndTrim = (pr.fam === 'frost' ? 0.7 : pr.fam === 'arcane' || pr.fam === 'gem' ? 0.75 : 1) * pr.tr; t0 = now + 0.01; r[ev](arg);
+      if (pr.rar > 0 && (ev === 'perfect' || (ev === 'clear' && arg >= 2) || (ev === 'combo' && arg >= 5))) tail(pr.rar, ev === 'perfect');
+      return true;
     },
     families: () => Object.keys(R)
   };

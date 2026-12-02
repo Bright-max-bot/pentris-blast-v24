@@ -144,12 +144,13 @@ function drawBoard(t) {
 }
 let lastT = 0, twT = 0, idleT = 0, spT = 0;
 function frame(t) {
-  const dt = Math.min(50, t - (lastT || t)); lastT = t;
+  const raw = t - (lastT || t), dt = Math.min(50, raw); lastT = t;
+  if (state === 'play' && (particles.length > 6 || fxAnims.length || cine.on)) perfStep(raw, t); else PERF.slow = 0;
   const sdt = cine.on && t < cine.slowUntil ? dt * 0.25 : dt, f = sdt / 16.67;      // brief slow-motion at the lightning strike
   if (cine.on) cineTick(t);
   if (particles.length) {
     particles.forEach(p => { p.x += p.vx * f; p.y += p.vy * f; p.vy += view.cell * 0.012 * f * (p.g === undefined ? 1 : p.g); p.r += (p.vr || 0) * f; p.life -= sdt / 1000 * (p.d || 1.8); });
-    particles = particles.filter(p => p.life > 0);
+    let w = 0; for (let i = 0; i < particles.length; i++) { const p = particles[i]; if (p.life > 0) particles[w++] = p; } particles.length = w;       // in place: no new array every frame
   }
   if (texts.length) { texts.forEach(x => { x.y -= dt * 0.03; x.life -= dt / 1000 * 0.9; }); texts = texts.filter(x => x.life > 0); }
   if (drag) {
@@ -175,10 +176,25 @@ function frame(t) {
 }
 function ringFx(px, py, R, color, inward, into) {
   const arr = into || particles;
-  if (calm() || arr.length > CFG.MAX_PARTICLES + 24) return;
+  if (calm() || arr.length > PERF.cap + 24) return;
   arr.push({ x: px, y: py, vx: 0, vy: 0, g: 0, d: 2.1, r: 0, vr: 0, life: 1, color, sz: 2, k: 'ring', R, inward: !!inward });
 }
-const FX_MUL = [0.5, 1, 1.6];                                  // particle amount for Low / Normal / High effects
+const FX_BASE = [0.5, 1, 1.6], FX_MUL = FX_BASE.slice();      // particle amount for Low / Normal / High effects (FX_MUL is scaled down by perfStep on slow devices)
+function perfSet(l) {
+  PERF.lvl = l; PERF.cap = PERF.caps[l]; for (let i = 0; i < 3; i++) FX_MUL[i] = FX_BASE[i] * PERF.mul[l];
+  if (particles.length > PERF.cap) particles.length = PERF.cap;
+}
+/** Called once per frame with the frame time while effects are running. */
+function perfStep(dt, t) {
+  if (dt > 250) return;
+  PERF.ema += (dt - PERF.ema) * 0.1;
+  if (PERF.ema > 26) { PERF.slow++; PERF.fast = 0; } else if (PERF.ema < 19) { PERF.fast++; PERF.slow = 0; } else { PERF.slow = 0; PERF.fast = 0; }
+  if (t < PERF.hold) return;
+  if (PERF.slow > 18 && PERF.lvl < 2) { perfSet(PERF.lvl + 1); PERF.slow = 0; PERF.hold = t + 2500; }
+  else if (PERF.fast > 150 && PERF.lvl > PERF.floor) { perfSet(PERF.lvl - 1); PERF.fast = 0; PERF.hold = t + 6000; }
+}
+PERF.floor = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 3) ? 1 : 0;
+if (PERF.floor) perfSet(1);
 /** A short jagged lightning bolt (pts are relative to x, y). */
 function boltParticle(arr, x, y, ang, len, color, sz) {
   const pts = [[0, 0]], seg = 4; let px = 0, py = 0;
@@ -188,7 +204,7 @@ function boltParticle(arr, x, y, ang, len, color, sz) {
 /** Line-clear and placement particles in the equipped skin's own shapes and colours; Legendary and Mythic skins throw more. */
 function burst(x, y, color, n = 6, soft, into, cellPx) {
   const arr = into || particles;
-  if (arr.length > CFG.MAX_PARTICLES || calm()) return;
+  if (arr.length > PERF.cap || calm()) return;
   n = Math.max(1, Math.round(n * FX_MUL[settings.fx]));
   if (color === 'bomb' || color === 'sb') color = '#e8604c'; else if (color === 'sl') color = '#7be3ff'; else if (color === 'sc') color = '#ffd23a'; else if (color === 'sx') color = '#d36bff'; else if (color === 'sm') color = '#ff4d5e';
   const f = curFx(), cell = cellPx || view.cell, sp = (soft ? 0.12 : 0.2) * f.spd;
