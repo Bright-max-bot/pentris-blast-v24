@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="1a65c74b7403">
+<meta name="pb-build" content="8615118824cb">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -5395,7 +5395,6 @@ $('restartBtn').onclick = () => {
 ['setBtn', 'mSetBtn'].forEach(id => { $(id).onclick = () => { syncSettingsUi(); renderSave(); openModal('settings'); }; });
 $('mAboutBtn').onclick = () => { renderAbout(); openModal('about'); };
 // Time attack button
-$('mTimeBtn').onclick = startTimeAttack;
 
 /** Main menu tiles */
 const MENU_TILES = [
