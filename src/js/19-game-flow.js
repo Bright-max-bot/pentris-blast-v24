@@ -106,17 +106,6 @@ function placePiece(i, gx, gy) {
     if (score > prog.stats.bestScore) prog.stats.bestScore = score;
     if (score > best) { best = score; Store.touch(); }
   }
-  // Time attack: track lines cleared
-  if (attackModeActive && lines > 0) {
-    attackLines += lines;
-    attackCombo = sc.combo;
-    if (attackCombo > attackBestCombo) attackBestCombo = attackCombo;
-    $('count').textContent = Math.max(0, 180 - Math.floor((performance.now() - attackStartTime) / 1000));
-    // Check if time is up after this move
-    if (attackTimeRemaining <= 0) {
-      endTimeAttack();
-    }
-  }
   notePerf(cleared, fillBefore);
   syncOccupancy(); trackGame(p, lines); checkUnlocks(); kick(260);
   if (mp.match) { netPlaced(p, gx, gy); updateOpp(); checkMatch(); }
@@ -138,15 +127,6 @@ function afterMove() {
 }
 let msScore = 0;                                                       // highest score milestone already shown this run
 const SCORE_MILESTONES = [5000, 10000, 25000, 50000, 100000, 250000, 500000];
-
-// Time attack mode state
-let attackModeActive = false;
-let attackStartTime = 0;
-let attackLines = 0;
-let attackBestCombo = 0;
-let attackCombo = 0;
-let attackPerfectClears = 0;
-let attackTimeRemaining = 180; // 3 minutes in seconds
 /** A small one-off note when the score passes a round number. */
 function scoreMilestoneFx() {
   let m = 0; for (const v of SCORE_MILESTONES) if (score >= v && v > msScore) m = v;
@@ -266,16 +246,6 @@ function resetBoardState() {
   $('score').textContent = 0; resetPace();
   tray = dealSet(false, 0); nextSet = dealSet(true, 1);
   layout(); updateHud(); animateTrayIn(); kick();
-
-  // Time attack specific reset
-  if (attackModeActive) {
-    attackLines = 0;
-    attackCombo = 0;
-    attackBestCombo = 0;
-    attackPerfectClears = 0;
-    attackStartTime = performance.now();
-    $('count').textContent = '180';
-  }
 }
 function startGame() {
   resetBoardState(); state = 'play'; runLast = performance.now();
