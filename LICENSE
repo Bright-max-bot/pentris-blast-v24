@@ -1,3 +1,13 @@
-Copyright (c) Kian of PixelStudio. All rights reserved.
-No licence is granted to copy, modify or redistribute Pentris Blast without the author's permission.
-(Placeholder: no licence was specified. Replace it with the licence you prefer.)
+Copyright (c) 2026 Kian of PixelStudio. All rights reserved.
+
+This software and its source code, art, sounds and assets ("Pentris Blast") are
+the property of the author. No licence is granted to copy, modify, redistribute,
+sublicense or sell Pentris Blast, in whole or in part, without the author's
+prior written permission.
+
+You may view the source code and play the game for personal use.
+
+Third-party libraries used by this project (for example Capacitor) remain under
+their own licences.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
