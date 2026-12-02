@@ -99,4 +99,116 @@ $('restartBtn').onclick = () => {
 ['skinBtn', 'mSkinBtn'].forEach(id => { $(id).onclick = () => { renderSkins(); openModal('skins'); }; });
 ['setBtn', 'mSetBtn'].forEach(id => { $(id).onclick = () => { syncSettingsUi(); renderSave(); openModal('settings'); }; });
 $('mAboutBtn').onclick = () => { renderAbout(); openModal('about'); };
+// Time attack button
+$('mTimeBtn').onclick = startTimeAttack;
 
+/** Main menu tiles */
+const MENU_TILES = [
+  { id: 'mVsBtn', key: 'vs', label: 'Multiplayer', icon: 'i-users', description: 'Play versus with a friend' },
+  { id: 'mChalBtn', key: 'chal', label: 'Challenges', icon: 'i-trophy', description: 'Complete per-game challenges' },
+  { id: 'mSkinBtn', key: 'skin', label: 'Skins', icon: 'i-skins', description: 'Browse and equip skins' },
+  { id: 'mTimeBtn', key: 'time', label: 'Time Attack', icon: 'i-clock', description: 'Clear as many lines as possible in 3 minutes' }
+];
+
+function renderMenuTiles() {
+  const tilesContainer = $('tiles');
+  if (!tilesContainer) return;
+
+  // Clear existing tiles (keep the first 3 original tiles: vs, chal, skin)
+  // We insert time attack as a 4th tile
+  const existingTiles = tilesContainer.querySelectorAll('.cbtn.tile:not(.goal)');
+  // Remove any time attack tile if it already exists
+  const timeTile = document.getElementById('mTimeBtn');
+  if (timeTile) timeTile.remove();
+
+  // Insert time attack tile after skins tile
+  const skinBtn = document.getElementById('mSkinBtn');
+  if (skinBtn) {
+    const newTile = document.createElement('button');
+    newTile.className = 'cbtn tile tt';
+    newTile.id = 'mTimeBtn';
+    newTile.setAttribute('aria-label', 'Time Attack');
+    newTile.setAttribute('title', 'Time Attack: clear as many lines as possible in 3 minutes');
+    newTile.innerHTML = `<svg class="ico"><use href="#i-clock"/></svg><span>Time Attack</span>`;
+    skinBtn.parentNode.insertBefore(newTile, skinBtn.nextSibling);
+  }
+
+  // Add click handler if not already added
+  const timeBtn = document.getElementById('mTimeBtn');
+  if (timeBtn && !timeBtn.onclick) {
+    timeBtn.onclick = startTimeAttack;
+  }
+}
+
+function startTimeAttack() {
+  // Reset time attack specific state
+  attackTime = 180; // 3 minutes in seconds
+  attackStartTime = performance.now();
+  attackLines = 0;
+  attackCombo = 0;
+  attackBestCombo = 0;
+  attackPerfectClears = 0;
+  attackModeActive = true;
+
+  // Set up countdown display
+  $('count').hidden = false;
+  $('count').textContent = '180';
+
+  // Reset board state for fresh game
+  resetBoardState();
+
+  // Start the game loop with timer tracking
+  state = 'play';
+  $('menu').hidden = true;
+  initAudio();
+  startMusic();
+
+  // Start timer interval
+  attackTimerInterval = setInterval(updateTimeAttack, 1000);
+}
+
+function updateTimeAttack() {
+  const elapsed = Math.max(0, 180 - Math.floor((performance.now() - attackStartTime) / 1000));
+  $('count').textContent = elapsed;
+
+  if (elapsed <= 0) {
+    clearInterval(attackTimerInterval);
+    endTimeAttack();
+    return;
+  }
+
+  // Update HUD with attack-specific stats
+  updateHud();
+}
+
+function endTimeAttack() {
+  attackModeActive = false;
+  state = 'over';
+
+  // Save time attack stats
+  prog.stats.timeAttackGames = (prog.stats.timeAttackGames || 0) + 1;
+  prog.stats.timeAttackBestLines = Math.max(prog.stats.timeAttackBestLines || 0, attackLines);
+
+  // Show time over screen
+  $('oScore').textContent = attackLines;
+  $('oBest').textContent = prog.stats.timeAttackBestLines || 0;
+  $('oLines').textContent = attackLines;
+  $('oCombo').textContent = 'x' + attackBestCombo;
+  $('oNote').textContent = `Time's up! You cleared ${attackLines} lines in 3 minutes`;
+
+  // Update records if needed
+  if (attackLines > (prog.stats.timeAttackBestLines || 0)) {
+    prog.stats.timeAttackBestLines = attackLines;
+    toast('New time attack best: ${attackLines} lines!');
+  }
+
+  // Show versus-specific parts hidden
+  $('oOppRow').hidden = true;
+  $('oDiffRow').hidden = true;
+
+  // Show game over
+  renderOver();
+
+  // Hide countdown
+  $('count').hidden = true;
+}
