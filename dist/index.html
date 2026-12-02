@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="db5f3734b686">
+<meta name="pb-build" content="d04634d23e8a">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -641,6 +641,25 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 .calm .hero::before, .calm .wm-a i, .calm .wm-b, .calm #playBtn { animation: none !important; }
 .calm .wm-b { background: none; -webkit-text-fill-color: #bff4ff; color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; }
 @media (prefers-reduced-motion: reduce) { .hero::before, .wm-a i, .wm-b, #playBtn { animation: none !important; } .wm-b { background: none; -webkit-text-fill-color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; } }
+.revive-offer { margin: 12px 0 16px; padding: 14px; border: 1px solid rgba(242,180,65,.38); border-radius: 14px; background: linear-gradient(135deg, rgba(242,180,65,.11), rgba(91,141,239,.08)); }
+.revive-heading { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .17em; }
+.revive-offer > p { color: var(--muted); font-size: 12px; margin: 5px 0 10px; }
+.revive-btn { width: 100%; min-height: 48px; background: var(--s2); border-color: rgba(242,180,65,.5); font-weight: 800; letter-spacing: .02em; gap: 8px; }
+.revive-btn:disabled { opacity: .55; }
+.revive-play { color: var(--accent); font-size: 13px; }
+.revive-time { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 7px; background: rgba(242,180,65,.15); color: var(--accent); font: 700 13px var(--mono); }
+.revive-timer { height: 3px; margin-top: 8px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.revive-timer i { display: block; height: 100%; width: 100%; transform-origin: left center; background: var(--accent); transition: transform .06s linear; }
+.revive-foot { font-size: 10px !important; margin: 7px 0 0 !important; }
+.revive-offer.expired { opacity: 0; transform: translateY(-5px); transition: opacity .18s, transform .18s; pointer-events: none; }
+.revive-test { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(5,7,10,.88); backdrop-filter: blur(8px); }
+.revive-test-card { width: min(360px, 100%); padding: 20px; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; text-align: center; box-shadow: 0 18px 60px rgba(0,0,0,.45); }
+.revive-test-label { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+.revive-test-card h3 { margin: 8px 0; font-size: 19px; }
+.revive-test-card p { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+.revive-test-actions { display: flex; flex-direction: column; gap: 8px; }
+.revive-test-actions .btn { width: 100%; min-height: 42px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .revive-offer.expired { transition: none; } }
 .stat { position: relative; }
 .pb-tag { position: absolute; right: 8px; top: 4px; padding: 1px 6px; border-radius: 8px; font: 700 9px/1.4 var(--mono); letter-spacing: .08em; color: var(--accent-ink, #111); background: var(--accent); }
 .pb-tag.pop { animation: pbPop .5s cubic-bezier(.2, 1.6, .4, 1); }
@@ -1204,7 +1223,7 @@ const CFG = Object.freeze({
   SOLVER_BUDGET: 6000,   // node budget for the exact solvability search
   DEAL_ATTEMPTS: 8,      // candidate sets scored per deal
   BEAM: 3,               // placements kept per piece when planning a set
-  MAX_PARTICLES: 160
+  MAX_PARTICLES: 120
 });
 const KEYS = Object.freeze({ settings: 'pentrisBlastSettings', progress: 'pentrisBlastProgress', best: 'pentrisBlastBest' });
 const N = CFG.GRID;
@@ -5890,6 +5909,110 @@ function reviveRun() {
 }
 $('reviveBtn').onclick = watchAdToRevive;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) adUi(); });
+/* ==========================================================================
+   Rewarded revive system. Test simulation is restricted to localhost and an
+   explicit query flag. The production adapter is intentionally unavailable until
+   a real rewarded-web provider is configured.
+   ========================================================================== */
+const REVIVE_DURATION_MS = 5000;
+const REVIVE_TEST_MODE = ['localhost', '127.0.0.1', '::1'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('pbReviveTest') === '1';
+const revive = { used: false, offer: false, requested: false, deadline: 0, raf: 0, test: false, run: 0, timer: 0 };
+function resetReviveRun() {
+  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
+  revive.used = false; revive.offer = false; revive.requested = false; revive.deadline = 0; revive.test = false; revive.run++;
+  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
+  $('reviveOffer').classList.remove('expired');
+}
+/** Provider boundary: connect a real rewarded-web ad SDK here after account/inventory setup. */
+const rewardedAdProvider = Object.freeze({
+  ready: () => false,
+  show: async () => ({ rewarded: false, reason: 'provider-not-configured' })
+});
+function reviveAvailable() { return REVIVE_TEST_MODE || rewardedAdProvider.ready(); }
+function beginReviveOffer() {
+  resetReviveOfferOnly();
+  if (mp.match || revive.used || !reviveAvailable()) return;
+  revive.offer = true; revive.deadline = performance.now() + REVIVE_DURATION_MS;
+  $('reviveOffer').hidden = false;
+  $('reviveTestPanel').hidden = true;
+  if (REVIVE_TEST_MODE) $('reviveFoot').textContent = 'LOCAL TEST MODE • no real ad';
+  else $('reviveFoot').textContent = 'One revive per run';
+  updateReviveTimer();
+  revive.timer = setInterval(updateReviveTimer, 40);
+}
+function resetReviveOfferOnly() {
+  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
+  revive.offer = false; revive.requested = false;
+  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
+}
+function updateReviveTimer() {
+  if (!revive.offer || revive.requested) { clearInterval(revive.timer); return; }
+  const left = Math.max(0, revive.deadline - performance.now());
+  const seconds = Math.ceil(left / 1000);
+  $('reviveCountdown').textContent = String(seconds);
+  $('reviveTimerBar').style.transform = 'scaleX(' + Math.max(0, left / REVIVE_DURATION_MS) + ')';
+  if (left <= 0) {
+    revive.offer = false; clearInterval(revive.timer);
+    const el = $('reviveOffer'); el.classList.add('expired');
+    setTimeout(() => { el.hidden = true; el.classList.remove('expired'); }, 190);
+  }
+}
+async function requestRevive() {
+  if (!revive.offer || revive.requested || revive.used || state !== 'over' || mp.match || performance.now() > revive.deadline) return;
+  revive.requested = true; clearInterval(revive.timer);
+  $('reviveBtn').disabled = true;
+  $('reviveCountdown').textContent = '…';
+  const runId = revive.run;
+  if (REVIVE_TEST_MODE) {
+    revive.test = true;
+    $('reviveTestPanel').hidden = false;
+    return;
+  }
+  const result = await rewardedAdProvider.show();
+  if (runId !== revive.run || state !== 'over') return;
+  if (result && result.rewarded) acceptReviveReward(runId, 'provider');
+  else failRevive(result && result.reason);
+}
+function acceptReviveReward(runId, source) {
+  if (source === 'test' && (!REVIVE_TEST_MODE || !revive.test)) return;
+  if (source !== 'test' && source !== 'provider') return;
+  if (runId !== revive.run || revive.used || state !== 'over' || mp.match || !revive.requested) return;
+  revive.used = true; revive.offer = false; revive.requested = false;
+  clearInterval(revive.timer); $('reviveTestPanel').hidden = true;
+  const now = performance.now(), old = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) {
+    old.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x] });
+  }
+  newBoard();
+  clears = old.map((c, i) => ({ x: c.x, y: c.y, color: c.color, t0: now + Math.max(c.x, c.y) * 18 + i % 3 * 20 }));
+  waves = []; flashes = []; fxAnims = []; texts = []; bd = null; pops.fill(0); ripT.fill(0);
+  particles = []; flyers = [];
+  if (!calm() && settings.fx > 0) old.slice(0, CFG.MAX_PARTICLES / 2).forEach(c => burst(c.x, c.y, c.color, 2));
+  ringFx(view.size / 2, view.size / 2, view.size * .48, '#f2b441');
+  floatText('SECOND CHANCE', view.size / 2, view.size / 2, '#f2b441', 30);
+  combo = 0; snap = null; aim = null; state = 'play';
+  $('over').hidden = true; $('reviveOffer').hidden = true; $('reviveBtn').disabled = false;
+  stopMusic(); initAudio(); startMusic(); updateHud(); refreshTray(); drawNext(); renderPw(); layout(); kick(950);
+  toast('Revived! Board cleared');
+  vibrate([45, 25, 90]);
+  Store.touch(true);
+  scheduleDeadCheck();
+}
+function failRevive(reason) {
+  revive.requested = false; revive.offer = false; revive.used = true;
+  $('reviveTestPanel').hidden = true; $('reviveOffer').hidden = true;
+  $('reviveBtn').disabled = false;
+  if (reason === 'closed') toast('Ad closed. Revive not earned');
+  else if (reason === 'failed') toast('Ad failed. Revive not earned');
+  else if (reason === 'no-reward') toast('Reward not earned. Game over');
+  else toast('Rewarded ad unavailable');
+}
+$('reviveBtn').addEventListener('click', requestRevive);
+$('reviveTestReward').addEventListener('click', () => acceptReviveReward(revive.run, 'test'));
+$('reviveTestNoReward').addEventListener('click', () => failRevive('no-reward'));
+$('reviveTestFail').addEventListener('click', () => failRevive('failed'));
+$('reviveTestClose').addEventListener('click', () => failRevive('closed'));
 })();
 </script>
 </body>

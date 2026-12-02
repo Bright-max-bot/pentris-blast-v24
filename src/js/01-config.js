@@ -12,7 +12,7 @@ const CFG = Object.freeze({
   SOLVER_BUDGET: 6000,   // node budget for the exact solvability search
   DEAL_ATTEMPTS: 8,      // candidate sets scored per deal
   BEAM: 3,               // placements kept per piece when planning a set
-  MAX_PARTICLES: 160
+  MAX_PARTICLES: 120
 });
 const KEYS = Object.freeze({ settings: 'pentrisBlastSettings', progress: 'pentrisBlastProgress', best: 'pentrisBlastBest' });
 const N = CFG.GRID;
