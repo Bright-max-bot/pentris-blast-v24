@@ -5,8 +5,8 @@
    touches the board, the score, the dealer or the network.
    ========================================================================== */
 const FAMILY_OF = {};
-[['eclipse', 'eclipse'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
- ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void'],
+[['eclipse', 'eclipse bloodmoon'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
+ ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void solardial'],
  ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
  ['cat', 'megacat'], ['storm', 'stormcaller'], ['koi', 'koi']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
 let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin

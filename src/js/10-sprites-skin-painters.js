@@ -523,54 +523,61 @@ const SKIN_PAINTERS = {
     catWhiskers(g, s, 0.8);
     g.fillStyle = '#fff'; [[0.84, 0.82, 0.05], [0.14, 0.9, 0.03]].forEach(q => { const x = s * q[0], y = s * q[1], r = s * q[2]; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.5, y - r * 0.5); g.lineTo(x + r * 2, y); g.lineTo(x + r * 0.5, y + r * 0.5); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.5, y + r * 0.5); g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.5, y - r * 0.5); g.closePath(); g.fill(); });
   },
-  sorcerer(g, s, c) {
-    const r = s * 0.12, m = Math.max(1, s * 0.035), cx = s / 2, cy = s / 2;
-    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#7b8a92'); gr.addColorStop(0.45, '#39454b'); gr.addColorStop(1, '#171d21'); g.fillStyle = gr; g.fill();
-    g.strokeStyle = '#a9bac2'; g.lineWidth = m; g.stroke();
-    roundRect(g, s * 0.11, s * 0.11, s * 0.78, s * 0.78, r * 0.6); g.fillStyle = 'rgba(8,14,12,.55)'; g.fill(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = m; g.stroke();
-    g.strokeStyle = 'rgba(57,255,122,.5)'; g.lineWidth = Math.max(1, s * 0.025); g.lineCap = 'round'; g.beginPath();
-    g.moveTo(s * 0.04, s * 0.3); g.lineTo(s * 0.13, s * 0.36); g.lineTo(s * 0.1, s * 0.46); g.moveTo(s * 0.96, s * 0.7); g.lineTo(s * 0.87, s * 0.63); g.lineTo(s * 0.91, s * 0.54); g.stroke();
-    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.4); glow.addColorStop(0, 'rgba(57,255,122,.6)'); glow.addColorStop(1, 'rgba(57,255,122,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
-    g.strokeStyle = '#39ff7a'; g.lineWidth = Math.max(1.2, s * 0.04); g.beginPath(); g.arc(cx, cy, s * 0.27, 0, 7); g.stroke();
-    g.lineWidth = Math.max(1, s * 0.028); g.lineJoin = 'round'; g.beginPath();
-    for (let t = 0; t < 2; t++) for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * 2.0944 + t * Math.PI, x = cx + Math.cos(a) * s * 0.27, y = cy + Math.sin(a) * s * 0.27; if (!i) g.moveTo(x, y); else g.lineTo(x, y); if (i === 2) g.closePath(); }
-    g.stroke();
-    g.beginPath(); g.arc(cx, cy, s * 0.07, 0, 7); g.fillStyle = '#c8ffd9'; g.fill();
-    g.fillStyle = '#aebdc4'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
-  },
-  /** Stormcaller (Legendary): a thundercloud tile with a forked bolt and a charged rim. */
-  stormcaller(g, s, c) {
-    const r = s * 0.16; roundRect(g, 1, 1, s - 2, s - 2, r);
-    const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#1b2a55'); gr.addColorStop(0.6, '#0d1432'); gr.addColorStop(1, '#070a1c'); g.fillStyle = gr; g.fill();
-    g.save(); roundRect(g, 1, 1, s - 2, s - 2, r); g.clip();
-    g.fillStyle = 'rgba(150,170,230,.28)'; [[0.25, 0.22, 0.2], [0.55, 0.16, 0.24], [0.8, 0.26, 0.18]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * q[2], 0, 7); g.fill(); });
-    g.strokeStyle = 'rgba(160,200,255,.35)'; g.lineWidth = Math.max(1, s * 0.02); g.beginPath(); for (let i = 0; i < 5; i++) { const x = s * (0.1 + i * 0.2); g.moveTo(x, s * 0.72); g.lineTo(x - s * 0.06, s * 0.92); } g.stroke();
+  /** Solar Oracle (Mythic): a navy tile with a golden sun disc, twelve rays and a warm rim. Original design. */
+  /** Blood Moon (Legendary-hard, Mythic unlock): a black tile with a rising red moon, craters and a red halo. Original design. */
+  bloodmoon(g, s, c) {
+    const r = s * 0.16, cx = s / 2, cy = s / 2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.fillStyle = '#0c0304'; g.fill();
+    g.save(); roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.clip();
+    const halo = g.createRadialGradient(cx, cy, s * 0.2, cx, cy, s * 0.6); halo.addColorStop(0, 'rgba(255,61,61,.45)'); halo.addColorStop(1, 'rgba(255,61,61,0)'); g.fillStyle = halo; g.fillRect(0, 0, s, s);
+    const moon = g.createRadialGradient(cx - s * 0.1, cy - s * 0.1, s * 0.05, cx, cy, s * 0.32); moon.addColorStop(0, '#ff7a5a'); moon.addColorStop(0.7, '#b8202a'); moon.addColorStop(1, '#5a0a10');
+    g.beginPath(); g.arc(cx, cy, s * 0.3, 0, 7); g.fillStyle = moon; g.fill();
+    g.fillStyle = 'rgba(60,4,8,.6)'; [[0.42, 0.42, 0.07], [0.6, 0.34, 0.045], [0.6, 0.6, 0.085], [0.44, 0.6, 0.035], [0.52, 0.48, 0.025]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * q[2], 0, 7); g.fill(); });
     g.restore();
-    const bolt = () => { g.beginPath(); g.moveTo(s * 0.58, s * 0.14); g.lineTo(s * 0.34, s * 0.54); g.lineTo(s * 0.5, s * 0.54); g.lineTo(s * 0.4, s * 0.88); g.lineTo(s * 0.7, s * 0.44); g.lineTo(s * 0.53, s * 0.44); g.closePath(); };
-    g.save(); g.shadowColor = '#7fd4ff'; g.shadowBlur = s * 0.2; bolt(); g.fillStyle = '#fff6b0'; g.fill(); g.restore();
-    bolt(); g.fillStyle = '#ffffff'; g.fill();
-    g.strokeStyle = '#7fd4ff'; g.lineWidth = Math.max(1.5, s * 0.05); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+    g.strokeStyle = '#ff3d3d'; g.lineWidth = Math.max(1.5, s * 0.045); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+    g.fillStyle = '#ffd27a'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.022, 0, 7); g.fill(); });
   },
-  /** Shogun Koi (Legendary): dark lacquer with gold rim, ripples and a koi. */
-  koi(g, s, c) {
-    const r = s * 0.16; roundRect(g, 1, 1, s - 2, s - 2, r);
-    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#0f3a4a'); gr.addColorStop(1, '#06202c'); g.fillStyle = gr; g.fill();
-    g.save(); roundRect(g, 1, 1, s - 2, s - 2, r); g.clip();
-    g.strokeStyle = 'rgba(160,230,240,.3)'; g.lineWidth = Math.max(1, s * 0.025); [0.2, 0.34, 0.48].forEach(k => { g.beginPath(); g.ellipse(s * 0.72, s * 0.3, s * k, s * k * 0.65, 0, 0, 7); g.stroke(); });
-    g.translate(s * 0.46, s * 0.58); g.rotate(-0.5); koiFish(g, s * 0.78, '#ff7a3d'); g.restore();
-    g.fillStyle = '#ffc24a'; [[0.12, 0.12], [0.88, 0.12], [0.12, 0.88], [0.88, 0.88]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
-    g.strokeStyle = '#e8b64a'; g.lineWidth = Math.max(1.5, s * 0.055); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  /** Solar Dial (Mythic, very hard unlock): a dark face with a glowing sun, a ring of hour marks and a dashed orbit. Original design. */
+  solardial(g, s, c) {
+    const r = s * 0.16, cx = s / 2, cy = s / 2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.fillStyle = '#0a0d20'; g.fill();
+    g.save(); roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.clip();
+    g.strokeStyle = 'rgba(255,200,58,.6)'; g.lineWidth = Math.max(1, s * 0.022); g.beginPath(); g.arc(cx, cy, s * 0.39, 0, 7); g.stroke();
+    g.setLineDash([s * 0.04, s * 0.05]); g.beginPath(); g.arc(cx, cy, s * 0.31, 0, 7); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#ffc83a'; g.lineWidth = Math.max(1, s * 0.02); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r1 = s * 0.36, r2 = s * 0.4; g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.stroke(); }
+    const glow = g.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.4); glow.addColorStop(0, 'rgba(255,200,58,.5)'); glow.addColorStop(1, 'rgba(255,200,58,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
+    const sun = g.createRadialGradient(cx - s * 0.05, cy - s * 0.05, s * 0.02, cx, cy, s * 0.22); sun.addColorStop(0, '#fff9dc'); sun.addColorStop(0.5, '#ffc83a'); sun.addColorStop(1, '#8a4a00');
+    g.beginPath(); g.arc(cx, cy, s * 0.2, 0, 7); g.fillStyle = sun; g.fill();
+    g.restore();
+    g.strokeStyle = '#ffc83a'; g.lineWidth = Math.max(1.5, s * 0.045); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+    g.fillStyle = '#ffc83a'; [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.44, cy + Math.sin(a) * s * 0.44, s * 0.022, 0, 7); g.fill(); });
   },
   regent(g, s, c) {
-    const r = s * 0.14, base = shade('#2b3a38', 0), m = Math.max(1, s * 0.035);
-    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#52645f'); gr.addColorStop(0.5, '#2c3a38'); gr.addColorStop(1, '#161f1f'); g.fillStyle = gr; g.fill();
-    g.strokeStyle = '#8fa39c'; g.lineWidth = m; g.stroke();
-    roundRect(g, s * 0.12, s * 0.12, s * 0.76, s * 0.76, r * 0.6); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = m; g.stroke();
-    g.fillStyle = '#9fb3ab'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.032, 0, 7); g.fill(); });
-    const cx = s / 2, cy = s / 2, d = s * 0.2, glow = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.36); glow.addColorStop(0, 'rgba(61,255,138,.55)'); glow.addColorStop(1, 'rgba(61,255,138,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, s, s);
-    g.beginPath(); g.moveTo(cx, cy - d); g.lineTo(cx + d, cy); g.lineTo(cx, cy + d); g.lineTo(cx - d, cy); g.closePath(); g.fillStyle = '#0c3b22'; g.fill(); g.strokeStyle = '#3dff8a'; g.lineWidth = Math.max(1.2, s * 0.045); g.lineJoin = 'round'; g.stroke();
-    g.beginPath(); g.moveTo(cx, cy - d * 0.45); g.lineTo(cx + d * 0.45, cy); g.lineTo(cx, cy + d * 0.45); g.lineTo(cx - d * 0.45, cy); g.closePath(); g.fillStyle = '#b6ffd0'; g.fill();
+    const r = s * 0.16, cx = s / 2, cy = s / 2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#2a2f6b'); gr.addColorStop(0.55, '#141a40'); gr.addColorStop(1, '#0a0d24'); g.fillStyle = gr; g.fill();
+    g.save(); roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.clip();
+    g.strokeStyle = 'rgba(255,213,74,.35)'; g.lineWidth = Math.max(1, s * 0.03); g.lineCap = 'round'; g.beginPath();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r1 = s * 0.36, r2 = i % 2 ? s * 0.44 : s * 0.5; g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); } g.stroke();
+    g.restore();
+    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.4); glow.addColorStop(0, 'rgba(255,213,74,.55)'); glow.addColorStop(1, 'rgba(255,213,74,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
+    const disc = g.createRadialGradient(cx - s * 0.06, cy - s * 0.06, s * 0.02, cx, cy, s * 0.24); disc.addColorStop(0, '#fff6c8'); disc.addColorStop(0.6, '#ffc83a'); disc.addColorStop(1, '#e0872a');
+    g.beginPath(); g.arc(cx, cy, s * 0.24, 0, 7); g.fillStyle = disc; g.fill(); g.strokeStyle = '#ffe9a0'; g.lineWidth = Math.max(1.2, s * 0.035); g.stroke();
+    g.beginPath(); g.arc(cx, cy, s * 0.13, 0, 7); g.strokeStyle = 'rgba(160,70,10,.45)'; g.lineWidth = Math.max(1, s * 0.02); g.stroke();
+    g.strokeStyle = '#ffd54a'; g.lineWidth = Math.max(1.5, s * 0.05); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  },
+  /** Crimson Hourglass (Mythic): a black tile with a red-and-gold hourglass and falling sand. Original design. */
+  sorcerer(g, s, c) {
+    const r = s * 0.16, cx = s / 2, cy = s / 2, h = s * 0.3, w = s * 0.2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#3a0a0e'); gr.addColorStop(1, '#0c0203'); g.fillStyle = gr; g.fill();
+    g.strokeStyle = '#ff4d4d'; g.lineWidth = Math.max(1.5, s * 0.04); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.42); glow.addColorStop(0, 'rgba(255,77,77,.4)'); glow.addColorStop(1, 'rgba(255,77,77,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
+    g.fillStyle = '#ffb13b'; g.fillRect(cx - w * 0.9, cy - h - s * 0.05, w * 1.8, s * 0.05); g.fillRect(cx - w * 0.9, cy + h, w * 1.8, s * 0.05);
+    g.beginPath(); g.moveTo(cx - w, cy - h); g.lineTo(cx + w, cy - h); g.lineTo(cx, cy); g.lineTo(cx + w, cy + h); g.lineTo(cx - w, cy + h); g.lineTo(cx, cy); g.closePath();
+    g.fillStyle = 'rgba(255,77,77,.22)'; g.fill(); g.strokeStyle = '#ff4d4d'; g.lineWidth = Math.max(1.2, s * 0.035); g.lineJoin = 'round'; g.stroke();
+    g.beginPath(); g.moveTo(cx - w * 0.55, cy + h * 0.55); g.lineTo(cx + w * 0.55, cy + h * 0.55); g.lineTo(cx, cy + h * 0.15); g.closePath(); g.fillStyle = '#ffb13b'; g.fill();
+    g.fillStyle = '#ffe2a8'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(cx + (i - 1.5) * s * 0.035, cy - h * 0.1 + i * s * 0.06, s * 0.016, 0, 7); g.fill(); }
+    g.strokeStyle = '#ffb13b'; g.lineWidth = Math.max(1, s * 0.022); g.beginPath(); g.moveTo(cx, cy + h * 0.55); g.lineTo(cx, cy + h * 0.9); g.stroke();
+    g.fillStyle = '#ff4d4d'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
   },
 };
 /** A small koi seen from above, nose to the right, centred on the origin and about s long. Shared by the Shogun Koi tile and its clear animation. */

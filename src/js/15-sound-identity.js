@@ -16,7 +16,8 @@ const SKIN_SND = {
   mint: [72, 'pent', .9, 6000, 0, .85], amber: [52, 'maj', 1.1, 3600, 2, .95], sakura: [76, 'pent', 1.2, 5200, 3, .8], carbon: [45, 'min', .8, 2800, 0, 1],
   ruby: [60, 'phr', 1.05, 4200, -3, .95], emerald: [64, 'dor', 1.1, 4800, 2, .9], sapphire: [71, 'min', 1.15, 5600, 0, .85], dragon: [38, 'phr', 1.2, 2600, -6, 1],
   phoenix: [64, 'maj', 1.3, 5200, 5, .95], nebula: [50, 'whole', 1.5, 3600, 6, .85], eclipse: [38, 'phr', 1.3, 3200, -6, 1], singularity: [26, 'whole', 1.6, 1800, -11, 1],
-  zenith: [67, 'dor', 1.3, 0, 6, .8], megacat: [67, 'pent', 1, 0, 0, 1], regent: [55, 'maj', 1.2, 4200, 0, .95], sorcerer: [50, 'dor', 1.2, 3400, -4, .95],
+  zenith: [67, 'dor', 1.3, 0, 6, .8], megacat: [67, 'pent', 1, 0, 0, 1], regent: [67, 'maj', 1.15, 6000, 2, .95], sorcerer: [62, 'phr', 1.1, 3800, -4, .95],
+  bloodmoon: [33, 'phr', 1.3, 2200, -9, 1], solardial: [67, 'maj', 1.2, 6000, 3, .9],
   stormcaller: [50, 'min', 1, 0, 0, 1], koi: [57, 'pent', 1.2, 4600, 2, .9]
 };
 const sndCache = {};

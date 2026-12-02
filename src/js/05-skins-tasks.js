@@ -45,10 +45,12 @@ const SKINS = [
   { id: 'singularity', name: 'Singularity', chal: 'm4' },
   { id: 'zenith', name: 'Zenith', chal: 'm5' },
   { id: 'megacat', name: 'Legend Cat', chal: 'k1' },
-  { id: 'regent', name: 'Verdant Regent', chal: 'd1' },
-  { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' },
+  { id: 'regent', name: 'Solar Oracle', chal: 'd1' },
+  { id: 'sorcerer', name: 'Crimson Hourglass', chal: 'd2' },
   { id: 'stormcaller', name: 'Stormcaller', chal: 's1' },
-  { id: 'koi', name: 'Shogun Koi', chal: 's2' }
+  { id: 'koi', name: 'Shogun Koi', chal: 's2' },
+  { id: 'bloodmoon', name: 'Blood Moon', chal: 'bm1' },
+  { id: 'solardial', name: 'Solar Dial', chal: 'sd1' }
 ];
 /** Rarity follows how hard the unlock is. Rarer skins also burst in their own colours when lines clear. */
 const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
@@ -78,8 +80,10 @@ const SKIN_FX = {
   celestial: { c: ['#fff1a8', '#ffffff', '#ffd36b'], k: 'star', g: -0.1, big: 1.3 }, phoenix: { c: ['#ffd54a', '#ff5a1f', '#ffffff', '#ff3d1a'], k: 'dot', g: -0.7, big: 1.5 },
   nebula: { c: ['#ff4fa3', '#4f8cff', '#ffffff', '#b478ff'], k: 'star', g: 0.05, big: 1.4 }, eclipse: { c: ['#ffd666', '#ffaa3c', '#ffffff'], k: 'ring', g: 0, big: 1.2 },
   singularity: { c: ['#9664ff', '#ffffff', '#5ac8ff'], k: 'ring', g: 0, inward: true }, zenith: { c: ['#ffffff', '#ffd36b', '#ff5d73', '#5bb8ff', '#5fe3a1'], k: 'star', g: 0.1, big: 1.5 },
-  sorcerer: { c: ['#39ff7a', '#b8ffd2', '#ffffff', '#12c45a', '#c8ff3a'], k: ['bolt', 'rune', 'bolt', 'streak', 'shard'], g: -0.04, spd: 1.7, big: 1.3, inward: false, sig: 1, ch: ['A', 'X', 'P'], words: ['ARCANE', 'SIGIL', 'SORCERY', 'BY STEEL AND SPELL'] },
-  regent: { c: ['#3dff8a', '#b6ffd0', '#0fa85a', '#ffffff'], k: ['streak', 'glyph', 'ring', 'shard'], g: 0.1, spd: 1.5, big: 1.35, inward: true, ch: ['◆', '✦', '+'], words: ['KNEEL', 'OBEY', 'ALL ACCORDING TO PLAN', 'BOW'] },
+  sorcerer: { c: ['#ff4d4d', '#ffd1a8', '#ffb13b', '#ffffff'], k: ['shard', 'streak', 'dot', 'ring'], g: 0.35, spd: 1.3, big: 1.3, inward: true, sig: 1, ch: ['⌛', '!', '•'], words: ['TIME BENT', 'SANDS FALL', 'ONE MORE TURN', 'ALL THE SAND'] },
+  bloodmoon: { c: ['#ff3d3d', '#ffb3a0', '#7a0c14', '#ffd27a'], k: ['dot', 'shard', 'ring'], g: 0.15, spd: 1.2, big: 1.3, inward: false, ch: ['!', '•'], words: ['BLOOD MOON', 'CRIMSON TIDE', 'RISING'] },
+  solardial: { c: ['#ffd54a', '#fff6c8', '#ffb13b', '#ffffff'], k: ['star', 'ring', 'streak', 'dot'], g: -0.05, spd: 1.4, big: 1.25, inward: false, ch: ['☀', '✦', '+'], words: ['NOON', 'HIGH SUN', 'ETERNAL', 'DAYLIGHT'] },
+  regent: { c: ['#ffd54a', '#fff3c4', '#ff9a3c', '#ffffff'], k: ['streak', 'star', 'ring', 'shard'], g: -0.05, spd: 1.5, big: 1.35, inward: false, ch: ['☀', '✦', '+'], words: ['RADIANT', 'SUNRISE', 'GOLDEN HOUR', 'LET THERE BE LIGHT'] },
   stormcaller: { c: ['#7fd4ff', '#ffffff', '#b58cff', '#3a7bff'], k: ['bolt', 'streak', 'ring', 'bolt', 'shard'], g: 0.5, spd: 1.9, big: 1.4, ch: ['Z', '!', '+'], words: ['THUNDER', 'STORM SURGE', 'SKYFALL', 'CHARGED', 'TEMPEST'] },
   koi: { c: ['#ff7a3d', '#fff3e0', '#ffc24a', '#ff3d5a'], k: ['ring', 'dot', 'shard', 'ring'], g: -0.06, spd: 1.3, big: 1.35, ch: ['~', '*', 'o'], words: ['KOI NO BORI', 'TIDE', 'RIPPLE', 'SHOGUN', 'CALM WATERS'] },
   megacat: { c: ['#ffd54a', '#ff6fb5', '#5ee7ff', '#ffffff'], k: ['star', 'shades', 'crown', 'paw', 'glyph'], ch: ['$', 'OMG', 'GG', '!!'], g: 0.25, spd: 1.5, big: 1.5, meow: 'legend', words: ['DEAL WITH IT', 'LEGENDARY', 'NO CAP', 'EZ', 'MEOW-VELOUS', 'BIG PAWS ONLY'] }

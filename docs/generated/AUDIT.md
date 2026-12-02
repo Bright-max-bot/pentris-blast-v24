@@ -68,7 +68,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 - **03-state** -> (none)
 - **04-storage** -> 11-game-state-hud(17), 09-board-dealer(12), 01-config(7), 02-utils(6), 03-state(5), 23-net-core(2), 18-special-blocks(2), 06-challenges(1), 20-powerups(1), 19-game-flow(1)
 - **05-skins-tasks** -> 04-storage(15), 06-challenges(3), 13-board-render-effects(2), 08-audio(1)
-- **06-challenges** -> 11-game-state-hud(22), 04-storage(10), 02-utils(4), 08-audio(2), 09-board-dealer(1), 05-skins-tasks(1), 10-sprites-skin-painters(1)
+- **06-challenges** -> 11-game-state-hud(23), 04-storage(10), 02-utils(4), 08-audio(2), 09-board-dealer(1), 05-skins-tasks(1), 10-sprites-skin-painters(1)
 - **07-shapes** -> 02-utils(4), 01-config(1)
 - **08-audio** -> 15-sound-identity(15), 04-storage(6), 13-board-render-effects(3), 11-game-state-hud(1), 10-sprites-skin-painters(1)
 - **09-board-dealer** -> 01-config(66), 02-utils(31), 07-shapes(18), 04-storage(10), 23-net-core(7), 03-state(6), 11-game-state-hud(2), 06-challenges(1), 18-special-blocks(1)

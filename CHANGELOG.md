@@ -6,6 +6,8 @@
 - **Appearance** setting (`settings.appearance`: dark default / light / auto): Light swaps the colour tokens (`src/css/18-appearance.css`); the board and the main menu keep their own look. System follows `prefers-color-scheme` live. `theme-color` meta follows, and a tiny head script plus the `pentrisBlastMode` key give the first paint the right mode.
 - **Skin accent**: a rainbow swatch (`settings.theme = 'skin'`) takes the accent from the equipped skin's most colourful particle colour; Classic falls back to amber.
 - The game was already dark only, so "Dark mode" is the existing look, kept as the default.
+- Rework of the two Mythic skins into original designs (same ids, same unlocks): Verdant Regent is now **Solar Oracle** (golden sun on navy, `regent`) and Iron Sorcerer is now **Crimson Hourglass** (red and gold hourglass, `sorcerer`). New colours (`SKIN_FX`), words, painters, sound profiles (`SKIN_SND`) and challenge titles 'Sunrise' and 'Hourglass'.
+- New skins **Blood Moon** (`bloodmoon`, challenge `bm1` Blood oath: x25 streak) and **Solar Dial** (`solardial`, challenge `sd1` Eternal noon: 45 minutes of active play in one game). Both Mythic. Painters, `SKIN_FX`, `SKIN_SND`, families (eclipse, cosmic).
 - Not verified: a real phone (frame-rate behaviour of the budget, how Light looks on a real screen), how the new sound profiles sound (measured offline only, not heard), Material You / system accent colours (a web page cannot read them; the Skin accent is the replacement).
 
 ## 2.9.4 - New main menu

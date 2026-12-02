@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="621911f054f9">
+<meta name="pb-build" content="c0c935f4ccdb">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -1495,10 +1495,12 @@ const SKINS = [
   { id: 'singularity', name: 'Singularity', chal: 'm4' },
   { id: 'zenith', name: 'Zenith', chal: 'm5' },
   { id: 'megacat', name: 'Legend Cat', chal: 'k1' },
-  { id: 'regent', name: 'Verdant Regent', chal: 'd1' },
-  { id: 'sorcerer', name: 'Iron Sorcerer', chal: 'd2' },
+  { id: 'regent', name: 'Solar Oracle', chal: 'd1' },
+  { id: 'sorcerer', name: 'Crimson Hourglass', chal: 'd2' },
   { id: 'stormcaller', name: 'Stormcaller', chal: 's1' },
-  { id: 'koi', name: 'Shogun Koi', chal: 's2' }
+  { id: 'koi', name: 'Shogun Koi', chal: 's2' },
+  { id: 'bloodmoon', name: 'Blood Moon', chal: 'bm1' },
+  { id: 'solardial', name: 'Solar Dial', chal: 'sd1' }
 ];
 /** Rarity follows how hard the unlock is. Rarer skins also burst in their own colours when lines clear. */
 const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
@@ -1528,8 +1530,10 @@ const SKIN_FX = {
   celestial: { c: ['#fff1a8', '#ffffff', '#ffd36b'], k: 'star', g: -0.1, big: 1.3 }, phoenix: { c: ['#ffd54a', '#ff5a1f', '#ffffff', '#ff3d1a'], k: 'dot', g: -0.7, big: 1.5 },
   nebula: { c: ['#ff4fa3', '#4f8cff', '#ffffff', '#b478ff'], k: 'star', g: 0.05, big: 1.4 }, eclipse: { c: ['#ffd666', '#ffaa3c', '#ffffff'], k: 'ring', g: 0, big: 1.2 },
   singularity: { c: ['#9664ff', '#ffffff', '#5ac8ff'], k: 'ring', g: 0, inward: true }, zenith: { c: ['#ffffff', '#ffd36b', '#ff5d73', '#5bb8ff', '#5fe3a1'], k: 'star', g: 0.1, big: 1.5 },
-  sorcerer: { c: ['#39ff7a', '#b8ffd2', '#ffffff', '#12c45a', '#c8ff3a'], k: ['bolt', 'rune', 'bolt', 'streak', 'shard'], g: -0.04, spd: 1.7, big: 1.3, inward: false, sig: 1, ch: ['A', 'X', 'P'], words: ['ARCANE', 'SIGIL', 'SORCERY', 'BY STEEL AND SPELL'] },
-  regent: { c: ['#3dff8a', '#b6ffd0', '#0fa85a', '#ffffff'], k: ['streak', 'glyph', 'ring', 'shard'], g: 0.1, spd: 1.5, big: 1.35, inward: true, ch: ['◆', '✦', '+'], words: ['KNEEL', 'OBEY', 'ALL ACCORDING TO PLAN', 'BOW'] },
+  sorcerer: { c: ['#ff4d4d', '#ffd1a8', '#ffb13b', '#ffffff'], k: ['shard', 'streak', 'dot', 'ring'], g: 0.35, spd: 1.3, big: 1.3, inward: true, sig: 1, ch: ['⌛', '!', '•'], words: ['TIME BENT', 'SANDS FALL', 'ONE MORE TURN', 'ALL THE SAND'] },
+  bloodmoon: { c: ['#ff3d3d', '#ffb3a0', '#7a0c14', '#ffd27a'], k: ['dot', 'shard', 'ring'], g: 0.15, spd: 1.2, big: 1.3, inward: false, ch: ['!', '•'], words: ['BLOOD MOON', 'CRIMSON TIDE', 'RISING'] },
+  solardial: { c: ['#ffd54a', '#fff6c8', '#ffb13b', '#ffffff'], k: ['star', 'ring', 'streak', 'dot'], g: -0.05, spd: 1.4, big: 1.25, inward: false, ch: ['☀', '✦', '+'], words: ['NOON', 'HIGH SUN', 'ETERNAL', 'DAYLIGHT'] },
+  regent: { c: ['#ffd54a', '#fff3c4', '#ff9a3c', '#ffffff'], k: ['streak', 'star', 'ring', 'shard'], g: -0.05, spd: 1.5, big: 1.35, inward: false, ch: ['☀', '✦', '+'], words: ['RADIANT', 'SUNRISE', 'GOLDEN HOUR', 'LET THERE BE LIGHT'] },
   stormcaller: { c: ['#7fd4ff', '#ffffff', '#b58cff', '#3a7bff'], k: ['bolt', 'streak', 'ring', 'bolt', 'shard'], g: 0.5, spd: 1.9, big: 1.4, ch: ['Z', '!', '+'], words: ['THUNDER', 'STORM SURGE', 'SKYFALL', 'CHARGED', 'TEMPEST'] },
   koi: { c: ['#ff7a3d', '#fff3e0', '#ffc24a', '#ff3d5a'], k: ['ring', 'dot', 'shard', 'ring'], g: -0.06, spd: 1.3, big: 1.35, ch: ['~', '*', 'o'], words: ['KOI NO BORI', 'TIDE', 'RIPPLE', 'SHOGUN', 'CALM WATERS'] },
   megacat: { c: ['#ffd54a', '#ff6fb5', '#5ee7ff', '#ffffff'], k: ['star', 'shades', 'crown', 'paw', 'glyph'], ch: ['$', 'OMG', 'GG', '!!'], g: 0.25, spd: 1.5, big: 1.5, meow: 'legend', words: ['DEAL WITH IT', 'LEGENDARY', 'NO CAP', 'EZ', 'MEOW-VELOUS', 'BIG PAWS ONLY'] }
@@ -1613,8 +1617,10 @@ const CHALLENGES = [
   { id: 'm4', tier: 5, title: 'Perfect run', goal: 'Empty the whole board 5 times in one game', need: 5, val: () => G.sweeps, reward: 'singularity' },
   { id: 'm5', tier: 5, title: 'Marathon', goal: 'Place 300 blocks in one game', need: 300, val: () => G.moves, reward: 'zenith' },
   { id: 'k1', tier: 4, title: 'Legendary meme', goal: 'Reach a x10 streak', need: 10, val: () => gameBestCombo, reward: 'megacat' },
-  { id: 'd1', tier: 5, title: 'Iron will', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
-  { id: 'd2', tier: 5, title: 'Iron and sorcery', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
+  { id: 'bm1', tier: 5, title: 'Blood oath', goal: 'Reach a x25 streak in one game', need: 25, val: () => gameBestCombo, reward: 'bloodmoon' },
+  { id: 'sd1', tier: 5, title: 'Eternal noon', goal: 'Play 45 minutes of active time in one game', need: 45, val: () => Math.floor((G.ms | 0) / 60000), reward: 'solardial' },
+  { id: 'd1', tier: 5, title: 'Sunrise', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
+  { id: 'd2', tier: 5, title: 'Hourglass', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
   { id: 's1', tier: 4, title: 'Eye of the storm', goal: 'Reach a x15 streak', need: 15, val: () => gameBestCombo, reward: 'stormcaller' },
   { id: 's2', tier: 4, title: 'Still waters', goal: 'Place 150 blocks in one game without a bomb', need: 150, val: () => G.bombs ? 0 : G.moves, reward: 'koi' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 20000 points without using a bomb',          need: 20000, val: () => G.bombs ? 0 : score }
@@ -2774,54 +2780,61 @@ const SKIN_PAINTERS = {
     catWhiskers(g, s, 0.8);
     g.fillStyle = '#fff'; [[0.84, 0.82, 0.05], [0.14, 0.9, 0.03]].forEach(q => { const x = s * q[0], y = s * q[1], r = s * q[2]; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.5, y - r * 0.5); g.lineTo(x + r * 2, y); g.lineTo(x + r * 0.5, y + r * 0.5); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.5, y + r * 0.5); g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.5, y - r * 0.5); g.closePath(); g.fill(); });
   },
-  sorcerer(g, s, c) {
-    const r = s * 0.12, m = Math.max(1, s * 0.035), cx = s / 2, cy = s / 2;
-    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#7b8a92'); gr.addColorStop(0.45, '#39454b'); gr.addColorStop(1, '#171d21'); g.fillStyle = gr; g.fill();
-    g.strokeStyle = '#a9bac2'; g.lineWidth = m; g.stroke();
-    roundRect(g, s * 0.11, s * 0.11, s * 0.78, s * 0.78, r * 0.6); g.fillStyle = 'rgba(8,14,12,.55)'; g.fill(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = m; g.stroke();
-    g.strokeStyle = 'rgba(57,255,122,.5)'; g.lineWidth = Math.max(1, s * 0.025); g.lineCap = 'round'; g.beginPath();
-    g.moveTo(s * 0.04, s * 0.3); g.lineTo(s * 0.13, s * 0.36); g.lineTo(s * 0.1, s * 0.46); g.moveTo(s * 0.96, s * 0.7); g.lineTo(s * 0.87, s * 0.63); g.lineTo(s * 0.91, s * 0.54); g.stroke();
-    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.4); glow.addColorStop(0, 'rgba(57,255,122,.6)'); glow.addColorStop(1, 'rgba(57,255,122,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
-    g.strokeStyle = '#39ff7a'; g.lineWidth = Math.max(1.2, s * 0.04); g.beginPath(); g.arc(cx, cy, s * 0.27, 0, 7); g.stroke();
-    g.lineWidth = Math.max(1, s * 0.028); g.lineJoin = 'round'; g.beginPath();
-    for (let t = 0; t < 2; t++) for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * 2.0944 + t * Math.PI, x = cx + Math.cos(a) * s * 0.27, y = cy + Math.sin(a) * s * 0.27; if (!i) g.moveTo(x, y); else g.lineTo(x, y); if (i === 2) g.closePath(); }
-    g.stroke();
-    g.beginPath(); g.arc(cx, cy, s * 0.07, 0, 7); g.fillStyle = '#c8ffd9'; g.fill();
-    g.fillStyle = '#aebdc4'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
-  },
-  /** Stormcaller (Legendary): a thundercloud tile with a forked bolt and a charged rim. */
-  stormcaller(g, s, c) {
-    const r = s * 0.16; roundRect(g, 1, 1, s - 2, s - 2, r);
-    const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#1b2a55'); gr.addColorStop(0.6, '#0d1432'); gr.addColorStop(1, '#070a1c'); g.fillStyle = gr; g.fill();
-    g.save(); roundRect(g, 1, 1, s - 2, s - 2, r); g.clip();
-    g.fillStyle = 'rgba(150,170,230,.28)'; [[0.25, 0.22, 0.2], [0.55, 0.16, 0.24], [0.8, 0.26, 0.18]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * q[2], 0, 7); g.fill(); });
-    g.strokeStyle = 'rgba(160,200,255,.35)'; g.lineWidth = Math.max(1, s * 0.02); g.beginPath(); for (let i = 0; i < 5; i++) { const x = s * (0.1 + i * 0.2); g.moveTo(x, s * 0.72); g.lineTo(x - s * 0.06, s * 0.92); } g.stroke();
+  /** Solar Oracle (Mythic): a navy tile with a golden sun disc, twelve rays and a warm rim. Original design. */
+  /** Blood Moon (Legendary-hard, Mythic unlock): a black tile with a rising red moon, craters and a red halo. Original design. */
+  bloodmoon(g, s, c) {
+    const r = s * 0.16, cx = s / 2, cy = s / 2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.fillStyle = '#0c0304'; g.fill();
+    g.save(); roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.clip();
+    const halo = g.createRadialGradient(cx, cy, s * 0.2, cx, cy, s * 0.6); halo.addColorStop(0, 'rgba(255,61,61,.45)'); halo.addColorStop(1, 'rgba(255,61,61,0)'); g.fillStyle = halo; g.fillRect(0, 0, s, s);
+    const moon = g.createRadialGradient(cx - s * 0.1, cy - s * 0.1, s * 0.05, cx, cy, s * 0.32); moon.addColorStop(0, '#ff7a5a'); moon.addColorStop(0.7, '#b8202a'); moon.addColorStop(1, '#5a0a10');
+    g.beginPath(); g.arc(cx, cy, s * 0.3, 0, 7); g.fillStyle = moon; g.fill();
+    g.fillStyle = 'rgba(60,4,8,.6)'; [[0.42, 0.42, 0.07], [0.6, 0.34, 0.045], [0.6, 0.6, 0.085], [0.44, 0.6, 0.035], [0.52, 0.48, 0.025]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * q[2], 0, 7); g.fill(); });
     g.restore();
-    const bolt = () => { g.beginPath(); g.moveTo(s * 0.58, s * 0.14); g.lineTo(s * 0.34, s * 0.54); g.lineTo(s * 0.5, s * 0.54); g.lineTo(s * 0.4, s * 0.88); g.lineTo(s * 0.7, s * 0.44); g.lineTo(s * 0.53, s * 0.44); g.closePath(); };
-    g.save(); g.shadowColor = '#7fd4ff'; g.shadowBlur = s * 0.2; bolt(); g.fillStyle = '#fff6b0'; g.fill(); g.restore();
-    bolt(); g.fillStyle = '#ffffff'; g.fill();
-    g.strokeStyle = '#7fd4ff'; g.lineWidth = Math.max(1.5, s * 0.05); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+    g.strokeStyle = '#ff3d3d'; g.lineWidth = Math.max(1.5, s * 0.045); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+    g.fillStyle = '#ffd27a'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.022, 0, 7); g.fill(); });
   },
-  /** Shogun Koi (Legendary): dark lacquer with gold rim, ripples and a koi. */
-  koi(g, s, c) {
-    const r = s * 0.16; roundRect(g, 1, 1, s - 2, s - 2, r);
-    const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#0f3a4a'); gr.addColorStop(1, '#06202c'); g.fillStyle = gr; g.fill();
-    g.save(); roundRect(g, 1, 1, s - 2, s - 2, r); g.clip();
-    g.strokeStyle = 'rgba(160,230,240,.3)'; g.lineWidth = Math.max(1, s * 0.025); [0.2, 0.34, 0.48].forEach(k => { g.beginPath(); g.ellipse(s * 0.72, s * 0.3, s * k, s * k * 0.65, 0, 0, 7); g.stroke(); });
-    g.translate(s * 0.46, s * 0.58); g.rotate(-0.5); koiFish(g, s * 0.78, '#ff7a3d'); g.restore();
-    g.fillStyle = '#ffc24a'; [[0.12, 0.12], [0.88, 0.12], [0.12, 0.88], [0.88, 0.88]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
-    g.strokeStyle = '#e8b64a'; g.lineWidth = Math.max(1.5, s * 0.055); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  /** Solar Dial (Mythic, very hard unlock): a dark face with a glowing sun, a ring of hour marks and a dashed orbit. Original design. */
+  solardial(g, s, c) {
+    const r = s * 0.16, cx = s / 2, cy = s / 2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.fillStyle = '#0a0d20'; g.fill();
+    g.save(); roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.clip();
+    g.strokeStyle = 'rgba(255,200,58,.6)'; g.lineWidth = Math.max(1, s * 0.022); g.beginPath(); g.arc(cx, cy, s * 0.39, 0, 7); g.stroke();
+    g.setLineDash([s * 0.04, s * 0.05]); g.beginPath(); g.arc(cx, cy, s * 0.31, 0, 7); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#ffc83a'; g.lineWidth = Math.max(1, s * 0.02); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r1 = s * 0.36, r2 = s * 0.4; g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.stroke(); }
+    const glow = g.createRadialGradient(cx, cy, s * 0.1, cx, cy, s * 0.4); glow.addColorStop(0, 'rgba(255,200,58,.5)'); glow.addColorStop(1, 'rgba(255,200,58,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
+    const sun = g.createRadialGradient(cx - s * 0.05, cy - s * 0.05, s * 0.02, cx, cy, s * 0.22); sun.addColorStop(0, '#fff9dc'); sun.addColorStop(0.5, '#ffc83a'); sun.addColorStop(1, '#8a4a00');
+    g.beginPath(); g.arc(cx, cy, s * 0.2, 0, 7); g.fillStyle = sun; g.fill();
+    g.restore();
+    g.strokeStyle = '#ffc83a'; g.lineWidth = Math.max(1.5, s * 0.045); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+    g.fillStyle = '#ffc83a'; [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.44, cy + Math.sin(a) * s * 0.44, s * 0.022, 0, 7); g.fill(); });
   },
   regent(g, s, c) {
-    const r = s * 0.14, base = shade('#2b3a38', 0), m = Math.max(1, s * 0.035);
-    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#52645f'); gr.addColorStop(0.5, '#2c3a38'); gr.addColorStop(1, '#161f1f'); g.fillStyle = gr; g.fill();
-    g.strokeStyle = '#8fa39c'; g.lineWidth = m; g.stroke();
-    roundRect(g, s * 0.12, s * 0.12, s * 0.76, s * 0.76, r * 0.6); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = m; g.stroke();
-    g.fillStyle = '#9fb3ab'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.032, 0, 7); g.fill(); });
-    const cx = s / 2, cy = s / 2, d = s * 0.2, glow = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.36); glow.addColorStop(0, 'rgba(61,255,138,.55)'); glow.addColorStop(1, 'rgba(61,255,138,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, s, s);
-    g.beginPath(); g.moveTo(cx, cy - d); g.lineTo(cx + d, cy); g.lineTo(cx, cy + d); g.lineTo(cx - d, cy); g.closePath(); g.fillStyle = '#0c3b22'; g.fill(); g.strokeStyle = '#3dff8a'; g.lineWidth = Math.max(1.2, s * 0.045); g.lineJoin = 'round'; g.stroke();
-    g.beginPath(); g.moveTo(cx, cy - d * 0.45); g.lineTo(cx + d * 0.45, cy); g.lineTo(cx, cy + d * 0.45); g.lineTo(cx - d * 0.45, cy); g.closePath(); g.fillStyle = '#b6ffd0'; g.fill();
+    const r = s * 0.16, cx = s / 2, cy = s / 2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#2a2f6b'); gr.addColorStop(0.55, '#141a40'); gr.addColorStop(1, '#0a0d24'); g.fillStyle = gr; g.fill();
+    g.save(); roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.clip();
+    g.strokeStyle = 'rgba(255,213,74,.35)'; g.lineWidth = Math.max(1, s * 0.03); g.lineCap = 'round'; g.beginPath();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r1 = s * 0.36, r2 = i % 2 ? s * 0.44 : s * 0.5; g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); } g.stroke();
+    g.restore();
+    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.4); glow.addColorStop(0, 'rgba(255,213,74,.55)'); glow.addColorStop(1, 'rgba(255,213,74,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
+    const disc = g.createRadialGradient(cx - s * 0.06, cy - s * 0.06, s * 0.02, cx, cy, s * 0.24); disc.addColorStop(0, '#fff6c8'); disc.addColorStop(0.6, '#ffc83a'); disc.addColorStop(1, '#e0872a');
+    g.beginPath(); g.arc(cx, cy, s * 0.24, 0, 7); g.fillStyle = disc; g.fill(); g.strokeStyle = '#ffe9a0'; g.lineWidth = Math.max(1.2, s * 0.035); g.stroke();
+    g.beginPath(); g.arc(cx, cy, s * 0.13, 0, 7); g.strokeStyle = 'rgba(160,70,10,.45)'; g.lineWidth = Math.max(1, s * 0.02); g.stroke();
+    g.strokeStyle = '#ffd54a'; g.lineWidth = Math.max(1.5, s * 0.05); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  },
+  /** Crimson Hourglass (Mythic): a black tile with a red-and-gold hourglass and falling sand. Original design. */
+  sorcerer(g, s, c) {
+    const r = s * 0.16, cx = s / 2, cy = s / 2, h = s * 0.3, w = s * 0.2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#3a0a0e'); gr.addColorStop(1, '#0c0203'); g.fillStyle = gr; g.fill();
+    g.strokeStyle = '#ff4d4d'; g.lineWidth = Math.max(1.5, s * 0.04); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.42); glow.addColorStop(0, 'rgba(255,77,77,.4)'); glow.addColorStop(1, 'rgba(255,77,77,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
+    g.fillStyle = '#ffb13b'; g.fillRect(cx - w * 0.9, cy - h - s * 0.05, w * 1.8, s * 0.05); g.fillRect(cx - w * 0.9, cy + h, w * 1.8, s * 0.05);
+    g.beginPath(); g.moveTo(cx - w, cy - h); g.lineTo(cx + w, cy - h); g.lineTo(cx, cy); g.lineTo(cx + w, cy + h); g.lineTo(cx - w, cy + h); g.lineTo(cx, cy); g.closePath();
+    g.fillStyle = 'rgba(255,77,77,.22)'; g.fill(); g.strokeStyle = '#ff4d4d'; g.lineWidth = Math.max(1.2, s * 0.035); g.lineJoin = 'round'; g.stroke();
+    g.beginPath(); g.moveTo(cx - w * 0.55, cy + h * 0.55); g.lineTo(cx + w * 0.55, cy + h * 0.55); g.lineTo(cx, cy + h * 0.15); g.closePath(); g.fillStyle = '#ffb13b'; g.fill();
+    g.fillStyle = '#ffe2a8'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(cx + (i - 1.5) * s * 0.035, cy - h * 0.1 + i * s * 0.06, s * 0.016, 0, 7); g.fill(); }
+    g.strokeStyle = '#ffb13b'; g.lineWidth = Math.max(1, s * 0.022); g.beginPath(); g.moveTo(cx, cy + h * 0.55); g.lineTo(cx, cy + h * 0.9); g.stroke();
+    g.fillStyle = '#ff4d4d'; [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(q => { g.beginPath(); g.arc(s * q[0], s * q[1], s * 0.03, 0, 7); g.fill(); });
   },
 };
 /** A small koi seen from above, nose to the right, centred on the origin and about s long. Shared by the Shogun Koi tile and its clear animation. */
@@ -3264,8 +3277,8 @@ function toast(msg) {
    touches the board, the score, the dealer or the network.
    ========================================================================== */
 const FAMILY_OF = {};
-[['eclipse', 'eclipse'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
- ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void'],
+[['eclipse', 'eclipse bloodmoon'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
+ ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void solardial'],
  ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
  ['cat', 'megacat'], ['storm', 'stormcaller'], ['koi', 'koi']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
 let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin
@@ -3542,7 +3555,8 @@ const SKIN_SND = {
   mint: [72, 'pent', .9, 6000, 0, .85], amber: [52, 'maj', 1.1, 3600, 2, .95], sakura: [76, 'pent', 1.2, 5200, 3, .8], carbon: [45, 'min', .8, 2800, 0, 1],
   ruby: [60, 'phr', 1.05, 4200, -3, .95], emerald: [64, 'dor', 1.1, 4800, 2, .9], sapphire: [71, 'min', 1.15, 5600, 0, .85], dragon: [38, 'phr', 1.2, 2600, -6, 1],
   phoenix: [64, 'maj', 1.3, 5200, 5, .95], nebula: [50, 'whole', 1.5, 3600, 6, .85], eclipse: [38, 'phr', 1.3, 3200, -6, 1], singularity: [26, 'whole', 1.6, 1800, -11, 1],
-  zenith: [67, 'dor', 1.3, 0, 6, .8], megacat: [67, 'pent', 1, 0, 0, 1], regent: [55, 'maj', 1.2, 4200, 0, .95], sorcerer: [50, 'dor', 1.2, 3400, -4, .95],
+  zenith: [67, 'dor', 1.3, 0, 6, .8], megacat: [67, 'pent', 1, 0, 0, 1], regent: [67, 'maj', 1.15, 6000, 2, .95], sorcerer: [62, 'phr', 1.1, 3800, -4, .95],
+  bloodmoon: [33, 'phr', 1.3, 2200, -9, 1], solardial: [67, 'maj', 1.2, 6000, 3, .9],
   stormcaller: [50, 'min', 1, 0, 0, 1], koi: [57, 'pent', 1.2, 4600, 2, .9]
 };
 const sndCache = {};
@@ -5301,7 +5315,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
-  { v: '2.9.5', t: 'Sound, speed and looks', items: ['Every skin now has its own full sound profile: pitch, scale, how long notes ring, how dark or bright they are and how loud. Rarer skins add a longer shimmer after big clears', 'Smoother effects on slower phones: the game watches its own frame rate and thins out particles when needed, and brings them back when the phone keeps up', 'New Appearance setting: Dark (the original look), Light, or System to follow your phone', 'New rainbow accent colour that matches your equipped skin'] },
+  { v: '2.9.5', t: 'Sound, speed and looks', items: ['Every skin now has its own full sound profile: pitch, scale, how long notes ring, how dark or bright they are and how loud. Rarer skins add a longer shimmer after big clears', 'Smoother effects on slower phones: the game watches its own frame rate and thins out particles when needed, and brings them back when the phone keeps up', 'New Appearance setting: Dark (the original look), Light, or System to follow your phone', 'New rainbow accent colour that matches your equipped skin', 'Verdant Regent is now Solar Oracle (a golden sun on navy) and Iron Sorcerer is now Crimson Hourglass (red and gold sand), both original designs with new colours, words and sounds. Same unlocks', 'Two new skins: Blood Moon (a red moon on black) and Solar Dial (a glowing sun on a dark dial). Both are very hard to unlock: Blood Moon needs a x25 streak in one game (Blood oath); Solar Dial needs 45 minutes of active play in one game (Eternal noon)'] },
   { v: '2.9.4', t: 'New main menu', items: ['Redesigned main menu: a big card for your equipped skin with its rarity badge, level and XP bar (Legendary and Mythic skins glow and shine)', 'Multiplayer, Challenges and Skins are now three tiles; Challenges shows how many you have completed', 'A stats strip with your best score, best combo and games played opens Statistics', 'Bigger glowing Play button and a twinkling night sky'] },
   { v: '2.9.3', t: 'Skins and backgrounds', items: ['Two new Legendary skins: Stormcaller (lightning strikes and rain on every clear) and Shogun Koi (water ripples and swimming koi), each with its own look, clear animation, particles and sound set', 'Unlock Stormcaller with a x15 streak and Shogun Koi with 150 blocks in one game without a bomb', 'Animated board backgrounds: Aurora, Stars, Embers, Storm and Waves, or Auto to match your skin (Settings > Board background). Reduce motion keeps them still'] },
   { v: '2.9.2', t: 'Revive', items: ['Watch an ad to revive: after a solo game over, the Android app can offer one revive per game. You get it only after the ad finishes and the reward is confirmed; closing or skipping early gives nothing', 'Your score and board are kept, some blocks are cleared and new pieces that fit are dealt'] },
