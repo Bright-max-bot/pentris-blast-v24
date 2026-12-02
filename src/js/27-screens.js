@@ -59,6 +59,7 @@ function showMenu() {
   const pg = $('pfSkin').getContext('2d'); pg.clearRect(0, 0, 108, 108); pg.fillStyle = 'rgba(8,10,40,.4)'; roundRect(pg, 0, 0, 108, 108, 18); pg.fill();
   ['#e8604c', '#5b8def', '#f2b441', '#3fb59a'].forEach((col, i) => { pg.save(); pg.translate(4 + (i % 2) * 50, 4 + (i >> 1) * 50); paintSkin(skin, pg, 50, col); pg.restore(); });
   renderGoal();
+  renderMenuTiles();
   $('menu').hidden = false; fitMenu(); requestAnimationFrame(fitMenu);
 }
 /** The unfinished skin challenge you are closest to, shown on the main menu. */
