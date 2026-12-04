@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="0b01cfc00997">
+<meta name="pb-build" content="21944966dc82">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -642,25 +642,6 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 .calm .hero::before, .calm .wm-a i, .calm .wm-b, .calm #playBtn { animation: none !important; }
 .calm .wm-b { background: none; -webkit-text-fill-color: #bff4ff; color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; }
 @media (prefers-reduced-motion: reduce) { .hero::before, .wm-a i, .wm-b, #playBtn { animation: none !important; } .wm-b { background: none; -webkit-text-fill-color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; } }
-.revive-offer { margin: 12px 0 16px; padding: 14px; border: 1px solid rgba(242,180,65,.38); border-radius: 14px; background: linear-gradient(135deg, rgba(242,180,65,.11), rgba(91,141,239,.08)); }
-.revive-heading { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .17em; }
-.revive-offer > p { color: var(--muted); font-size: 12px; margin: 5px 0 10px; }
-.revive-btn { width: 100%; min-height: 48px; background: var(--s2); border-color: rgba(242,180,65,.5); font-weight: 800; letter-spacing: .02em; gap: 8px; }
-.revive-btn:disabled { opacity: .55; }
-.revive-play { color: var(--accent); font-size: 13px; }
-.revive-time { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 7px; background: rgba(242,180,65,.15); color: var(--accent); font: 700 13px var(--mono); }
-.revive-timer { height: 3px; margin-top: 8px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.revive-timer i { display: block; height: 100%; width: 100%; transform-origin: left center; background: var(--accent); transition: transform .06s linear; }
-.revive-foot { font-size: 10px !important; margin: 7px 0 0 !important; }
-.revive-offer.expired { opacity: 0; transform: translateY(-5px); transition: opacity .18s, transform .18s; pointer-events: none; }
-.revive-test { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(5,7,10,.88); backdrop-filter: blur(8px); }
-.revive-test-card { width: min(360px, 100%); padding: 20px; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; text-align: center; box-shadow: 0 18px 60px rgba(0,0,0,.45); }
-.revive-test-label { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
-.revive-test-card h3 { margin: 8px 0; font-size: 19px; }
-.revive-test-card p { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
-.revive-test-actions { display: flex; flex-direction: column; gap: 8px; }
-.revive-test-actions .btn { width: 100%; min-height: 42px; font-size: 12px; }
-@media (prefers-reduced-motion: reduce) { .revive-offer.expired { transition: none; } }
 .stat { position: relative; }
 .pb-tag { position: absolute; right: 8px; top: 4px; padding: 1px 6px; border-radius: 8px; font: 700 9px/1.4 var(--mono); letter-spacing: .08em; color: var(--accent-ink, #111); background: var(--accent); }
 .pb-tag.pop { animation: pbPop .5s cubic-bezier(.2, 1.6, .4, 1); }
@@ -795,6 +776,11 @@ html[data-mode="light"] { color-scheme: light;
   --bg: #eef1f6; --s1: #ffffff; --s2: #e6eaf1; --line: #c9d0dc; --text: #161b26; --muted: #566074;
   --coral: #d4442f; --danger: #c7381f; --teal: #1f8f77; --blue: #3b6fd6; --amber: #b87a00; }
 html[data-mode="dark"] { color-scheme: dark; }
+.chal-badge { display: inline-block; margin: 0 auto 10px; padding: 7px 14px; border-radius: 16px; font: 800 13px/1.2 var(--mono); letter-spacing: .04em; color: #3a2300; background: linear-gradient(90deg, #ffd54a, #ff9a3c); box-shadow: 0 4px 0 #b8670d, 0 0 18px rgba(255, 190, 60, .35); text-align: center; }
+#menu .chal-badge { display: block; width: fit-content; margin-left: auto; margin-right: auto; }
+.chal-badge[hidden] { display: none; }
+.chal-result { margin: 6px 0 4px; font: 800 15px/1.3 var(--sans, system-ui); text-align: center; color: #ffd54a; }
+.chal-result[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -803,6 +789,7 @@ html[data-mode="dark"] { color-scheme: dark; }
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20" fill="currentColor" stroke="currentColor"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></symbol>
   <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5.6 15a8 8 0 1 0 1.9-8.3L4 10"/></symbol>
   <symbol id="i-skins" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
@@ -889,6 +876,7 @@ html[data-mode="dark"] { color-scheme: dark; }
         <span class="wm-b" aria-hidden="true">BLAST</span>
       </h1>
     </div>
+    <div class="chal-badge" id="chalBadge" hidden></div>
     <div class="pcard" id="pcard" data-rar="0">
       <div class="pf-main">
         <span class="rarbadge" id="pfRar">Common</span>
@@ -924,6 +912,7 @@ html[data-mode="dark"] { color-scheme: dark; }
     <div class="eyebrow" id="oTitle">Game over</div>
     <div class="over-score" id="oScore">0</div>
     <div class="new-best" id="oNew" hidden>New personal best</div>
+    <div class="chal-result" id="oChal" hidden></div>
     <div class="pb-box" id="oPb" hidden><div class="pb-up" id="oPbUp"></div><div class="pb-cmp"><span>Previous record<b id="oPbPrev"></b></span><span>Improvement<b id="oPbPct"></b></span></div></div>
     <p class="pb-broken" id="oBroken" hidden></p>
     <p id="oNote" hidden></p>
@@ -941,9 +930,10 @@ html[data-mode="dark"] { color-scheme: dark; }
     <p class="ad-msg" id="adMsg" role="status" hidden></p>
     <div class="over-actions">
       <button class="btn reward" id="reviveBtn" hidden><svg class="ico"><use href="#i-play"/></svg><span>Watch ad to revive</span><i class="spin" aria-hidden="true"></i></button>
+      <button class="btn" id="shareBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Share score</button>
+      <button class="btn" id="saveBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Save picture</button>
       <button class="btn primary" id="againBtn"><svg class="ico"><use href="#i-restart"/></svg>Play again</button>
       <button class="btn primary" id="rematchBtn" hidden><svg class="ico"><use href="#i-restart"/></svg><span>Rematch</span></button>
-      <button class="btn secondary" id="shareBtn" hidden><svg class="ico"><use href="#i-share"><svg></svg><span>Share</span></button>
       <button class="btn" id="overMenuBtn"><svg class="ico"><use href="#i-home"/></svg>Menu</button>
     </div>
   </div>
@@ -4291,6 +4281,8 @@ function renderOver() {
   countUp($('oScore'), score); $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
   const run = solo && lastRun && lastRun.score === score ? lastRun : null, fmt = v => Number(v).toLocaleString('en-US');
   $('oNew').hidden = !(solo && score > bestAtStart && score > 0);
+  $('oChal').hidden = !(solo && challengeTo > 0 && score > 0);
+  if (!$('oChal').hidden) $('oChal').textContent = score > challengeTo ? 'You beat the challenge: ' + fmtN(score) + ' vs ' + fmtN(challengeTo) : 'Challenge: ' + fmtN(challengeTo - score) + ' more to beat ' + fmtN(challengeTo);
   $('oPb').hidden = !(run && run.newBest);
   if (run && run.newBest) {
     $('oPbUp').textContent = run.first ? 'First record set' : '\u25b2 +' + fmt(run.diff);
@@ -4307,7 +4299,7 @@ function renderOver() {
   const bro = run ? run.broken.map(b => ({ combo: 'Best combo x' + b.v, lines: b.v + ' lines in a run', bombs: b.v + ' bomb blocks', lights: b.v + ' lightning blocks', time: 'Longest run ' + Math.floor(b.v / 60) + ':' + String(b.v % 60).padStart(2, '0') }[b.k])) : [];
   $('oBroken').hidden = !bro.length; $('oBroken').textContent = bro.length ? 'New records: ' + bro.join(' \u00b7 ') : '';
   $('oDiffRow').hidden = !solo; $('oDiff').textContent = profileOf(pace.D).name;
-  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo;
+  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo; $('shareBtn').hidden = !solo || score < 1; $('saveBtn').hidden = !solo || score < 1;
   $('oNote').hidden = solo;
   card.classList.toggle('win', !solo && mp.result === 'win');
   const rematch = $('rematchBtn');
@@ -5335,7 +5327,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
-  { v: '2.9.5', t: 'Sound, speed and looks', items: ['Every skin now has its own full sound profile: pitch, scale, how long notes ring, how dark or bright they are and how loud. Rarer skins add a longer shimmer after big clears', 'Smoother effects on slower phones: the game watches its own frame rate and thins out particles when needed, and brings them back when the phone keeps up', 'New Appearance setting: Dark (the original look), Light, or System to follow your phone', 'New rainbow accent colour that matches your equipped skin', 'Verdant Regent is now Solar Oracle (a golden sun on navy) and Iron Sorcerer is now Crimson Hourglass (red and gold sand), both original designs with new colours, words and sounds. Same unlocks', 'Two new skins: Blood Moon (a red moon on black) and Solar Dial (a glowing sun on a dark dial). Both are very hard to unlock: Blood Moon needs a x25 streak in one game (Blood oath); Solar Dial needs 45 minutes of active play in one game (Eternal noon)'] },
+  { v: '2.9.5', t: 'Sound, speed and looks', items: ['Every skin now has its own full sound profile: pitch, scale, how long notes ring, how dark or bright they are and how loud. Rarer skins add a longer shimmer after big clears', 'Smoother effects on slower phones: the game watches its own frame rate and thins out particles when needed, and brings them back when the phone keeps up', 'New Appearance setting: Dark (the original look), Light, or System to follow your phone', 'New rainbow accent colour that matches your equipped skin', 'Verdant Regent is now Solar Oracle (a golden sun on navy) and Iron Sorcerer is now Crimson Hourglass (red and gold sand), both original designs with new colours, words and sounds. Same unlocks', 'Two new skins: Blood Moon (a red moon on black) and Solar Dial (a glowing sun on a dark dial). Both are very hard to unlock: Blood Moon needs a x25 streak in one game (Blood oath); Solar Dial needs 45 minutes of active play in one game (Eternal noon)', 'Share score sends a link: the link opens a share page with a badge banner, so messaging apps show a card with your score. Save picture downloads your board, rarity and stats as an image', 'Opening a friend\'s link shows a Beat badge on the menu, and the game-over card says whether you beat it', 'Logo now uses only official pieces'] },
   { v: '2.9.4', t: 'New main menu', items: ['Redesigned main menu: a big card for your equipped skin with its rarity badge, level and XP bar (Legendary and Mythic skins glow and shine)', 'Multiplayer, Challenges and Skins are now three tiles; Challenges shows how many you have completed', 'A stats strip with your best score, best combo and games played opens Statistics', 'Bigger glowing Play button and a twinkling night sky'] },
   { v: '2.9.3', t: 'Skins and backgrounds', items: ['Two new Legendary skins: Stormcaller (lightning strikes and rain on every clear) and Shogun Koi (water ripples and swimming koi), each with its own look, clear animation, particles and sound set', 'Unlock Stormcaller with a x15 streak and Shogun Koi with 150 blocks in one game without a bomb', 'Animated board backgrounds: Aurora, Stars, Embers, Storm and Waves, or Auto to match your skin (Settings > Board background). Reduce motion keeps them still'] },
   { v: '2.9.2', t: 'Revive', items: ['Watch an ad to revive: after a solo game over, the Android app can offer one revive per game. You get it only after the ad finishes and the reward is confirmed; closing or skipping early gives nothing', 'Your score and board are kept, some blocks are cleared and new pieces that fit are dealt'] },
@@ -6008,109 +6000,80 @@ function reviveRun() {
 $('reviveBtn').onclick = watchAdToRevive;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) adUi(); });
 /* ==========================================================================
-   Rewarded revive system. Test simulation is restricted to localhost and an
-   explicit query flag. The production adapter is intentionally unavailable until
-   a real rewarded-web provider is configured.
+   Share. Solo game-over only. Share sends a LINK to /api/share?s=<score> (a page with preview tags, so messaging apps show the
+   badge banner and score as a card). Save picture makes a PNG of the board with your score, rarity, skin and stats; it is built in
+   the browser and nothing is sent or stored. A friend's link (/?beat=N) shows a "Beat N" badge on the menu and on your game over.
    ========================================================================== */
-const REVIVE_DURATION_MS = 5000;
-const REVIVE_TEST_MODE = ['localhost', '127.0.0.1', '::1'].includes(location.hostname)
-  && new URLSearchParams(location.search).get('pbReviveTest') === '1';
-const revive = { used: false, offer: false, requested: false, deadline: 0, raf: 0, test: false, run: 0, timer: 0 };
-function resetReviveRun() {
-  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
-  revive.used = false; revive.offer = false; revive.requested = false; revive.deadline = 0; revive.test = false; revive.run++;
-  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
-  $('reviveOffer').classList.remove('expired');
+const SHARE_ORIGIN = 'https://pentris-blast-x.vercel.app';
+const fmtN = v => Number(v).toLocaleString('en-US');
+const RARITY_RGB = ['#9aa3b2', '#3aa6e8', '#a468f0', '#ffd54a', '#ff5fb0'];
+/** The share link: whole score, plus your name when you have set one (letters, digits and spaces, 14 characters at most). */
+function shareUrl() {
+  const who = (settings.name || '').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  return SHARE_ORIGIN + '/api/share?s=' + Math.floor(score) + (who ? '&n=' + encodeURIComponent(who) : '');
 }
-/** Provider boundary: connect a real rewarded-web ad SDK here after account/inventory setup. */
-const rewardedAdProvider = Object.freeze({
-  ready: () => false,
-  show: async () => ({ rewarded: false, reason: 'provider-not-configured' })
-});
-function reviveAvailable() { return REVIVE_TEST_MODE || rewardedAdProvider.ready(); }
-function beginReviveOffer() {
-  resetReviveOfferOnly();
-  if (mp.match || revive.used || !reviveAvailable()) return;
-  revive.offer = true; revive.deadline = performance.now() + REVIVE_DURATION_MS;
-  $('reviveOffer').hidden = false;
-  $('reviveTestPanel').hidden = true;
-  if (REVIVE_TEST_MODE) $('reviveFoot').textContent = 'LOCAL TEST MODE • no real ad';
-  else $('reviveFoot').textContent = 'One revive per run';
-  updateReviveTimer();
-  revive.timer = setInterval(updateReviveTimer, 40);
+function shareText() { return 'I scored ' + fmtN(score) + ' in Pentris Blast. Can you beat me?'; }
+/** Draws the share picture (720 x 960): title, score, board in the skin's rarity colour, skin, stats and the link. */
+function shareCanvas() {
+  const W = 720, H = 960, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const sk = SKINS.find(k => k.id === skin) || SKINS[0], rar = skinRarity(sk), rc = RARITY_RGB[rar] || RARITY_RGB[0];
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#4b2bb8'); bg.addColorStop(0.55, '#2b2a8f'); bg.addColorStop(1, '#0f6c8c');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 0; i < 60; i++) { g.beginPath(); g.arc((i * 137) % W, (i * 271) % H, 2 + (i % 3), 0, 6.3); g.fill(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 italic 60px Inter, system-ui, sans-serif'; g.fillStyle = '#ffd54a'; g.fillText('PENTRIS BLAST', W / 2, 70);
+  const pb = bestAtStart > 0 && score > bestAtStart;
+  if (pb) { g.fillStyle = '#ffd54a'; roundRectPath(g, W / 2 - 170, 112, 340, 46, 23); g.fill(); g.font = '900 24px Inter, system-ui, sans-serif'; g.fillStyle = '#3a2300'; g.fillText('NEW PERSONAL BEST', W / 2, 135); }
+  else { g.font = '700 26px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('I just scored', W / 2, 135); }
+  g.font = '900 108px Inter, system-ui, sans-serif'; g.fillStyle = '#ffffff'; g.fillText(fmtN(score), W / 2, 214);
+  const bs = 400, bx = (W - bs) / 2, by = 300, board = view.board;
+  roundRectPath(g, bx - 14, by - 14, bs + 28, bs + 28, 26); g.fillStyle = rc; g.fill();
+  roundRectPath(g, bx - 8, by - 8, bs + 16, bs + 16, 20); g.fillStyle = '#0d0f22'; g.fill();
+  if (board && board.width) { g.save(); roundRectPath(g, bx, by, bs, bs, 14); g.clip(); g.drawImage(board, bx, by, bs, bs); g.restore(); }
+  g.font = '800 26px Inter, system-ui, sans-serif'; g.fillStyle = rc; g.fillText(sk.name + '  ·  ' + RARITIES[rar], W / 2, 742);
+  const tiles = [['BEST COMBO', 'x' + gameBestCombo], ['LINES', fmtN(gameLines)], ['BEST SCORE', fmtN(Math.max(best, score))]];
+  tiles.forEach((t, i) => { const x = 60 + i * 200, y = 772; g.fillStyle = 'rgba(0,0,0,.25)'; roundRectPath(g, x, y, 180, 92, 18); g.fill();
+    g.font = '700 16px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(t[0], x + 90, y + 28);
+    g.font = '900 30px Inter, system-ui, sans-serif'; g.fillStyle = '#ffffff'; g.fillText(t[1], x + 90, y + 62); });
+  const who = (settings.name || '').trim();
+  if (who) { g.font = '600 22px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText('by ' + who, W / 2, 890); }
+  g.font = '800 30px Inter, system-ui, sans-serif'; g.fillStyle = '#ffd54a'; g.fillText('Can you beat me?', W / 2, 918);
+  g.font = '600 20px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText('pentris-blast-x.vercel.app', W / 2, 948);
+  return c;
 }
-function resetReviveOfferOnly() {
-  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
-  revive.offer = false; revive.requested = false;
-  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
+function roundRectPath(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+/** Share sends the link (its preview card carries the banner and score). Some apps show an attached file instead of the card, so no file is attached. */
+async function shareScore() {
+  if (mp.match || score < 1) return;
+  const url = shareUrl(), text = shareText();
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Pentris Blast', text, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Send it to a friend!'); } catch (e) { toast('Your score: ' + fmtN(score)); }
 }
-function updateReviveTimer() {
-  if (!revive.offer || revive.requested) { clearInterval(revive.timer); return; }
-  const left = Math.max(0, revive.deadline - performance.now());
-  const seconds = Math.ceil(left / 1000);
-  $('reviveCountdown').textContent = String(seconds);
-  $('reviveTimerBar').style.transform = 'scaleX(' + Math.max(0, left / REVIVE_DURATION_MS) + ')';
-  if (left <= 0) {
-    revive.offer = false; clearInterval(revive.timer);
-    const el = $('reviveOffer'); el.classList.add('expired');
-    setTimeout(() => { el.hidden = true; el.classList.remove('expired'); }, 190);
-  }
+/** Save picture: downloads the PNG of your board and score. */
+function savePicture() {
+  if (mp.match || score < 1) return;
+  shareCanvas().toBlob(blob => {
+    if (!blob) { toast('Could not make the picture. Please try again.'); return; }
+    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = 'pentris-blast-' + Math.floor(score) + '.png'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Picture saved');
+  }, 'image/png');
 }
-async function requestRevive() {
-  if (!revive.offer || revive.requested || revive.used || state !== 'over' || mp.match || performance.now() > revive.deadline) return;
-  revive.requested = true; clearInterval(revive.timer);
-  $('reviveBtn').disabled = true;
-  $('reviveCountdown').textContent = '…';
-  const runId = revive.run;
-  if (REVIVE_TEST_MODE) {
-    revive.test = true;
-    $('reviveTestPanel').hidden = false;
-    return;
-  }
-  const result = await rewardedAdProvider.show();
-  if (runId !== revive.run || state !== 'over') return;
-  if (result && result.rewarded) acceptReviveReward(runId, 'provider');
-  else failRevive(result && result.reason);
+$('shareBtn').addEventListener('click', shareScore);
+$('saveBtn').addEventListener('click', savePicture);
+/* Challenge from a friend: /?beat=N (also reached through the share page). Only a whole number 1 to 10 million; nothing is saved. */
+let challengeTo = 0;
+function challengeSync() {
+  const b = $('chalBadge'); b.hidden = !challengeTo;
+  if (challengeTo) b.textContent = 'Beat ' + fmtN(challengeTo) + ' to win the challenge';
 }
-function acceptReviveReward(runId, source) {
-  if (source === 'test' && (!REVIVE_TEST_MODE || !revive.test)) return;
-  if (source !== 'test' && source !== 'provider') return;
-  if (runId !== revive.run || revive.used || state !== 'over' || mp.match || !revive.requested) return;
-  revive.used = true; revive.offer = false; revive.requested = false;
-  clearInterval(revive.timer); $('reviveTestPanel').hidden = true;
-  const now = performance.now(), old = [];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) {
-    old.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x] });
-  }
-  newBoard();
-  clears = old.map((c, i) => ({ x: c.x, y: c.y, color: c.color, t0: now + Math.max(c.x, c.y) * 18 + i % 3 * 20 }));
-  waves = []; flashes = []; fxAnims = []; texts = []; bd = null; pops.fill(0); ripT.fill(0);
-  particles = []; flyers = [];
-  if (!calm() && settings.fx > 0) old.slice(0, CFG.MAX_PARTICLES / 2).forEach(c => burst(c.x, c.y, c.color, 2));
-  ringFx(view.size / 2, view.size / 2, view.size * .48, '#f2b441');
-  floatText('SECOND CHANCE', view.size / 2, view.size / 2, '#f2b441', 30);
-  combo = 0; snap = null; aim = null; state = 'play';
-  $('over').hidden = true; $('reviveOffer').hidden = true; $('reviveBtn').disabled = false;
-  stopMusic(); initAudio(); startMusic(); updateHud(); refreshTray(); drawNext(); renderPw(); layout(); kick(950);
-  toast('Revived! Board cleared');
-  vibrate([45, 25, 90]);
-  Store.touch(true);
-  scheduleDeadCheck();
-}
-function failRevive(reason) {
-  revive.requested = false; revive.offer = false; revive.used = true;
-  $('reviveTestPanel').hidden = true; $('reviveOffer').hidden = true;
-  $('reviveBtn').disabled = false;
-  if (reason === 'closed') toast('Ad closed. Revive not earned');
-  else if (reason === 'failed') toast('Ad failed. Revive not earned');
-  else if (reason === 'no-reward') toast('Reward not earned. Game over');
-  else toast('Rewarded ad unavailable');
-}
-$('reviveBtn').addEventListener('click', requestRevive);
-$('reviveTestReward').addEventListener('click', () => acceptReviveReward(revive.run, 'test'));
-$('reviveTestNoReward').addEventListener('click', () => failRevive('no-reward'));
-$('reviveTestFail').addEventListener('click', () => failRevive('failed'));
-$('reviveTestClose').addEventListener('click', () => failRevive('closed'));
+(function readChallenge() {
+  let n = 0; try { n = +new URLSearchParams(location.search).get('beat') || 0; } catch (e) { n = 0; }
+  if (Number.isInteger(n) && n >= 1 && n <= 10000000) challengeTo = n;
+  challengeSync();
+})();
 })();
 </script>
 </body>

@@ -39,6 +39,7 @@ http.createServer((req, res) => {
     };
     handler(req, res); return;
   }
+  if (u.pathname === '/api/share') { require(path.join(ROOT, 'api', 'share.js'))(req, res); return; }
   if (u.pathname === '/index.html' || u.pathname === '/') { res.setHeader('Content-Type', 'text/html'); res.end(fs.readFileSync(SRC)); return; }
   if (u.pathname === '/t.html') { res.setHeader('Content-Type', 'text/html'); res.end(hooked()); return; }
   if (u.pathname === '/_vercel/insights/script.js') { res.setHeader('Content-Type', 'text/javascript'); res.end('/* Vercel Analytics only exists on Vercel; empty stand-in for tests */'); return; }

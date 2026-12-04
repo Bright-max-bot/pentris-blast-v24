@@ -792,6 +792,24 @@
     "reviveOffered"
    ],
    "classes": []
+  },
+  "35-share": {
+   "functions": [
+    "shareUrl",
+    "shareText",
+    "shareCanvas",
+    "roundRectPath",
+    "shareScore",
+    "savePicture",
+    "challengeSync"
+   ],
+   "vars": [
+    "SHARE_ORIGIN",
+    "fmtN",
+    "RARITY_RGB",
+    "challengeTo"
+   ],
+   "classes": []
   }
  },
  "dependencies": {
@@ -943,10 +961,10 @@
    "23-net-core(1)"
   ],
   "19-game-flow": [
-   "11-game-state-hud(123)",
+   "11-game-state-hud(129)",
    "09-board-dealer(58)",
+   "02-utils(45)",
    "23-net-core(41)",
-   "02-utils(40)",
    "04-storage(38)",
    "06-challenges(35)",
    "13-board-render-effects(35)",
@@ -955,6 +973,7 @@
    "18-special-blocks(23)",
    "08-audio(16)",
    "20-powerups(15)",
+   "35-share(9)",
    "25-match(7)",
    "12-scoring(4)",
    "34-ads(4)",
@@ -1153,10 +1172,19 @@
    "19-game-flow(2)",
    "20-powerups(2)",
    "18-special-blocks(1)"
+  ],
+  "35-share": [
+   "11-game-state-hud(13)",
+   "04-storage(4)",
+   "05-skins-tasks(4)",
+   "13-board-render-effects(4)",
+   "02-utils(3)",
+   "23-net-core(2)",
+   "10-sprites-skin-painters(1)"
   ]
  },
- "domIdsDefinedInTemplate": 243,
- "domIdsReferenced": 186,
+ "domIdsDefinedInTemplate": 247,
+ "domIdsReferenced": 190,
  "domIdsReferencedButNotStatic": [],
  "storage": [
   "key",
@@ -1249,7 +1277,8 @@
   "31-dev-console": 0,
   "32-init": 2,
   "33-update": 3,
-  "34-ads": 2
+  "34-ads": 2,
+  "35-share": 2
  },
  "timers": {
   "01-config": {
@@ -1429,6 +1458,11 @@
   },
   "34-ads": {
    "setTimeout": 3,
+   "setInterval": 0,
+   "raf": 0
+  },
+  "35-share": {
+   "setTimeout": 1,
    "setInterval": 0,
    "raf": 0
   }

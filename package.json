@@ -9,10 +9,10 @@
     "build": "node build.js",
     "check": "node build.js --check && node tools/syntax-check.js",
     "audit": "node tools/audit.js",
-    "test:unit": "node tests/unit/run.js",
+    "test:unit": "node tests/unit/run.js && node tests/unit/share-api.js",
     "test:e2e": "python3 tests/run-all.py"
   },
   "devDependencies": {
-    "acorn": "8.14.0"
+    "acorn": "^8.14.0"
   }
 }

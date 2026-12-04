@@ -1,0 +1,20 @@
+'use strict';
+// Unit tests for api/share.js (the share page behind the link card). No browser, no network.
+const assert = require('assert'), path = require('path');
+const share = require(path.join(__dirname, '..', '..', 'api', 'share.js'));
+const run = (method, url) => { const r = { statusCode: 0, headers: {}, body: '', setHeader(k, v) { this.headers[k] = v; }, end(b) { if (b !== undefined) this.body = b; } }; share({ method, url }, r); return r; };
+let pass = 0, fail = 0;
+const t = (name, fn) => { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } };
+t('valid score returns an HTML page', () => { const r = run('GET', '/api/share?s=12345'); assert.strictEqual(r.statusCode, 200); assert.match(r.headers['Content-Type'], /text\/html/); });
+t('title and preview tags carry the score with separators', () => { const b = run('GET', '/api/share?s=12345').body; assert.ok(b.includes('og:title" content="I scored 12,345 in Pentris Blast"')); assert.ok(b.includes('twitter:card" content="summary_large_image"')); });
+t('preview image is the absolute banner URL', () => { const b = run('GET', '/api/share?s=12345').body; assert.ok(b.includes('og:image" content="https://pentris-blast-x.vercel.app/share/banner.png"')); assert.ok(b.includes('og:image:width" content="1200"')); });
+t('the page sends people on to the challenge', () => { const b = run('GET', '/api/share?s=12345').body; assert.ok(b.includes('href="/?beat=12345"')); assert.ok(b.includes('location.replace("/?beat=12345")')); });
+t('name is shown and encoded in og:url', () => { const b = run('GET', '/api/share?s=500&n=Kian%20Lim').body; assert.ok(b.includes('Kian Lim is challenging you')); assert.ok(b.includes('&amp;n=Kian%20Lim') || b.includes('&n=Kian%20Lim')); });
+t('markup in the name is removed (no script injection)', () => { const b = run('GET', '/api/share?s=5&n=' + encodeURIComponent('<img src=x onerror=alert(1)>')).body; assert.ok(!b.includes('<img src=x')); assert.ok(!b.includes('onerror=alert')); });
+t('name is limited to 14 characters', () => { const b = run('GET', '/api/share?s=5&n=' + 'A'.repeat(40)).body; assert.ok(b.includes('A'.repeat(14) + ' is challenging')); assert.ok(!b.includes('A'.repeat(15))); });
+t('score 0, negative, decimal, huge or junk goes to the home page', () => { ['0', '-5', '1.5', '99999999999', 'abc', ''].forEach(v => { const r = run('GET', '/api/share?s=' + v); assert.strictEqual(r.statusCode, 302, v); assert.strictEqual(r.headers.Location, '/'); }); });
+t('limits are 1 and 10000000 inclusive', () => { assert.strictEqual(run('GET', '/api/share?s=1').statusCode, 200); assert.strictEqual(run('GET', '/api/share?s=10000000').statusCode, 200); assert.strictEqual(run('GET', '/api/share?s=10000001').statusCode, 302); });
+t('only GET and HEAD are allowed', () => { assert.strictEqual(run('POST', '/api/share?s=5').statusCode, 405); assert.strictEqual(run('PUT', '/api/share?s=5').statusCode, 405); });
+t('HEAD returns headers and no body', () => { const r = run('HEAD', '/api/share?s=5'); assert.strictEqual(r.statusCode, 200); assert.strictEqual(r.body, ''); });
+t('security headers and caching are set', () => { const h = run('GET', '/api/share?s=5').headers; assert.ok(h['Content-Security-Policy'].includes("default-src 'none'")); assert.strictEqual(h['X-Content-Type-Options'], 'nosniff'); assert.ok(h['Cache-Control'].includes('max-age=86400')); });
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

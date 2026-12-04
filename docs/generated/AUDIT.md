@@ -4,8 +4,8 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 
 ## Summary
 
-- Parts: 36 JavaScript, 18 CSS
-- DOM ids defined in the template: 243; referenced from code: 186
+- Parts: 37 JavaScript, 19 CSS
+- DOM ids defined in the template: 247; referenced from code: 190
 - Referenced but not defined in the static template (created dynamically or missing): none
 - Inline `on*=` handlers in the template: 0
 - Globals exposed on `window`: PB
@@ -60,6 +60,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 | 32-init | 0 | 0 | 2 | 1/0/1 |
 | 33-update | 3 | 3 | 3 | 3/1/0 |
 | 34-ads | 11 | 9 | 2 | 3/0/0 |
+| 35-share | 7 | 4 | 2 | 1/0/0 |
 
 ## Cross-part dependencies (part -> parts whose names it uses)
 
@@ -83,7 +84,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 - **16-skin-preview** -> 14-skin-identity(11), 01-config(10), 08-audio(9), 02-utils(8), 13-board-render-effects(5), 04-storage(4), 10-sprites-skin-painters(3), 05-skins-tasks(3), 28-dialogs(3), 27-screens(1)
 - **17-number-tiles** -> 01-config(3), 09-board-dealer(3), 13-board-render-effects(1)
 - **18-special-blocks** -> 01-config(29), 13-board-render-effects(22), 11-game-state-hud(16), 04-storage(15), 10-sprites-skin-painters(13), 08-audio(7), 02-utils(3), 09-board-dealer(2), 23-net-core(1)
-- **19-game-flow** -> 11-game-state-hud(123), 09-board-dealer(58), 23-net-core(41), 02-utils(40), 04-storage(38), 06-challenges(35), 13-board-render-effects(35), 01-config(34), 10-sprites-skin-painters(28), 18-special-blocks(23), 08-audio(16), 20-powerups(15), 25-match(7), 12-scoring(4), 34-ads(4), 14-skin-identity(3), 05-skins-tasks(2), 24-net-events(2), 22-layout(2), 17-number-tiles(1), 07-shapes(1)
+- **19-game-flow** -> 11-game-state-hud(129), 09-board-dealer(58), 02-utils(45), 23-net-core(41), 04-storage(38), 06-challenges(35), 13-board-render-effects(35), 01-config(34), 10-sprites-skin-painters(28), 18-special-blocks(23), 08-audio(16), 20-powerups(15), 35-share(9), 25-match(7), 12-scoring(4), 34-ads(4), 14-skin-identity(3), 05-skins-tasks(2), 24-net-events(2), 22-layout(2), 17-number-tiles(1), 07-shapes(1)
 - **20-powerups** -> 11-game-state-hud(43), 09-board-dealer(31), 10-sprites-skin-painters(18), 04-storage(17), 13-board-render-effects(16), 01-config(10), 08-audio(8), 18-special-blocks(7), 02-utils(5), 06-challenges(4), 24-net-events(3), 23-net-core(2), 14-skin-identity(2), 05-skins-tasks(1), 25-match(1), 19-game-flow(1)
 - **21-input** -> 10-sprites-skin-painters(23), 11-game-state-hud(15), 09-board-dealer(4), 08-audio(2), 18-special-blocks(1), 20-powerups(1), 01-config(1), 19-game-flow(1), 13-board-render-effects(1)
 - **22-layout** -> 10-sprites-skin-painters(35), 08-audio(5), 23-net-core(4), 11-game-state-hud(4), 01-config(3), 02-utils(1), 14a-board-bg(1), 25-match(1), 04-storage(1)
@@ -99,6 +100,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 - **32-init** -> 04-storage(17), 02-utils(5), 29-logo-save-about(4), 23-net-core(3), 01-config(2), 27-screens(2), 05-skins-tasks(1), 22-layout(1), 11-game-state-hud(1), 28-dialogs(1), 13-board-render-effects(1), 19-game-flow(1), 24-net-events(1)
 - **33-update** -> 02-utils(4), 23-net-core(2), 11-game-state-hud(1), 01-config(1), 04-storage(1)
 - **34-ads** -> 09-board-dealer(12), 04-storage(11), 11-game-state-hud(10), 06-challenges(7), 02-utils(6), 10-sprites-skin-painters(6), 01-config(5), 13-board-render-effects(5), 08-audio(3), 23-net-core(2), 19-game-flow(2), 20-powerups(2), 18-special-blocks(1)
+- **35-share** -> 11-game-state-hud(13), 04-storage(4), 05-skins-tasks(4), 13-board-render-effects(4), 02-utils(3), 23-net-core(2), 10-sprites-skin-painters(1)
 
 ## Top-level declarations per part
 
@@ -317,4 +319,10 @@ Other: `upd`, `updBar`, `updSkip`
 Functions: `adPlugin`, `adMsg`, `adUi`, `adClean`, `adCancel`, `adFail`, `adFinish`, `adEnsureInit`, `watchAdToRevive`, `reviveCapture`, `reviveRun`
 
 Other: `ADS_TEST`, `ADS_TIMEOUT_MS`, `ADS_SHOW_WATCHDOG_MS`, `ADS_REWARD_GRACE_MS`, `ADS_MSG`, `adRev`, `reviveSnap`, `adCfg`, `reviveOffered`
+
+### 35-share
+
+Functions: `shareUrl`, `shareText`, `shareCanvas`, `roundRectPath`, `shareScore`, `savePicture`, `challengeSync`
+
+Other: `SHARE_ORIGIN`, `fmtN`, `RARITY_RGB`, `challengeTo`
 

@@ -1,0 +1,6 @@
+/*# 19-share.css - challenge badge (menu), challenge result (game over) */
+.chal-badge { display: inline-block; margin: 0 auto 10px; padding: 7px 14px; border-radius: 16px; font: 800 13px/1.2 var(--mono); letter-spacing: .04em; color: #3a2300; background: linear-gradient(90deg, #ffd54a, #ff9a3c); box-shadow: 0 4px 0 #b8670d, 0 0 18px rgba(255, 190, 60, .35); text-align: center; }
+#menu .chal-badge { display: block; width: fit-content; margin-left: auto; margin-right: auto; }
+.chal-badge[hidden] { display: none; }
+.chal-result { margin: 6px 0 4px; font: 800 15px/1.3 var(--sans, system-ui); text-align: center; color: #ffd54a; }
+.chal-result[hidden] { display: none; }
