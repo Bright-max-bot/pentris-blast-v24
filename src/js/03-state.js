@@ -22,4 +22,4 @@ const defaultProgress = () => ({
   chal: {}, cbest: {},
   skin: 'classic', skill: { r: 0.06 }
 });
-
+let challengeTo = 0;                                       // a friend's score to beat, from ?beat=N (not saved; 35-share.js sets it)

@@ -61,12 +61,13 @@ function savePicture() {
     setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Picture saved');
   }, 'image/png');
 }
-$('shareBtn').addEventListener('click', shareScore);
-$('saveBtn').addEventListener('click', savePicture);
+/* Wire buttons only if they exist, so a page without one of them (an old or partial template) still runs and shows its screens. */
+const onClick = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+onClick('shareBtn', shareScore);
+onClick('saveBtn', savePicture);
 /* Challenge from a friend: /?beat=N (also reached through the share page). Only a whole number 1 to 10 million; nothing is saved. */
-let challengeTo = 0;
 function challengeSync() {
-  const b = $('chalBadge'); b.hidden = !challengeTo;
+  const b = $('chalBadge'); if (!b) return; b.hidden = !challengeTo;
   if (challengeTo) b.textContent = 'Beat ' + fmtN(challengeTo) + ' to win the challenge';
 }
 (function readChallenge() {

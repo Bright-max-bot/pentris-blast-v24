@@ -201,8 +201,8 @@ function renderOver() {
   countUp($('oScore'), score); $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
   const run = solo && lastRun && lastRun.score === score ? lastRun : null, fmt = v => Number(v).toLocaleString('en-US');
   $('oNew').hidden = !(solo && score > bestAtStart && score > 0);
-  $('oChal').hidden = !(solo && challengeTo > 0 && score > 0);
-  if (!$('oChal').hidden) $('oChal').textContent = score > challengeTo ? 'You beat the challenge: ' + fmtN(score) + ' vs ' + fmtN(challengeTo) : 'Challenge: ' + fmtN(challengeTo - score) + ' more to beat ' + fmtN(challengeTo);
+  const oc = $('oChal');
+  if (oc) { oc.hidden = !(solo && challengeTo > 0 && score > 0); if (!oc.hidden) oc.textContent = score > challengeTo ? 'You beat the challenge: ' + fmtN(score) + ' vs ' + fmtN(challengeTo) : 'Challenge: ' + fmtN(challengeTo - score) + ' more to beat ' + fmtN(challengeTo); }
   $('oPb').hidden = !(run && run.newBest);
   if (run && run.newBest) {
     $('oPbUp').textContent = run.first ? 'First record set' : '\u25b2 +' + fmt(run.diff);
@@ -219,7 +219,7 @@ function renderOver() {
   const bro = run ? run.broken.map(b => ({ combo: 'Best combo x' + b.v, lines: b.v + ' lines in a run', bombs: b.v + ' bomb blocks', lights: b.v + ' lightning blocks', time: 'Longest run ' + Math.floor(b.v / 60) + ':' + String(b.v % 60).padStart(2, '0') }[b.k])) : [];
   $('oBroken').hidden = !bro.length; $('oBroken').textContent = bro.length ? 'New records: ' + bro.join(' \u00b7 ') : '';
   $('oDiffRow').hidden = !solo; $('oDiff').textContent = profileOf(pace.D).name;
-  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo; $('shareBtn').hidden = !solo || score < 1; $('saveBtn').hidden = !solo || score < 1;
+  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo; if ($('shareBtn')) $('shareBtn').hidden = !solo || score < 1; if ($('saveBtn')) $('saveBtn').hidden = !solo || score < 1;
   $('oNote').hidden = solo;
   card.classList.toggle('win', !solo && mp.result === 'win');
   const rematch = $('rematchBtn');

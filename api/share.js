@@ -23,9 +23,10 @@ function page(s, n) {
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + esc(title) + '</title>' +
     '<meta name="description" content="' + esc(desc) + '">' +
-    '<meta property="og:type" content="website"><meta property="og:site_name" content="Pentris Blast">' +
+    '<meta property="og:type" content="website"><meta property="og:site_name" content="Pentris Blast"><meta property="og:locale" content="en_US">' +
     '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '">' +
     '<meta property="og:url" content="' + esc(url) + '"><meta property="og:image" content="' + img + '">' +
+    '<meta property="og:image:secure_url" content="' + img + '"><meta property="og:image:type" content="image/png">' +
     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' +
     '<meta property="og:image:alt" content="Pentris Blast: can you beat my score?">' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(title) + '">' +
