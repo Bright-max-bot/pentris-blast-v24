@@ -29,7 +29,7 @@ with sync_playwright() as p:
     ok('tie hides the PB box', pg.evaluate("document.getElementById('oPb').hidden && document.getElementById('oNew').hidden"))
     # lower: shows difference, record untouched
     pg.evaluate("window.__t.showMenu()"); r=pg.evaluate(FIN,900)
-    ok('lower score keeps records and shows the gap', r['rec']['score']==1250 and 'âˆ’' not in '' and pg.evaluate("document.getElementById('oPrev').textContent").endswith('(−350)'), pg.evaluate("document.getElementById('oPrev').textContent"))
+    ok('lower score keeps records; previous best shows the record only', r['rec']['score']==1250 and pg.evaluate("document.getElementById('oPrev').textContent")=='1,250', pg.evaluate("document.getElementById('oPrev').textContent"))
     ok('zero score never creates a record', pg.evaluate("(()=>{const t=window.__t; const h=t.prog.rec.hist.length; t.startGame(); t.setScore(0); t.gameOver(); return t.prog.rec.hist.length===h && t.prog.rec.score===1250})()"))
     # repeated game over calls
     r=pg.evaluate("""()=>{const t=window.__t; t.startGame(); t.setScore(3000); t.G.ms=10000; t.gameOver(); t.gameOver(); t.gameOver(); return {h:t.prog.rec.hist.length, g:t.prog.stats.sGames, s:t.prog.rec.score}}""")

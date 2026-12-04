@@ -212,14 +212,14 @@ function renderOver() {
   }
   ['oPrevRow', 'oSoloRows', 'oBombRow', 'oLightRow'].forEach(id => { $(id).hidden = !solo; });
   if (solo) {
-    $('oPrev').textContent = bestAtStart > 0 ? fmt(bestAtStart) + (run && !run.newBest && score < bestAtStart ? '  (\u2212' + fmt(bestAtStart - score) + ')' : '') : '-';
+    $('oPrev').textContent = bestAtStart > 0 ? fmt(bestAtStart) : '-';
     const secs = run ? run.secs : Math.round((G.ms | 0) / 1000); $('oTime').textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
     $('oBombs').textContent = G.nb | 0; $('oLights').textContent = G.nl | 0;
   }
   const bro = run ? run.broken.map(b => ({ combo: 'Best combo x' + b.v, lines: b.v + ' lines in a run', bombs: b.v + ' bomb blocks', lights: b.v + ' lightning blocks', time: 'Longest run ' + Math.floor(b.v / 60) + ':' + String(b.v % 60).padStart(2, '0') }[b.k])) : [];
   $('oBroken').hidden = !bro.length; $('oBroken').textContent = bro.length ? 'New records: ' + bro.join(' \u00b7 ') : '';
   $('oDiffRow').hidden = !solo; $('oDiff').textContent = profileOf(pace.D).name;
-  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo; if ($('shareBtn')) $('shareBtn').hidden = !solo || score < 1; if ($('saveBtn')) $('saveBtn').hidden = !solo || score < 1;
+  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo; const shareOk = solo && score >= 1; if ($('shareBtn')) $('shareBtn').hidden = !shareOk; if ($('saveBtn')) $('saveBtn').hidden = !shareOk; if ($('ogShare')) $('ogShare').hidden = !shareOk; shareStatus('');
   $('oNote').hidden = solo;
   card.classList.toggle('win', !solo && mp.result === 'win');
   const rematch = $('rematchBtn');

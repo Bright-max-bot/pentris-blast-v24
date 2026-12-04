@@ -1,0 +1,31 @@
+/*# 20-gameover.css - game-over card, redesigned (2.9.5): one clear hero score, a tidy stat grid, one primary action, share row with a status line */
+.over-card { width: min(360px, 100%); max-height: 100%; overflow-y: auto; padding: 22px 20px 20px; border-radius: 22px; text-align: center;
+  background: linear-gradient(180deg, #1b2138 0%, #121626 100%); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+.og-head .eyebrow { font: 800 11px/1 var(--mono); letter-spacing: .24em; color: var(--muted); }
+.over-card .over-score { font: 800 64px/1 var(--sans, system-ui, sans-serif); letter-spacing: -.02em; margin: 10px 0 10px; font-variant-numeric: tabular-nums; }
+.og-tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; min-height: 0; }
+.og-tags:empty { display: none; }
+.over-card .new-best { display: inline-block; margin: 0; padding: 6px 12px; border-radius: 999px; font: 800 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #3a2300; background: linear-gradient(90deg, #ffd54a, #ffb13b); }
+.over-card .new-best[hidden], .over-card .chal-result[hidden] { display: none; }
+.over-card .chal-result { margin: 0; padding: 6px 12px; border-radius: 999px; font: 700 12px/1.3 var(--sans, system-ui, sans-serif); color: #ffd54a; background: rgba(255, 213, 74, .12); border: 1px solid rgba(255, 213, 74, .3); }
+.over-card .pb-box { margin: 14px 0 0; }
+.over-card #oNote, .over-card .pb-broken { margin: 10px 0 0; font-size: 13px; }
+.og-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 14px; }
+.og-cell { text-align: left; padding: 11px 12px; border-radius: 14px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .07); }
+.og-cell[hidden] { display: none; }
+.og-cell span { display: block; margin-bottom: 6px; font: 700 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.og-cell b { display: block; font: 800 18px/1.1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.og-main { display: flex; flex-direction: column; gap: 9px; }
+.og-main .btn { height: 52px; margin: 0; font-size: 16px; border-radius: 16px; }
+.og-main .btn[hidden] { display: none; }
+.over-card .btn.reward { margin-bottom: 9px; width: 100%; }
+.og-share { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.og-share[hidden] { display: none; }
+.og-share-label { display: block; margin-bottom: 9px; font: 700 10px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.og-share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.og-share-row .btn { height: 46px; margin: 0; font-size: 14px; border-radius: 14px; }
+.og-share-row .btn[hidden] { display: none; }
+.og-status { margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--teal, #3fb59a); }
+.og-status[hidden] { display: none; }
+.og-status.err { color: var(--danger, #ff6b6b); }
+@media (max-height: 700px) { .over-card { padding: 16px 16px 14px; } .over-card .over-score { font-size: 48px; margin: 6px 0 8px; } .og-grid { margin: 12px 0 10px; } .og-main .btn { height: 46px; } }

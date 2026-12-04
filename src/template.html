@@ -146,32 +146,42 @@
 <!-- Game over -->
 <section id="over" class="screen" aria-label="Game over" hidden>
   <div class="over-card">
-    <div class="eyebrow" id="oTitle">Game over</div>
-    <div class="over-score" id="oScore">0</div>
-    <div class="new-best" id="oNew" hidden>New personal best</div>
-    <div class="chal-result" id="oChal" hidden></div>
+    <div class="og-head">
+      <div class="eyebrow" id="oTitle">Game over</div>
+      <div class="over-score" id="oScore">0</div>
+      <div class="og-tags">
+        <span class="new-best" id="oNew" hidden>New personal best</span>
+        <span class="chal-result" id="oChal" hidden></span>
+      </div>
+    </div>
     <div class="pb-box" id="oPb" hidden><div class="pb-up" id="oPbUp"></div><div class="pb-cmp"><span>Previous record<b id="oPbPrev"></b></span><span>Improvement<b id="oPbPct"></b></span></div></div>
     <p class="pb-broken" id="oBroken" hidden></p>
     <p id="oNote" hidden></p>
-    <dl class="rows">
-      <div id="oOppRow" hidden><dt id="oOppLabel">Friend</dt><dd id="oOpp">0</dd></div>
-      <div><dt>Best score</dt><dd id="oBest">0</dd></div>
-      <div id="oPrevRow" hidden><dt>Previous best</dt><dd id="oPrev">-</dd></div>
-      <div><dt>Lines cleared</dt><dd id="oLines">0</dd></div>
-      <div><dt>Best combo</dt><dd id="oCombo">0</dd></div>
-      <div class="sr" id="oSoloRows" hidden><dt>Survived</dt><dd id="oTime">0:00</dd></div>
-      <div class="sr" id="oBombRow" hidden><dt>Bomb blocks</dt><dd id="oBombs">0</dd></div>
-      <div class="sr" id="oLightRow" hidden><dt>Lightning blocks</dt><dd id="oLights">0</dd></div>
-      <div id="oDiffRow"><dt>Difficulty</dt><dd id="oDiff"></dd></div>
-    </dl>
+    <div class="og-grid">
+      <div class="og-cell" id="oOppRow" hidden><span id="oOppLabel">Friend</span><b id="oOpp">0</b></div>
+      <div class="og-cell"><span>Best</span><b id="oBest">0</b></div>
+      <div class="og-cell" id="oPrevRow" hidden><span>Previous</span><b id="oPrev">-</b></div>
+      <div class="og-cell"><span>Lines</span><b id="oLines">0</b></div>
+      <div class="og-cell"><span>Best combo</span><b id="oCombo">0</b></div>
+      <div class="og-cell" id="oSoloRows" hidden><span>Survived</span><b id="oTime">0:00</b></div>
+      <div class="og-cell" id="oBombRow" hidden><span>Bombs</span><b id="oBombs">0</b></div>
+      <div class="og-cell" id="oLightRow" hidden><span>Lightning</span><b id="oLights">0</b></div>
+      <div class="og-cell" id="oDiffRow"><span>Difficulty</span><b id="oDiff"></b></div>
+    </div>
     <p class="ad-msg" id="adMsg" role="status" hidden></p>
-    <div class="over-actions">
-      <button class="btn reward" id="reviveBtn" hidden><svg class="ico"><use href="#i-play"/></svg><span>Watch ad to revive</span><i class="spin" aria-hidden="true"></i></button>
-      <button class="btn" id="shareBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Share score</button>
-      <button class="btn" id="saveBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Save picture</button>
+    <button class="btn reward" id="reviveBtn" hidden><svg class="ico"><use href="#i-play"/></svg><span>Watch ad to revive</span><i class="spin" aria-hidden="true"></i></button>
+    <div class="og-main">
       <button class="btn primary" id="againBtn"><svg class="ico"><use href="#i-restart"/></svg>Play again</button>
       <button class="btn primary" id="rematchBtn" hidden><svg class="ico"><use href="#i-restart"/></svg><span>Rematch</span></button>
       <button class="btn" id="overMenuBtn"><svg class="ico"><use href="#i-home"/></svg>Menu</button>
+    </div>
+    <div class="og-share" id="ogShare" hidden>
+      <span class="og-share-label">Share your score</span>
+      <div class="og-share-row">
+        <button class="btn" id="shareBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Share score</button>
+        <button class="btn" id="saveBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Save picture</button>
+      </div>
+      <p class="og-status" id="shareMsg" role="status" aria-live="polite" hidden></p>
     </div>
   </div>
 </section>

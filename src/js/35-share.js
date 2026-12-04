@@ -42,29 +42,68 @@ function shareCanvas() {
   return c;
 }
 function roundRectPath(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-/** Share sends the link (its preview card carries the banner and score). Some apps show an attached file instead of the card, so no file is attached. */
-async function shareScore() {
-  if (mp.match || score < 1) return;
-  const url = shareUrl(), text = shareText();
-  try {
-    if (navigator.share) { await navigator.share({ title: 'Pentris Blast', text, url }); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Send it to a friend!'); } catch (e) { toast('Your score: ' + fmtN(score)); }
+/* Wire buttons only if they exist, so a page without one of them still runs and shows its screens. */
+const onClick = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+/** Message under the share buttons. Always visible in the card, so the result never depends on a toast. */
+function shareStatus(text, bad) {
+  const el = $('shareMsg'); if (!el) return;
+  el.textContent = text || ''; el.classList.toggle('err', !!bad); el.hidden = !text;
 }
-/** Save picture: downloads the PNG of your board and score. */
+/** Copies text. Uses the clipboard API, then the older copy command, which works where the first is blocked. */
+function copyText(text) {
+  const legacy = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove(); if (!ok) throw new Error('copy blocked');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(legacy);
+  return new Promise((res, rej) => { try { legacy(); res(); } catch (e) { rej(e); } });
+}
+/** Share the LINK. Where the system share sheet is missing or does not answer within 8 seconds, the link is copied instead. */
+async function shareScore() {
+  if (mp.match || score < 1 || shareUi.busy) return;
+  const url = shareUrl(), text = shareText();
+  shareUi.busy = true;
+  try {
+    if (!navigator.share) throw Object.assign(new Error('no share'), { name: 'NoShare' });
+    shareStatus('Opening share...');
+    await Promise.race([
+      navigator.share({ title: 'Pentris Blast', text, url }),
+      new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('slow'), { name: 'SlowShare' })), 8000))
+    ]);
+    shareStatus('Shared. Thank you!');
+  } catch (e) {
+    if (e && e.name === 'AbortError') { shareStatus(''); return; }                // the player closed the share sheet
+    try { await copyText(text + ' ' + url); shareStatus('Link copied. Paste it into a chat with your friend.'); }
+    catch (e2) { shareStatus('Could not share here. Your link: ' + url, true); }
+  } finally { shareUi.busy = false; }
+}
+/** Save picture: on a phone the share sheet offers "Save image" (a file); on a computer the PNG downloads. */
 function savePicture() {
-  if (mp.match || score < 1) return;
-  shareCanvas().toBlob(blob => {
-    if (!blob) { toast('Could not make the picture. Please try again.'); return; }
-    const u = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = u; a.download = 'pentris-blast-' + Math.floor(score) + '.png'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Picture saved');
+  if (mp.match || score < 1 || shareUi.busy) return;
+  shareUi.busy = true; shareStatus('Making your picture...');
+  shareCanvas().toBlob(async blob => {
+    try {
+      if (!blob) throw new Error('no image');
+      const name = 'pentris-blast-' + Math.floor(score) + '.png', file = new File([blob], name, { type: 'image/png' });
+      const phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+      if (phone && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Pentris Blast', text: 'My Pentris Blast score: ' + fmtN(score) });
+        shareStatus('Picture sent to the share menu.'); return;
+      }
+      const u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 8000);
+      shareStatus('Picture saved as ' + name + '. Check your Downloads folder.');
+    } catch (e) {
+      if (e && e.name === 'AbortError') { shareStatus(''); return; }
+      shareStatus('Could not save the picture. Please try again.', true);
+    } finally { shareUi.busy = false; }
   }, 'image/png');
 }
-/* Wire buttons only if they exist, so a page without one of them (an old or partial template) still runs and shows its screens. */
-const onClick = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
 onClick('shareBtn', shareScore);
 onClick('saveBtn', savePicture);
+
 /* Challenge from a friend: /?beat=N (also reached through the share page). Only a whole number 1 to 10 million; nothing is saved. */
 function challengeSync() {
   const b = $('chalBadge'); if (!b) return; b.hidden = !challengeTo;

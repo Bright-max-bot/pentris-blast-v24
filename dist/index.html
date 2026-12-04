@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="f129553a7b7e">
+<meta name="pb-build" content="ee2f91cbc81b">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -781,6 +781,36 @@ html[data-mode="dark"] { color-scheme: dark; }
 .chal-badge[hidden] { display: none; }
 .chal-result { margin: 6px 0 4px; font: 800 15px/1.3 var(--sans, system-ui); text-align: center; color: #ffd54a; }
 .chal-result[hidden] { display: none; }
+.over-card { width: min(360px, 100%); max-height: 100%; overflow-y: auto; padding: 22px 20px 20px; border-radius: 22px; text-align: center;
+  background: linear-gradient(180deg, #1b2138 0%, #121626 100%); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+.og-head .eyebrow { font: 800 11px/1 var(--mono); letter-spacing: .24em; color: var(--muted); }
+.over-card .over-score { font: 800 64px/1 var(--sans, system-ui, sans-serif); letter-spacing: -.02em; margin: 10px 0 10px; font-variant-numeric: tabular-nums; }
+.og-tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; min-height: 0; }
+.og-tags:empty { display: none; }
+.over-card .new-best { display: inline-block; margin: 0; padding: 6px 12px; border-radius: 999px; font: 800 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #3a2300; background: linear-gradient(90deg, #ffd54a, #ffb13b); }
+.over-card .new-best[hidden], .over-card .chal-result[hidden] { display: none; }
+.over-card .chal-result { margin: 0; padding: 6px 12px; border-radius: 999px; font: 700 12px/1.3 var(--sans, system-ui, sans-serif); color: #ffd54a; background: rgba(255, 213, 74, .12); border: 1px solid rgba(255, 213, 74, .3); }
+.over-card .pb-box { margin: 14px 0 0; }
+.over-card #oNote, .over-card .pb-broken { margin: 10px 0 0; font-size: 13px; }
+.og-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 14px; }
+.og-cell { text-align: left; padding: 11px 12px; border-radius: 14px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .07); }
+.og-cell[hidden] { display: none; }
+.og-cell span { display: block; margin-bottom: 6px; font: 700 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.og-cell b { display: block; font: 800 18px/1.1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.og-main { display: flex; flex-direction: column; gap: 9px; }
+.og-main .btn { height: 52px; margin: 0; font-size: 16px; border-radius: 16px; }
+.og-main .btn[hidden] { display: none; }
+.over-card .btn.reward { margin-bottom: 9px; width: 100%; }
+.og-share { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.og-share[hidden] { display: none; }
+.og-share-label { display: block; margin-bottom: 9px; font: 700 10px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.og-share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.og-share-row .btn { height: 46px; margin: 0; font-size: 14px; border-radius: 14px; }
+.og-share-row .btn[hidden] { display: none; }
+.og-status { margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--teal, #3fb59a); }
+.og-status[hidden] { display: none; }
+.og-status.err { color: var(--danger, #ff6b6b); }
+@media (max-height: 700px) { .over-card { padding: 16px 16px 14px; } .over-card .over-score { font-size: 48px; margin: 6px 0 8px; } .og-grid { margin: 12px 0 10px; } .og-main .btn { height: 46px; } }
 </style>
 </head>
 <body>
@@ -909,32 +939,42 @@ html[data-mode="dark"] { color-scheme: dark; }
 <!-- Game over -->
 <section id="over" class="screen" aria-label="Game over" hidden>
   <div class="over-card">
-    <div class="eyebrow" id="oTitle">Game over</div>
-    <div class="over-score" id="oScore">0</div>
-    <div class="new-best" id="oNew" hidden>New personal best</div>
-    <div class="chal-result" id="oChal" hidden></div>
+    <div class="og-head">
+      <div class="eyebrow" id="oTitle">Game over</div>
+      <div class="over-score" id="oScore">0</div>
+      <div class="og-tags">
+        <span class="new-best" id="oNew" hidden>New personal best</span>
+        <span class="chal-result" id="oChal" hidden></span>
+      </div>
+    </div>
     <div class="pb-box" id="oPb" hidden><div class="pb-up" id="oPbUp"></div><div class="pb-cmp"><span>Previous record<b id="oPbPrev"></b></span><span>Improvement<b id="oPbPct"></b></span></div></div>
     <p class="pb-broken" id="oBroken" hidden></p>
     <p id="oNote" hidden></p>
-    <dl class="rows">
-      <div id="oOppRow" hidden><dt id="oOppLabel">Friend</dt><dd id="oOpp">0</dd></div>
-      <div><dt>Best score</dt><dd id="oBest">0</dd></div>
-      <div id="oPrevRow" hidden><dt>Previous best</dt><dd id="oPrev">-</dd></div>
-      <div><dt>Lines cleared</dt><dd id="oLines">0</dd></div>
-      <div><dt>Best combo</dt><dd id="oCombo">0</dd></div>
-      <div class="sr" id="oSoloRows" hidden><dt>Survived</dt><dd id="oTime">0:00</dd></div>
-      <div class="sr" id="oBombRow" hidden><dt>Bomb blocks</dt><dd id="oBombs">0</dd></div>
-      <div class="sr" id="oLightRow" hidden><dt>Lightning blocks</dt><dd id="oLights">0</dd></div>
-      <div id="oDiffRow"><dt>Difficulty</dt><dd id="oDiff"></dd></div>
-    </dl>
+    <div class="og-grid">
+      <div class="og-cell" id="oOppRow" hidden><span id="oOppLabel">Friend</span><b id="oOpp">0</b></div>
+      <div class="og-cell"><span>Best</span><b id="oBest">0</b></div>
+      <div class="og-cell" id="oPrevRow" hidden><span>Previous</span><b id="oPrev">-</b></div>
+      <div class="og-cell"><span>Lines</span><b id="oLines">0</b></div>
+      <div class="og-cell"><span>Best combo</span><b id="oCombo">0</b></div>
+      <div class="og-cell" id="oSoloRows" hidden><span>Survived</span><b id="oTime">0:00</b></div>
+      <div class="og-cell" id="oBombRow" hidden><span>Bombs</span><b id="oBombs">0</b></div>
+      <div class="og-cell" id="oLightRow" hidden><span>Lightning</span><b id="oLights">0</b></div>
+      <div class="og-cell" id="oDiffRow"><span>Difficulty</span><b id="oDiff"></b></div>
+    </div>
     <p class="ad-msg" id="adMsg" role="status" hidden></p>
-    <div class="over-actions">
-      <button class="btn reward" id="reviveBtn" hidden><svg class="ico"><use href="#i-play"/></svg><span>Watch ad to revive</span><i class="spin" aria-hidden="true"></i></button>
-      <button class="btn" id="shareBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Share score</button>
-      <button class="btn" id="saveBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Save picture</button>
+    <button class="btn reward" id="reviveBtn" hidden><svg class="ico"><use href="#i-play"/></svg><span>Watch ad to revive</span><i class="spin" aria-hidden="true"></i></button>
+    <div class="og-main">
       <button class="btn primary" id="againBtn"><svg class="ico"><use href="#i-restart"/></svg>Play again</button>
       <button class="btn primary" id="rematchBtn" hidden><svg class="ico"><use href="#i-restart"/></svg><span>Rematch</span></button>
       <button class="btn" id="overMenuBtn"><svg class="ico"><use href="#i-home"/></svg>Menu</button>
+    </div>
+    <div class="og-share" id="ogShare" hidden>
+      <span class="og-share-label">Share your score</span>
+      <div class="og-share-row">
+        <button class="btn" id="shareBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Share score</button>
+        <button class="btn" id="saveBtn" hidden><svg class="ico"><use href="#i-share"/></svg>Save picture</button>
+      </div>
+      <p class="og-status" id="shareMsg" role="status" aria-live="polite" hidden></p>
     </div>
   </div>
 </section>
@@ -1278,6 +1318,7 @@ const defaultProgress = () => ({
   skin: 'classic', skill: { r: 0.06 }
 });
 let challengeTo = 0;                                       // a friend's score to beat, from ?beat=N (not saved; 35-share.js sets it)
+const shareUi = { busy: false };                             // one share or save at a time (35-share.js)
 /* ==========================================================================
    Save data. Primary store: IndexedDB. A synchronous localStorage copy is kept
    as a mirror (last-resort recovery and instant first paint).
@@ -4292,14 +4333,14 @@ function renderOver() {
   }
   ['oPrevRow', 'oSoloRows', 'oBombRow', 'oLightRow'].forEach(id => { $(id).hidden = !solo; });
   if (solo) {
-    $('oPrev').textContent = bestAtStart > 0 ? fmt(bestAtStart) + (run && !run.newBest && score < bestAtStart ? '  (\u2212' + fmt(bestAtStart - score) + ')' : '') : '-';
+    $('oPrev').textContent = bestAtStart > 0 ? fmt(bestAtStart) : '-';
     const secs = run ? run.secs : Math.round((G.ms | 0) / 1000); $('oTime').textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
     $('oBombs').textContent = G.nb | 0; $('oLights').textContent = G.nl | 0;
   }
   const bro = run ? run.broken.map(b => ({ combo: 'Best combo x' + b.v, lines: b.v + ' lines in a run', bombs: b.v + ' bomb blocks', lights: b.v + ' lightning blocks', time: 'Longest run ' + Math.floor(b.v / 60) + ':' + String(b.v % 60).padStart(2, '0') }[b.k])) : [];
   $('oBroken').hidden = !bro.length; $('oBroken').textContent = bro.length ? 'New records: ' + bro.join(' \u00b7 ') : '';
   $('oDiffRow').hidden = !solo; $('oDiff').textContent = profileOf(pace.D).name;
-  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo; if ($('shareBtn')) $('shareBtn').hidden = !solo || score < 1; if ($('saveBtn')) $('saveBtn').hidden = !solo || score < 1;
+  $('oOppRow').hidden = solo; $('againBtn').hidden = !solo; const shareOk = solo && score >= 1; if ($('shareBtn')) $('shareBtn').hidden = !shareOk; if ($('saveBtn')) $('saveBtn').hidden = !shareOk; if ($('ogShare')) $('ogShare').hidden = !shareOk; shareStatus('');
   $('oNote').hidden = solo;
   card.classList.toggle('win', !solo && mp.result === 'win');
   const rematch = $('rematchBtn');
@@ -5327,7 +5368,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
-  { v: '2.9.5', t: 'Sound, speed and looks', items: ['Every skin now has its own full sound profile: pitch, scale, how long notes ring, how dark or bright they are and how loud. Rarer skins add a longer shimmer after big clears', 'Smoother effects on slower phones: the game watches its own frame rate and thins out particles when needed, and brings them back when the phone keeps up', 'New Appearance setting: Dark (the original look), Light, or System to follow your phone', 'New rainbow accent colour that matches your equipped skin', 'Verdant Regent is now Solar Oracle (a golden sun on navy) and Iron Sorcerer is now Crimson Hourglass (red and gold sand), both original designs with new colours, words and sounds. Same unlocks', 'Two new skins: Blood Moon (a red moon on black) and Solar Dial (a glowing sun on a dark dial). Both are very hard to unlock: Blood Moon needs a x25 streak in one game (Blood oath); Solar Dial needs 45 minutes of active play in one game (Eternal noon)', 'Share score sends a link: the link opens a share page with a badge banner, so messaging apps show a card with your score. Save picture downloads your board, rarity and stats as an image', 'Opening a friend\'s link shows a Beat badge on the menu, and the game-over card says whether you beat it', 'Logo now uses only official pieces'] },
+  { v: '2.9.5', t: 'Sound, speed and looks', items: ['Every skin now has its own full sound profile: pitch, scale, how long notes ring, how dark or bright they are and how loud. Rarer skins add a longer shimmer after big clears', 'Smoother effects on slower phones: the game watches its own frame rate and thins out particles when needed, and brings them back when the phone keeps up', 'New Appearance setting: Dark (the original look), Light, or System to follow your phone', 'New rainbow accent colour that matches your equipped skin', 'Verdant Regent is now Solar Oracle (a golden sun on navy) and Iron Sorcerer is now Crimson Hourglass (red and gold sand), both original designs with new colours, words and sounds. Same unlocks', 'Two new skins: Blood Moon (a red moon on black) and Solar Dial (a glowing sun on a dark dial). Both are very hard to unlock: Blood Moon needs a x25 streak in one game (Blood oath); Solar Dial needs 45 minutes of active play in one game (Eternal noon)', 'Share score sends a link: the link opens a share page with a badge banner, so messaging apps show a card with your score. Save picture downloads your board, rarity and stats as an image', 'Opening a friend\'s link shows a Beat badge on the menu, and the game-over card says whether you beat it', 'Game-over card redesigned. Share score sends a link and shows the result in the card; Save picture works on phones and computers', 'Logo now uses only official pieces'] },
   { v: '2.9.4', t: 'New main menu', items: ['Redesigned main menu: a big card for your equipped skin with its rarity badge, level and XP bar (Legendary and Mythic skins glow and shine)', 'Multiplayer, Challenges and Skins are now three tiles; Challenges shows how many you have completed', 'A stats strip with your best score, best combo and games played opens Statistics', 'Bigger glowing Play button and a twinkling night sky'] },
   { v: '2.9.3', t: 'Skins and backgrounds', items: ['Two new Legendary skins: Stormcaller (lightning strikes and rain on every clear) and Shogun Koi (water ripples and swimming koi), each with its own look, clear animation, particles and sound set', 'Unlock Stormcaller with a x15 streak and Shogun Koi with 150 blocks in one game without a bomb', 'Animated board backgrounds: Aurora, Stars, Embers, Storm and Waves, or Auto to match your skin (Settings > Board background). Reduce motion keeps them still'] },
   { v: '2.9.2', t: 'Revive', items: ['Watch an ad to revive: after a solo game over, the Android app can offer one revive per game. You get it only after the ad finishes and the reward is confirmed; closing or skipping early gives nothing', 'Your score and board are kept, some blocks are cleared and new pieces that fit are dealt'] },
@@ -6042,29 +6083,68 @@ function shareCanvas() {
   return c;
 }
 function roundRectPath(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-/** Share sends the link (its preview card carries the banner and score). Some apps show an attached file instead of the card, so no file is attached. */
-async function shareScore() {
-  if (mp.match || score < 1) return;
-  const url = shareUrl(), text = shareText();
-  try {
-    if (navigator.share) { await navigator.share({ title: 'Pentris Blast', text, url }); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Send it to a friend!'); } catch (e) { toast('Your score: ' + fmtN(score)); }
+/* Wire buttons only if they exist, so a page without one of them still runs and shows its screens. */
+const onClick = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+/** Message under the share buttons. Always visible in the card, so the result never depends on a toast. */
+function shareStatus(text, bad) {
+  const el = $('shareMsg'); if (!el) return;
+  el.textContent = text || ''; el.classList.toggle('err', !!bad); el.hidden = !text;
 }
-/** Save picture: downloads the PNG of your board and score. */
+/** Copies text. Uses the clipboard API, then the older copy command, which works where the first is blocked. */
+function copyText(text) {
+  const legacy = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove(); if (!ok) throw new Error('copy blocked');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(legacy);
+  return new Promise((res, rej) => { try { legacy(); res(); } catch (e) { rej(e); } });
+}
+/** Share the LINK. Where the system share sheet is missing or does not answer within 8 seconds, the link is copied instead. */
+async function shareScore() {
+  if (mp.match || score < 1 || shareUi.busy) return;
+  const url = shareUrl(), text = shareText();
+  shareUi.busy = true;
+  try {
+    if (!navigator.share) throw Object.assign(new Error('no share'), { name: 'NoShare' });
+    shareStatus('Opening share...');
+    await Promise.race([
+      navigator.share({ title: 'Pentris Blast', text, url }),
+      new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('slow'), { name: 'SlowShare' })), 8000))
+    ]);
+    shareStatus('Shared. Thank you!');
+  } catch (e) {
+    if (e && e.name === 'AbortError') { shareStatus(''); return; }                // the player closed the share sheet
+    try { await copyText(text + ' ' + url); shareStatus('Link copied. Paste it into a chat with your friend.'); }
+    catch (e2) { shareStatus('Could not share here. Your link: ' + url, true); }
+  } finally { shareUi.busy = false; }
+}
+/** Save picture: on a phone the share sheet offers "Save image" (a file); on a computer the PNG downloads. */
 function savePicture() {
-  if (mp.match || score < 1) return;
-  shareCanvas().toBlob(blob => {
-    if (!blob) { toast('Could not make the picture. Please try again.'); return; }
-    const u = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = u; a.download = 'pentris-blast-' + Math.floor(score) + '.png'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Picture saved');
+  if (mp.match || score < 1 || shareUi.busy) return;
+  shareUi.busy = true; shareStatus('Making your picture...');
+  shareCanvas().toBlob(async blob => {
+    try {
+      if (!blob) throw new Error('no image');
+      const name = 'pentris-blast-' + Math.floor(score) + '.png', file = new File([blob], name, { type: 'image/png' });
+      const phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+      if (phone && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Pentris Blast', text: 'My Pentris Blast score: ' + fmtN(score) });
+        shareStatus('Picture sent to the share menu.'); return;
+      }
+      const u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 8000);
+      shareStatus('Picture saved as ' + name + '. Check your Downloads folder.');
+    } catch (e) {
+      if (e && e.name === 'AbortError') { shareStatus(''); return; }
+      shareStatus('Could not save the picture. Please try again.', true);
+    } finally { shareUi.busy = false; }
   }, 'image/png');
 }
-/* Wire buttons only if they exist, so a page without one of them (an old or partial template) still runs and shows its screens. */
-const onClick = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
 onClick('shareBtn', shareScore);
 onClick('saveBtn', savePicture);
+
 /* Challenge from a friend: /?beat=N (also reached through the share page). Only a whole number 1 to 10 million; nothing is saved. */
 function challengeSync() {
   const b = $('chalBadge'); if (!b) return; b.hidden = !challengeTo;

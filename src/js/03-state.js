@@ -23,3 +23,4 @@ const defaultProgress = () => ({
   skin: 'classic', skill: { r: 0.06 }
 });
 let challengeTo = 0;                                       // a friend's score to beat, from ?beat=N (not saved; 35-share.js sets it)
+const shareUi = { busy: false };                             // one share or save at a time (35-share.js)
