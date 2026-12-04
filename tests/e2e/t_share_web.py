@@ -1,0 +1,32 @@
+"""The share page on the website: real clicks on Copy link and Share this challenge; the banner loads; Beat this score goes to the game with the score."""
+from playwright.sync_api import sync_playwright
+R=[]
+def ok(n,c,d=''):
+    R.append(c); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' :: '+str(d)))
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':760}); ctx.grant_permissions(['clipboard-read','clipboard-write'], origin='http://localhost:8790')
+    pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('http://localhost:8790/api/share?s=48210&n=Kian'); pg.wait_for_timeout(500)
+    ok('banner image loads on the share page', pg.evaluate("(()=>{const i=document.querySelector('img');return i.complete && i.naturalWidth===1200})()"))
+    ok('title and description are shown', 'I scored 48,210' in pg.inner_text('h1') and 'Kian is challenging you' in pg.inner_text('p'))
+    ok('page is still here (no automatic redirect)', 'api/share' in pg.url)
+    pg.click('#copyLink'); pg.wait_for_timeout(300)
+    ok('Copy link copies the page link and says so', 'Link copied' in pg.inner_text('#msg'), pg.inner_text('#msg'))
+    clip=pg.evaluate("navigator.clipboard.readText()")
+    ok('copied text is this challenge link', clip.startswith('http://localhost:8790/api/share?s=48210'), clip)
+    pg.evaluate("()=>{window.__sh=null; navigator.share=async(d)=>{window.__sh=d}}")
+    pg.click('#shareLink'); pg.wait_for_timeout(300)
+    d=pg.evaluate("window.__sh")
+    ok('Share this challenge uses the share sheet with the link and title', d and d['url'].startswith('http://localhost:8790/api/share?s=48210') and d['title'], d)
+    pg.evaluate("()=>{navigator.share=async()=>{const e=new Error('x');e.name='AbortError';throw e}}")
+    pg.click('#shareLink'); pg.wait_for_timeout(200)
+    ok('closing the share sheet shows no error', pg.inner_text('#msg')=='', pg.inner_text('#msg'))
+    pg.evaluate("()=>{navigator.share=undefined}")
+    pg.click('#shareLink'); pg.wait_for_timeout(300)
+    ok('no share sheet: falls back to copying', 'Link copied' in pg.inner_text('#msg'), pg.inner_text('#msg'))
+    pg.click('a.btn'); pg.wait_for_timeout(600)
+    ok('Beat this score opens the game with the score to beat', pg.url.endswith('/?beat=48210') or '/?beat=48210' in pg.url, pg.url)
+    ok('the game shows the challenge badge', pg.evaluate("!document.getElementById('chalBadge').hidden") if pg.evaluate("!!document.getElementById('chalBadge')") else False)
+    ok('no page errors', not errs, errs)
+    b.close()
+print('ALL PASSED' if all(R) else 'FAILURES')

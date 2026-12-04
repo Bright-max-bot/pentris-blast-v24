@@ -14,6 +14,14 @@ function parse(url) {
   const n = (q.get('n') || '').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   return { s, n };
 }
+/* Runs on the share page. Shares this page's own link (so the friend's friend gets the same card), copies it, and says what happened. */
+const SHARE_SCRIPT = "(function(){var m=document.getElementById('msg');function say(t,bad){m.textContent=t;m.style.color=bad?'#ff6b6b':'#3fb59a'}" +
+  "function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(t)}return Promise.reject(new Error('no clipboard'))}" +
+  "var url=location.href.split('#')[0],text=document.querySelector('meta[name=\"description\"]').content;" +
+  "document.getElementById('copyLink').onclick=function(){copy(url).then(function(){say('Link copied. Paste it into a chat.')}).catch(function(){say('Copy blocked here. Your link: '+url,true)})};" +
+  "document.getElementById('shareLink').onclick=function(){if(!navigator.share){copy(url).then(function(){say('Link copied. Paste it into a chat.')}).catch(function(){say('Could not share here. Your link: '+url,true)});return}" +
+  "navigator.share({title:document.title,text:text,url:url}).then(function(){say('Shared. Thank you!')}).catch(function(e){if(e&&e.name==='AbortError'){say('')}else{copy(url).then(function(){say('Link copied. Paste it into a chat.')}).catch(function(){say('Could not share here. Your link: '+url,true)})}})}})();";
+
 function page(s, n) {
   const title = 'I scored ' + fmt(s) + ' in Pentris Blast';
   const desc = n ? n + ' is challenging you: can you beat ' + fmt(s) + '?' : 'Can you beat ' + fmt(s) + '? Play free in your browser.';
@@ -35,12 +43,17 @@ function page(s, n) {
     '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1013;color:#e8ebf0;font:600 16px system-ui,sans-serif;text-align:center;padding:20px}' +
     'main{max-width:560px;width:100%}img{width:100%;height:auto;border-radius:16px;display:block;box-shadow:0 14px 34px #0008}' +
     'h1{font:800 26px system-ui,sans-serif;margin:18px 0 6px}p{color:#9aa3b2;margin:0 0 18px}' +
-    'a.btn{display:inline-block;background:linear-gradient(#ffc93c,#f59a1c);color:#1a1405;text-decoration:none;font:800 18px system-ui,sans-serif;padding:14px 26px;border-radius:16px;box-shadow:0 5px 0 #b8670d}</style>' +
+    '.row{margin:0 0 12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ghost{font:700 15px system-ui,sans-serif;color:#e8ebf0;background:#1b2030;border:1px solid #2c3349;border-radius:14px;padding:12px 10px;cursor:pointer}.msg{min-height:20px;font-size:14px;color:#3fb59a;margin:6px 0}.small{font-size:13px;color:#9aa3b2}.small a{color:#ffd54a}' +
+    'a.btn{display:block;background:linear-gradient(#ffc93c,#f59a1c);color:#1a1405;text-decoration:none;font:800 18px system-ui,sans-serif;padding:14px 26px;border-radius:16px;box-shadow:0 5px 0 #b8670d}</style>' +
     '</head><body><main>' +
     '<img src="/share/banner.png" width="1200" height="630" alt="Pentris Blast">' +
     '<h1>' + esc(title) + '</h1><p>' + esc(desc) + '</p>' +
-    '<a class="btn" href="/?beat=' + s + '">Beat this score</a>' +
-    '</main><script>setTimeout(function(){location.replace("/?beat=' + s + '")},1500)</script></body></html>';
+    '<div class="row"><a class="btn" href="/?beat=' + s + '">Beat this score</a></div>' +
+    '<div class="row two"><button class="ghost" id="shareLink" type="button">Share this challenge</button>' +
+    '<button class="ghost" id="copyLink" type="button">Copy link</button></div>' +
+    '<p class="msg" id="msg" role="status" aria-live="polite"></p>' +
+    '<p class="small"><a href="/">Play Pentris Blast</a> &middot; free in your browser</p>' +
+    '</main><script>' + SHARE_SCRIPT + '</script></body></html>';
 }
 module.exports = function share(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; res.setHeader('Allow', 'GET, HEAD'); res.end(); return; }
