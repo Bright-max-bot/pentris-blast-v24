@@ -10,8 +10,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
 
-        versionCode 20901
-        versionName "2.9.1"
+        versionCode 20905
+        versionName "2.9.5"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
