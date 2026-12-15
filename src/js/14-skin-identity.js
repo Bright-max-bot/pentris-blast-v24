@@ -8,7 +8,7 @@ const FAMILY_OF = {};
 [['eclipse', 'eclipse bloodmoon'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
  ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void solardial'],
  ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
- ['cat', 'megacat'], ['storm', 'stormcaller'], ['koi', 'koi']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
+ ['cat', 'megacat'], ['storm', 'stormcaller'], ['koi', 'koi'], ['wasteland', 'dunewraith']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
 let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin
 const curId = () => fxId || skin, famOf = id => FAMILY_OF[id || curId()] || 'classic';
 const withSkin = (id, fn) => { const o = fxId; fxId = id; try { return fn(); } finally { fxId = o; } };
@@ -17,7 +17,7 @@ const easeIO = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 let fxAnims = [];                                              // board-level signature animations in progress
 
 /* ---------- signature clear animations ---------- */
-const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme', storm: 'storm', koi: 'ripple' };
+const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme', storm: 'storm', koi: 'ripple', wasteland: 'pop' };
 const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620, meme: 1000, storm: 900, ripple: 1100 };
 /** Pushes a plain particle (respecting the particle cap and the effects-intensity setting). */
 function pPush(arr, o) { if (arr.length > PERF.cap + 30) return; arr.push(Object.assign({ vx: 0, vy: 0, g: 0, d: 1.8, r: 0, vr: 0, life: 1, sz: 3, k: 'dot' }, o)); }

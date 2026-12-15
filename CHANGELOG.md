@@ -1,5 +1,14 @@
 # Changelog
 
+## SANDFALL limited-time event (version still 2.9.5; no version change made yet)
+- Event window and name in `public/event-config.js` (`start`, `end`, `name`). Edit the dates there; for the website no rebuild is needed (the file is not cached by the service worker). The Android app uses the copy bundled in its build, so change the dates and rebuild the APK.
+- While the event runs: the **Dune Wraith** skin (`dunewraith`) is equipped, the menu takes the wasteland theme (sandstorm drift, pulsing green moon, floating particles), the board uses the wasteland background automatically (unless you choose a background yourself), and a SANDFALL banner with a live countdown shows on the menu.
+- Your saved skin, settings, scores, records and progress are never changed by the event. If you pick another skin during the event, that pick is used and saved. When the event ends (checked at start and every 15 seconds), the saved skin is back automatically.
+- Dune Wraith unlocks through the **Sandfall** challenge (it unlocks while the event runs and stays unlocked after it).
+- The game-over card shows a green shockwave while the event runs.
+- Not built yet: animated energy inside the block textures, the green energy drop trail, sand particles on landing, a special green combo text, a new game-over title, a custom sound design for this event (it uses an existing sound family with its own tuning), and event art on the other screens.
+- Tests: `tests/e2e/t_event298.py` (20 checks: activation, saved skin untouched, banner, theme, unlock, background, expiry without reload, progress unchanged, a new session after expiry, a short configurable window). The test server runs with the event off unless `PB_EVENT_LIVE=1`.
+
 ## 2.9.5 - Sound profiles, particle budget, appearance
 - **Per-skin audio profiles** (`SKIN_SND` in `src/js/15-sound-identity.js`): for every skin except Classic, a hand-set `[root note, scale, length multiplier, low-pass Hz, detune cents, loudness trim]`. The family still decides what each event is made of; the profile decides how that skin voices it (`vc`/`nz` read `sndP`). The low-pass never drops below 2.5x the note frequency. Rare and better skins add a rarity tail (1 to 4 high pings, plus a sub drop from Legendary and an air swell for Mythic) after perfect clears, 2+ line clears and streaks of 5+.
 - **Adaptive particle budget** (`PERF` in `01-config.js`, `perfStep`/`perfSet` in `13-board-render-effects.js`): while effects run the frame time is averaged; slow (over 26 ms) steps down to level 1 (cap 100, 65% amount) then 2 (cap 56, 35%); fast (under 19 ms for 150 frames) steps back up, with hold-offs so it does not flap. Tab-switch gaps are ignored. Devices reporting 2 GB or 3 cores or fewer start at level 1. The particle list is now compacted in place instead of re-allocated every frame. Not saved, no gameplay effect.

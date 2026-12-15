@@ -8,12 +8,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pentris Blast</title>
-<meta name="pb-build" content="adffa7f88968">
+<meta name="pb-build" content="e488c58cd565">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script src="ads-config.js"></script>
+<script src="event-config.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
 <style>
@@ -642,25 +643,6 @@ input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offs
 .calm .hero::before, .calm .wm-a i, .calm .wm-b, .calm #playBtn { animation: none !important; }
 .calm .wm-b { background: none; -webkit-text-fill-color: #bff4ff; color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; }
 @media (prefers-reduced-motion: reduce) { .hero::before, .wm-a i, .wm-b, #playBtn { animation: none !important; } .wm-b { background: none; -webkit-text-fill-color: #bff4ff; filter: none; text-shadow: 0 3px 0 #0b3f7a; } }
-.revive-offer { margin: 12px 0 16px; padding: 14px; border: 1px solid rgba(242,180,65,.38); border-radius: 14px; background: linear-gradient(135deg, rgba(242,180,65,.11), rgba(91,141,239,.08)); }
-.revive-heading { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .17em; }
-.revive-offer > p { color: var(--muted); font-size: 12px; margin: 5px 0 10px; }
-.revive-btn { width: 100%; min-height: 48px; background: var(--s2); border-color: rgba(242,180,65,.5); font-weight: 800; letter-spacing: .02em; gap: 8px; }
-.revive-btn:disabled { opacity: .55; }
-.revive-play { color: var(--accent); font-size: 13px; }
-.revive-time { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 7px; background: rgba(242,180,65,.15); color: var(--accent); font: 700 13px var(--mono); }
-.revive-timer { height: 3px; margin-top: 8px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.revive-timer i { display: block; height: 100%; width: 100%; transform-origin: left center; background: var(--accent); transition: transform .06s linear; }
-.revive-foot { font-size: 10px !important; margin: 7px 0 0 !important; }
-.revive-offer.expired { opacity: 0; transform: translateY(-5px); transition: opacity .18s, transform .18s; pointer-events: none; }
-.revive-test { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(5,7,10,.88); backdrop-filter: blur(8px); }
-.revive-test-card { width: min(360px, 100%); padding: 20px; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; text-align: center; box-shadow: 0 18px 60px rgba(0,0,0,.45); }
-.revive-test-label { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
-.revive-test-card h3 { margin: 8px 0; font-size: 19px; }
-.revive-test-card p { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
-.revive-test-actions { display: flex; flex-direction: column; gap: 8px; }
-.revive-test-actions .btn { width: 100%; min-height: 42px; font-size: 12px; }
-@media (prefers-reduced-motion: reduce) { .revive-offer.expired { transition: none; } }
 .stat { position: relative; }
 .pb-tag { position: absolute; right: 8px; top: 4px; padding: 1px 6px; border-radius: 8px; font: 700 9px/1.4 var(--mono); letter-spacing: .08em; color: var(--accent-ink, #111); background: var(--accent); }
 .pb-tag.pop { animation: pbPop .5s cubic-bezier(.2, 1.6, .4, 1); }
@@ -830,6 +812,30 @@ html[data-mode="dark"] { color-scheme: dark; }
 .og-status[hidden] { display: none; }
 .og-status.err { color: var(--danger, #ff6b6b); }
 @media (max-height: 700px) { .over-card { padding: 16px 16px 14px; } .over-card .over-score { font-size: 48px; margin: 6px 0 8px; } .og-grid { margin: 12px 0 10px; } .og-main .btn { height: 46px; } }
+.event-banner { position: relative; z-index: 2; margin: 0 auto 10px; width: fit-content; max-width: 100%; padding: 8px 14px; border-radius: 14px; text-align: center;
+  background: linear-gradient(180deg, rgba(20, 22, 14, .92), rgba(10, 12, 8, .92)); border: 1px solid #7dff3a; box-shadow: 0 0 22px rgba(125, 255, 58, .35); }
+.event-banner[hidden] { display: none; }
+.ev-title { display: block; font: 800 13px/1.2 var(--mono); letter-spacing: .08em; color: #d8ff9a; text-transform: uppercase; }
+.ev-time { display: block; margin-top: 3px; font: 700 12px/1.2 var(--mono); color: #e8d9a8; font-variant-numeric: tabular-nums; }
+/* menu theme: applied while the event runs */
+body.event-on #menu { background: radial-gradient(70% 45% at 50% 18%, rgba(125, 255, 58, .32), rgba(0, 0, 0, 0) 70%), linear-gradient(180deg, #1c1d14 0%, #2a2414 55%, #0f0e08 100%) !important; }
+body.event-on #menu::before { content: ""; position: absolute; left: 50%; top: 9%; width: 170px; height: 170px; margin-left: -85px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 40% 38%, #eaffd0 0%, #7dff3a 40%, rgba(60, 160, 30, .5) 66%, rgba(0, 0, 0, 0) 72%); box-shadow: 0 0 60px rgba(125, 255, 58, .55); animation: moonPulse 5.5s ease-in-out infinite; }
+body.event-on #menu::after { content: ""; position: absolute; inset: -20%; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(100deg, rgba(232, 217, 168, 0) 0 60px, rgba(232, 217, 168, .14) 90px, rgba(232, 217, 168, 0) 150px); animation: sandDrift 9s linear infinite; }
+@keyframes moonPulse { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes sandDrift { from { transform: translate3d(-12%, 0, 0); } to { transform: translate3d(12%, -4%, 0); } }
+body.event-on .hero, body.event-on .menu-body { position: relative; z-index: 1; }
+/* wasteland board background (auto while the event runs) */
+#boardBg[data-bg="wasteland"] { background: linear-gradient(180deg, #1c1d14, #2a2414 70%, #14120b); }
+#boardBg[data-bg="wasteland"]::before { background: radial-gradient(40% 30% at 70% 15%, rgba(125, 255, 58, .3), rgba(0, 0, 0, 0) 70%), repeating-linear-gradient(100deg, rgba(232, 217, 168, 0) 0 30px, rgba(232, 217, 168, .12) 46px, rgba(232, 217, 168, 0) 70px); animation: sandDrift 12s linear infinite alternate; }
+#boardBg[data-bg="wasteland"]::after { background: radial-gradient(18% 14% at 85% 12%, rgba(125, 255, 58, .45), rgba(0, 0, 0, 0) 70%); animation: moonPulse 6s ease-in-out infinite; }
+/* game over: a green shockwave and a darker screen for a moment */
+#over.event-over .over-card::after { content: ""; position: absolute; left: 50%; top: 40%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid #7dff3a; pointer-events: none; animation: shock 1.1s ease-out 1; }
+@keyframes shock { from { transform: scale(.2); opacity: 1; } to { transform: scale(9); opacity: 0; } }
+#over.event-over { background: rgba(0, 0, 0, .72); }
+.calm #menu::before, .calm #menu::after, .calm #boardBg::before, .calm #boardBg::after, .calm .event-banner { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { body.event-on #menu::before, body.event-on #menu::after, #boardBg::before, #boardBg::after, #over.event-over .over-card::after { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -918,6 +924,7 @@ html[data-mode="dark"] { color-scheme: dark; }
   <button class="round l" id="mAboutBtn" aria-label="About" title="About"><svg class="ico"><use href="#i-info"/></svg></button>
   <button class="round r" id="mSetBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-gear"/></svg></button>
   <div class="menu-body">
+    <div class="event-banner" id="eventBanner" hidden><span class="ev-title" id="eventTitle"></span><span class="ev-time" id="eventTime"></span></div>
     <div class="hero">
       <div class="puzzle" id="puzzle" role="img" aria-label="Pentris Blast logo"></div>
       <h1 class="wm" aria-label="Pentris Blast">
@@ -1314,6 +1321,46 @@ const seedFor = (seed, n) => mulberry32((seed ^ Math.imul(n + 1, 0x9E3779B1)) >>
 let rnd = Math.random;     // swapped for a seeded generator while dealing a versus round
 
 /* ==========================================================================
+   While the event is active: the event skin (Dune Wraith) is equipped, the menu and game board take the wasteland theme, and a
+   countdown shows on the menu. The player's saved skin, settings, scores and progress are never changed; when the event ends
+   the saved skin is used again automatically. Dates come from public/event-config.js.
+   ========================================================================== */
+const EVENT_SKIN = 'dunewraith';
+const eventCfg = () => {
+  const c = (typeof window !== 'undefined' && window.PB_EVENT) || {};
+  const s = Date.parse(c.start || ''), e = Date.parse(c.end || '');
+  return { name: String(c.name || 'SANDFALL').slice(0, 24), start: isNaN(s) ? 0 : s, end: isNaN(e) ? 0 : e };
+};
+function eventActive(now) {
+  const c = eventCfg(), t = now === undefined ? Date.now() : now;
+  return c.end > 0 && t >= c.start && t < c.end;
+}
+/** The skin to use right now: the event skin while the event runs, otherwise the saved choice. */
+const effectiveSkin = saved => (eventActive() ? EVENT_SKIN : saved);
+/** Formats the time left as "3d 04:12:09" (or "04:12:09" under a day). */
+function eventLeft(now) {
+  const ms = Math.max(0, eventCfg().end - (now === undefined ? Date.now() : now)), s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = n => String(n).padStart(2, '0');
+  return (d ? d + 'd ' : '') + p(h) + ':' + p(m) + ':' + p(x);
+}
+let eventWasOn = null;
+/** Runs at start and every 15 seconds. Switches the skin, theme and banner when the event starts or ends. */
+function eventTick() {
+  const on = eventActive(), cfg = eventCfg();
+  const banner = $('eventBanner');
+  if (banner) {
+    banner.hidden = !on;
+    if (on) { $('eventTitle').textContent = cfg.name + ' - limited-time event'; $('eventTime').textContent = 'Ends in ' + eventLeft(); }
+  }
+  if (on === eventWasOn) return;                          // nothing changed: no work
+  eventWasOn = on;
+  if (skin !== effectiveSkin(prog.skin)) { skin = effectiveSkin(prog.skin); if (typeof layout === 'function') layout(); }
+  document.body.classList.toggle('event-on', on);
+  if (typeof applyLook === 'function') applyLook();
+  if (typeof toast === 'function' && eventWasOn !== null) toast(on ? cfg.name + ' has started: the wasteland theme and skin are on' : cfg.name + ' has ended: your skin is back');
+}
+setInterval(() => { if (typeof prog !== 'undefined') eventTick(); }, 15000);
+/* ==========================================================================
    Persistent state: settings, progress, best score
    ========================================================================== */
 const DEFAULT_SETTINGS = Object.freeze({ music: true, volume: 0.5, sfx: true, vibration: true, name: '', calm: false, theme: 'amber', appearance: 'dark', relay: true, diff: 'auto', detail: true, sfxVol: 0.9, shake: true, fx: 2, board: 'auto' });
@@ -1516,7 +1563,7 @@ const prog = { stats: boot0.stats, hist: boot0.hist, rec: boot0.rec, xp: boot0.x
 const saveSettings = () => Store.touch(true);
 const saveProgress = () => Store.touch();
 let best = boot0.best;
-let skin = boot0.skin;
+let skin = effectiveSkin(boot0.skin);                 // the Sandfall event skin while it runs (saved choice is not changed)
 Store.adopt(boot0.rev || boot0.updated ? boot0 : null, true);
 
 /* ==========================================================================
@@ -1569,6 +1616,7 @@ const SKINS = [
   { id: 'sorcerer', name: 'Crimson Hourglass', chal: 'd2' },
   { id: 'stormcaller', name: 'Stormcaller', chal: 's1' },
   { id: 'koi', name: 'Shogun Koi', chal: 's2' },
+  { id: 'dunewraith', name: 'Dune Wraith', chal: 'ev1' },
   { id: 'bloodmoon', name: 'Blood Moon', chal: 'bm1' },
   { id: 'solardial', name: 'Solar Dial', chal: 'sd1' }
 ];
@@ -1601,6 +1649,7 @@ const SKIN_FX = {
   nebula: { c: ['#ff4fa3', '#4f8cff', '#ffffff', '#b478ff'], k: 'star', g: 0.05, big: 1.4 }, eclipse: { c: ['#ffd666', '#ffaa3c', '#ffffff'], k: 'ring', g: 0, big: 1.2 },
   singularity: { c: ['#9664ff', '#ffffff', '#5ac8ff'], k: 'ring', g: 0, inward: true }, zenith: { c: ['#ffffff', '#ffd36b', '#ff5d73', '#5bb8ff', '#5fe3a1'], k: 'star', g: 0.1, big: 1.5 },
   sorcerer: { c: ['#ff4d4d', '#ffd1a8', '#ffb13b', '#ffffff'], k: ['shard', 'streak', 'dot', 'ring'], g: 0.35, spd: 1.3, big: 1.3, inward: true, sig: 1, ch: ['⌛', '!', '•'], words: ['TIME BENT', 'SANDS FALL', 'ONE MORE TURN', 'ALL THE SAND'] },
+  dunewraith: { c: ['#7dff3a', '#d8ff9a', '#2aa84a', '#e8d9a8'], k: ['dot', 'streak', 'shard', 'ring'], g: -0.12, spd: 1.35, big: 1.25, inward: false, ch: ['☢', '+', '•'], words: ['SANDFALL', 'RADIANT', 'SURVIVOR', 'GREEN GLOW'] },
   bloodmoon: { c: ['#ff3d3d', '#ffb3a0', '#7a0c14', '#ffd27a'], k: ['dot', 'shard', 'ring'], g: 0.15, spd: 1.2, big: 1.3, inward: false, ch: ['!', '•'], words: ['BLOOD MOON', 'CRIMSON TIDE', 'RISING'] },
   solardial: { c: ['#ffd54a', '#fff6c8', '#ffb13b', '#ffffff'], k: ['star', 'ring', 'streak', 'dot'], g: -0.05, spd: 1.4, big: 1.25, inward: false, ch: ['☀', '✦', '+'], words: ['NOON', 'HIGH SUN', 'ETERNAL', 'DAYLIGHT'] },
   regent: { c: ['#ffd54a', '#fff3c4', '#ff9a3c', '#ffffff'], k: ['streak', 'star', 'ring', 'shard'], g: -0.05, spd: 1.5, big: 1.35, inward: false, ch: ['☀', '✦', '+'], words: ['RADIANT', 'SUNRISE', 'GOLDEN HOUR', 'LET THERE BE LIGHT'] },
@@ -1691,6 +1740,7 @@ const CHALLENGES = [
   { id: 'sd1', tier: 5, title: 'Eternal noon', goal: 'Play 45 minutes of active time in one game', need: 45, val: () => Math.floor((G.ms | 0) / 60000), reward: 'solardial' },
   { id: 'd1', tier: 5, title: 'Sunrise', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
   { id: 'd2', tier: 5, title: 'Hourglass', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
+  { id: 'ev1', tier: 4, title: 'Sandfall', goal: 'Play during the SANDFALL event', need: 1, val: () => (eventActive() ? 1 : 0), reward: 'dunewraith' },
   { id: 's1', tier: 4, title: 'Eye of the storm', goal: 'Reach a x15 streak', need: 15, val: () => gameBestCombo, reward: 'stormcaller' },
   { id: 's2', tier: 4, title: 'Still waters', goal: 'Place 150 blocks in one game without a bomb', need: 150, val: () => G.bombs ? 0 : G.moves, reward: 'koi' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 20000 points without using a bomb',          need: 20000, val: () => G.bombs ? 0 : score }
@@ -2879,6 +2929,21 @@ const SKIN_PAINTERS = {
     g.strokeStyle = '#ffc83a'; g.lineWidth = Math.max(1.5, s * 0.045); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
     g.fillStyle = '#ffc83a'; [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.44, cy + Math.sin(a) * s * 0.44, s * 0.022, 0, 7); g.fill(); });
   },
+  /** Dune Wraith (event): a sand-coloured hooded survivor with glowing green eyes and a green energy seam. Original design. */
+  dunewraith(g, s, c) {
+    const r = s * 0.16, cx = s / 2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const bg = g.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#3a3424'); bg.addColorStop(1, '#14120b'); g.fillStyle = bg; g.fill();
+    g.save(); roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.clip();
+    g.fillStyle = 'rgba(232,217,168,.18)'; for (let i = 0; i < 26; i++) { g.fillRect((i * 37) % s, s * 0.7 + ((i * 23) % (s * 0.3)), s * 0.03, s * 0.012); }
+    const hood = g.createLinearGradient(0, s * 0.12, 0, s * 0.8); hood.addColorStop(0, '#e8d9a8'); hood.addColorStop(1, '#8a7449');
+    g.beginPath(); g.moveTo(cx, s * 0.12); g.quadraticCurveTo(s * 0.9, s * 0.2, s * 0.82, s * 0.86); g.lineTo(s * 0.18, s * 0.86); g.quadraticCurveTo(s * 0.1, s * 0.2, cx, s * 0.12); g.fillStyle = hood; g.fill();
+    g.fillStyle = '#0c0d08'; g.beginPath(); g.ellipse(cx, s * 0.5, s * 0.22, s * 0.2, 0, 0, 6.3); g.fill();
+    const glow = g.createRadialGradient(cx, s * 0.5, s * 0.02, cx, s * 0.5, s * 0.26); glow.addColorStop(0, 'rgba(125,255,58,.6)'); glow.addColorStop(1, 'rgba(125,255,58,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
+    g.fillStyle = '#7dff3a'; g.shadowColor = '#7dff3a'; g.shadowBlur = s * 0.12; [[cx - s * 0.09, s * 0.49], [cx + s * 0.09, s * 0.49]].forEach(q => { g.beginPath(); g.ellipse(q[0], q[1], s * 0.045, s * 0.03, 0, 0, 6.3); g.fill(); }); g.shadowBlur = 0;
+    g.strokeStyle = '#7dff3a'; g.lineWidth = Math.max(1.5, s * 0.035); g.globalAlpha = 0.85; g.beginPath(); g.moveTo(s * 0.2, s * 0.8); g.quadraticCurveTo(cx, s * 0.7, s * 0.8, s * 0.8); g.stroke(); g.globalAlpha = 1;
+    g.restore();
+    g.strokeStyle = '#7dff3a'; g.lineWidth = Math.max(1.5, s * 0.045); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  },
   regent(g, s, c) {
     const r = s * 0.16, cx = s / 2, cy = s / 2;
     roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#2a2f6b'); gr.addColorStop(0.55, '#141a40'); gr.addColorStop(1, '#0a0d24'); g.fillStyle = gr; g.fill();
@@ -3350,7 +3415,7 @@ const FAMILY_OF = {};
 [['eclipse', 'eclipse bloodmoon'], ['arcane', 'sorcerer regent'], ['fire', 'inferno lava phoenix dragon ruby sunset'], ['cyber', 'neon circuit pixel carbon'],
  ['frost', 'ice glass crystal diamond facet prism sapphire'], ['cosmic', 'galaxy nebula celestial singularity zenith aurora void solardial'],
  ['gem', 'gold royal emerald jade'], ['stone', 'wood brick marble steel obsidian amber'], ['soft', 'candy bubble sakura toxic mint'],
- ['cat', 'megacat'], ['storm', 'stormcaller'], ['koi', 'koi']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
+ ['cat', 'megacat'], ['storm', 'stormcaller'], ['koi', 'koi'], ['wasteland', 'dunewraith']].forEach(([f, ids]) => ids.split(' ').forEach(id => { FAMILY_OF[id] = f; }));
 let fxId = null;                                               // set while the preview draws, so the effect helpers use the previewed skin
 const curId = () => fxId || skin, famOf = id => FAMILY_OF[id || curId()] || 'classic';
 const withSkin = (id, fn) => { const o = fxId; fxId = id; try { return fn(); } finally { fxId = o; } };
@@ -3359,7 +3424,7 @@ const easeIO = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 let fxAnims = [];                                              // board-level signature animations in progress
 
 /* ---------- signature clear animations ---------- */
-const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme', storm: 'storm', koi: 'ripple' };
+const OVERLAY = { eclipse: 'eclipse', arcane: 'arcane', fire: 'fire', cyber: 'cyber', frost: 'frost', cosmic: 'cosmic', gem: 'gem', stone: 'puff', soft: 'pop', cat: 'meme', storm: 'storm', koi: 'ripple', wasteland: 'pop' };
 const SIG_DUR = { eclipse: 1150, arcane: 820, fire: 880, cyber: 780, frost: 920, cosmic: 720, gem: 720, puff: 540, pop: 620, meme: 1000, storm: 900, ripple: 1100 };
 /** Pushes a plain particle (respecting the particle cap and the effects-intensity setting). */
 function pPush(arr, o) { if (arr.length > PERF.cap + 30) return; arr.push(Object.assign({ vx: 0, vy: 0, g: 0, d: 1.8, r: 0, vr: 0, life: 1, sz: 3, k: 'dot' }, o)); }
@@ -3562,9 +3627,10 @@ const IDLE_FAMS = new Set(['eclipse', 'arcane', 'fire', 'cyber', 'frost', 'cosmi
    score or the network. Reduce motion shows the same picture without movement.
    ========================================================================== */
 const BOARD_BGS = { off: 'Off', aurora: 'Aurora', stars: 'Stars', embers: 'Embers', storm: 'Storm', waves: 'Waves' };
-const BG_AUTO = { storm: 'storm', koi: 'waves', fire: 'embers', cosmic: 'stars', eclipse: 'stars', frost: 'aurora', arcane: 'aurora' };
+const BG_AUTO = { wasteland: 'wasteland', storm: 'storm', koi: 'waves', fire: 'embers', cosmic: 'stars', eclipse: 'stars', frost: 'aurora', arcane: 'aurora' };
 function boardBgKind() {
   const b = settings.board; if (b && b !== 'auto') return b === 'off' ? '' : (BOARD_BGS[b] ? b : '');
+  if (eventActive()) return 'wasteland';                                 // the event theme while it runs
   return BG_AUTO[famOf(skin)] || '';
 }
 function applyBoardBg() {
@@ -3626,7 +3692,7 @@ const SKIN_SND = {
   ruby: [60, 'phr', 1.05, 4200, -3, .95], emerald: [64, 'dor', 1.1, 4800, 2, .9], sapphire: [71, 'min', 1.15, 5600, 0, .85], dragon: [38, 'phr', 1.2, 2600, -6, 1],
   phoenix: [64, 'maj', 1.3, 5200, 5, .95], nebula: [50, 'whole', 1.5, 3600, 6, .85], eclipse: [38, 'phr', 1.3, 3200, -6, 1], singularity: [26, 'whole', 1.6, 1800, -11, 1],
   zenith: [67, 'dor', 1.3, 0, 6, .8], megacat: [67, 'pent', 1, 0, 0, 1], regent: [67, 'maj', 1.15, 6000, 2, .95], sorcerer: [62, 'phr', 1.1, 3800, -4, .95],
-  bloodmoon: [33, 'phr', 1.3, 2200, -9, 1], solardial: [67, 'maj', 1.2, 6000, 3, .9],
+  dunewraith: [40, 'phr', 1.1, 2800, -6, .95], bloodmoon: [33, 'phr', 1.3, 2200, -9, 1], solardial: [67, 'maj', 1.2, 6000, 3, .9],
   stormcaller: [50, 'min', 1, 0, 0, 1], koi: [57, 'pent', 1.2, 4600, 2, .9]
 };
 const sndCache = {};
@@ -4341,6 +4407,7 @@ function renderOver() {
   countUp($('oScore'), score); $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
   const run = solo && lastRun && lastRun.score === score ? lastRun : null, fmt = v => Number(v).toLocaleString('en-US');
   $('oNew').hidden = !(solo && score > bestAtStart && score > 0);
+  { const ov = $('over'); if (ov) { ov.classList.remove('event-over'); void ov.offsetWidth; ov.classList.toggle('event-over', solo && eventActive()); } }   // SANDFALL: green shockwave on game over
   const oc = $('oChal');
   if (oc) { oc.hidden = !(solo && challengeTo > 0 && score > 0); if (!oc.hidden) oc.textContent = score > challengeTo ? 'You beat the challenge: ' + fmtN(score) + ' vs ' + fmtN(challengeTo) : 'Challenge: ' + fmtN(challengeTo - score) + ' more to beat ' + fmtN(challengeTo); }
   $('oPb').hidden = !(run && run.newBest);
@@ -5387,6 +5454,7 @@ $('mVsBtn').onclick = () => {
    Screens and dialogs
    ========================================================================== */
 const CHANGELOG = [
+  { v: '2.9.5', t: 'SANDFALL event', items: ['Limited-time SANDFALL event: the Dune Wraith skin, a wasteland theme with a sandstorm and a green moon, and a live countdown on the menu', 'Your saved skin, scores and settings are never changed; everything returns to normal when the event ends'] },
   { v: '2.9.5', t: 'Sound, speed and looks', items: ['Every skin now has its own full sound profile: pitch, scale, how long notes ring, how dark or bright they are and how loud. Rarer skins add a longer shimmer after big clears', 'Smoother effects on slower phones: the game watches its own frame rate and thins out particles when needed, and brings them back when the phone keeps up', 'New Appearance setting: Dark (the original look), Light, or System to follow your phone', 'New rainbow accent colour that matches your equipped skin', 'Verdant Regent is now Solar Oracle (a golden sun on navy) and Iron Sorcerer is now Crimson Hourglass (red and gold sand), both original designs with new colours, words and sounds. Same unlocks', 'Two new skins: Blood Moon (a red moon on black) and Solar Dial (a glowing sun on a dark dial). Both are very hard to unlock: Blood Moon needs a x25 streak in one game (Blood oath); Solar Dial needs 45 minutes of active play in one game (Eternal noon)', 'Share score sends a link: the link opens a share page with a badge banner, so messaging apps show a card with your score. Save picture downloads your board, rarity and stats as an image', 'Opening a friend\'s link shows a Beat badge on the menu, and the game-over card says whether you beat it', 'Game-over card redesigned. Share score sends a link and shows the result in the card; Save picture works on phones and computers', 'Logo now uses only official pieces'] },
   { v: '2.9.4', t: 'New main menu', items: ['Redesigned main menu: a big card for your equipped skin with its rarity badge, level and XP bar (Legendary and Mythic skins glow and shine)', 'Multiplayer, Challenges and Skins are now three tiles; Challenges shows how many you have completed', 'A stats strip with your best score, best combo and games played opens Statistics', 'Bigger glowing Play button and a twinkling night sky'] },
   { v: '2.9.3', t: 'Skins and backgrounds', items: ['Two new Legendary skins: Stormcaller (lightning strikes and rain on every clear) and Shogun Koi (water ripples and swimming koi), each with its own look, clear animation, particles and sound set', 'Unlock Stormcaller with a x15 streak and Shogun Koi with 150 blocks in one game without a bomb', 'Animated board backgrounds: Aurora, Stars, Embers, Storm and Waves, or Auto to match your skin (Settings > Board background). Reduce motion keeps them still'] },
@@ -5721,7 +5789,7 @@ function applyLook() {
 function applySave(sv) {
   Object.assign(settings, sv.settings);
   prog.stats = sv.stats; prog.hist = sv.hist; prog.rec = sv.rec || sanitizeRec(null, sv.best); prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin; prog.skill = sv.skill || { r: 0.06 };
-  best = sv.best; skin = sv.skin;
+  best = sv.best; skin = effectiveSkin(sv.skin);
   applyLook(); applyVolume(); syncSettingsUi(); if (tray) { layout(); updateHud(); }
   if (!$('menu').hidden) showMenu();
 }
@@ -5910,7 +5978,7 @@ $('playBtn').disabled = true;
 })();
 addEventListener('pagehide', e => { Store.flush(); if (!e.persisted && mp.match && chOpen()) sendRaw({ t: 'bye' }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) Store.flush(); });
-
+eventTick();                                             // check the Sandfall event window once at start (then every 15 s)
 /* ==========================================================================
    Update prompt. build.js stamps every page with a build id (<meta name="pb-build">) and writes the same id to /version.json.
    While the game is open it re-reads version.json (on start, when you come back to the app, and every 30 minutes). If the id changed
@@ -6059,110 +6127,6 @@ function reviveRun() {
 }
 $('reviveBtn').onclick = watchAdToRevive;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) adUi(); });
-/* ==========================================================================
-   Rewarded revive system. Test simulation is restricted to localhost and an
-   explicit query flag. The production adapter is intentionally unavailable until
-   a real rewarded-web provider is configured.
-   ========================================================================== */
-const REVIVE_DURATION_MS = 5000;
-const REVIVE_TEST_MODE = ['localhost', '127.0.0.1', '::1'].includes(location.hostname)
-  && new URLSearchParams(location.search).get('pbReviveTest') === '1';
-const revive = { used: false, offer: false, requested: false, deadline: 0, raf: 0, test: false, run: 0, timer: 0 };
-function resetReviveRun() {
-  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
-  revive.used = false; revive.offer = false; revive.requested = false; revive.deadline = 0; revive.test = false; revive.run++;
-  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
-  $('reviveOffer').classList.remove('expired');
-}
-/** Provider boundary: connect a real rewarded-web ad SDK here after account/inventory setup. */
-const rewardedAdProvider = Object.freeze({
-  ready: () => false,
-  show: async () => ({ rewarded: false, reason: 'provider-not-configured' })
-});
-function reviveAvailable() { return REVIVE_TEST_MODE || rewardedAdProvider.ready(); }
-function beginReviveOffer() {
-  resetReviveOfferOnly();
-  if (mp.match || revive.used || !reviveAvailable()) return;
-  revive.offer = true; revive.deadline = performance.now() + REVIVE_DURATION_MS;
-  $('reviveOffer').hidden = false;
-  $('reviveTestPanel').hidden = true;
-  if (REVIVE_TEST_MODE) $('reviveFoot').textContent = 'LOCAL TEST MODE • no real ad';
-  else $('reviveFoot').textContent = 'One revive per run';
-  updateReviveTimer();
-  revive.timer = setInterval(updateReviveTimer, 40);
-}
-function resetReviveOfferOnly() {
-  clearInterval(revive.timer); cancelAnimationFrame(revive.raf);
-  revive.offer = false; revive.requested = false;
-  $('reviveOffer').hidden = true; $('reviveTestPanel').hidden = true;
-}
-function updateReviveTimer() {
-  if (!revive.offer || revive.requested) { clearInterval(revive.timer); return; }
-  const left = Math.max(0, revive.deadline - performance.now());
-  const seconds = Math.ceil(left / 1000);
-  $('reviveCountdown').textContent = String(seconds);
-  $('reviveTimerBar').style.transform = 'scaleX(' + Math.max(0, left / REVIVE_DURATION_MS) + ')';
-  if (left <= 0) {
-    revive.offer = false; clearInterval(revive.timer);
-    const el = $('reviveOffer'); el.classList.add('expired');
-    setTimeout(() => { el.hidden = true; el.classList.remove('expired'); }, 190);
-  }
-}
-async function requestRevive() {
-  if (!revive.offer || revive.requested || revive.used || state !== 'over' || mp.match || performance.now() > revive.deadline) return;
-  revive.requested = true; clearInterval(revive.timer);
-  $('reviveBtn').disabled = true;
-  $('reviveCountdown').textContent = '…';
-  const runId = revive.run;
-  if (REVIVE_TEST_MODE) {
-    revive.test = true;
-    $('reviveTestPanel').hidden = false;
-    return;
-  }
-  const result = await rewardedAdProvider.show();
-  if (runId !== revive.run || state !== 'over') return;
-  if (result && result.rewarded) acceptReviveReward(runId, 'provider');
-  else failRevive(result && result.reason);
-}
-function acceptReviveReward(runId, source) {
-  if (source === 'test' && (!REVIVE_TEST_MODE || !revive.test)) return;
-  if (source !== 'test' && source !== 'provider') return;
-  if (runId !== revive.run || revive.used || state !== 'over' || mp.match || !revive.requested) return;
-  revive.used = true; revive.offer = false; revive.requested = false;
-  clearInterval(revive.timer); $('reviveTestPanel').hidden = true;
-  const now = performance.now(), old = [];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) {
-    old.push({ x, y, color: sp[y][x] ? specialSprite(sp[y][x]) : grid[y][x] });
-  }
-  newBoard();
-  clears = old.map((c, i) => ({ x: c.x, y: c.y, color: c.color, t0: now + Math.max(c.x, c.y) * 18 + i % 3 * 20 }));
-  waves = []; flashes = []; fxAnims = []; texts = []; bd = null; pops.fill(0); ripT.fill(0);
-  particles = []; flyers = [];
-  if (!calm() && settings.fx > 0) old.slice(0, CFG.MAX_PARTICLES / 2).forEach(c => burst(c.x, c.y, c.color, 2));
-  ringFx(view.size / 2, view.size / 2, view.size * .48, '#f2b441');
-  floatText('SECOND CHANCE', view.size / 2, view.size / 2, '#f2b441', 30);
-  combo = 0; snap = null; aim = null; state = 'play';
-  $('over').hidden = true; $('reviveOffer').hidden = true; $('reviveBtn').disabled = false;
-  stopMusic(); initAudio(); startMusic(); updateHud(); refreshTray(); drawNext(); renderPw(); layout(); kick(950);
-  toast('Revived! Board cleared');
-  vibrate([45, 25, 90]);
-  Store.touch(true);
-  scheduleDeadCheck();
-}
-function failRevive(reason) {
-  revive.requested = false; revive.offer = false; revive.used = true;
-  $('reviveTestPanel').hidden = true; $('reviveOffer').hidden = true;
-  $('reviveBtn').disabled = false;
-  if (reason === 'closed') toast('Ad closed. Revive not earned');
-  else if (reason === 'failed') toast('Ad failed. Revive not earned');
-  else if (reason === 'no-reward') toast('Reward not earned. Game over');
-  else toast('Rewarded ad unavailable');
-}
-$('reviveBtn').addEventListener('click', requestRevive);
-$('reviveTestReward').addEventListener('click', () => acceptReviveReward(revive.run, 'test'));
-$('reviveTestNoReward').addEventListener('click', () => failRevive('no-reward'));
-$('reviveTestFail').addEventListener('click', () => failRevive('failed'));
-$('reviveTestClose').addEventListener('click', () => failRevive('closed'));
 /* ==========================================================================
    Share. Solo game-over only. Share sends a LINK to /api/share?s=<score> (a page with preview tags, so messaging apps show the
    badge banner and score as a card). Save picture makes a PNG of the board with your score, rarity, skin and stats; it is built in

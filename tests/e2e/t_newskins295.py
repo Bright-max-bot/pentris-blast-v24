@@ -7,7 +7,7 @@ with sync_playwright() as p:
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('http://localhost:8790/t.html'); pg.wait_for_function("!document.getElementById('playBtn').disabled"); pg.wait_for_timeout(400)
     ok('both skins exist, Mythic', pg.evaluate("['bloodmoon','solardial'].every(id=>{const t=window.__t;const s=t.SKINS.find(k=>k.id===id);return s&&t.skinRarity(s)===4})"))
-    ok("48 skins", pg.evaluate("window.__t.SKINS.length")==48, pg.evaluate("window.__t.SKINS.length"))
+    ok("49 skins", pg.evaluate("window.__t.SKINS.length")==49, pg.evaluate("window.__t.SKINS.length"))
     ok('Blood oath needs x25', pg.evaluate("(()=>{const c=window.__t.CHALLENGES.find(x=>x.id==='bm1');return c.need===25})()"))
     ok('Eternal noon needs 45 minutes', pg.evaluate("(()=>{const c=window.__t.CHALLENGES.find(x=>x.id==='sd1');return c.need===45})()"))
     ok('x24 does not unlock Blood Moon', pg.evaluate("(()=>{const t=window.__t;t.prog.unlocked.bloodmoon=false;delete t.prog.chal.bm1;t.setCombo(24);return true})()"))

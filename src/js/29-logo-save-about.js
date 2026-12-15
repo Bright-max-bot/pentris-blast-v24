@@ -63,7 +63,7 @@ function applyLook() {
 function applySave(sv) {
   Object.assign(settings, sv.settings);
   prog.stats = sv.stats; prog.hist = sv.hist; prog.rec = sv.rec || sanitizeRec(null, sv.best); prog.xp = sv.xp; prog.unlocked = sv.unlocked; prog.chal = sv.chal; prog.cbest = sv.cbest; prog.skin = sv.skin; prog.skill = sv.skill || { r: 0.06 };
-  best = sv.best; skin = sv.skin;
+  best = sv.best; skin = effectiveSkin(sv.skin);
   applyLook(); applyVolume(); syncSettingsUi(); if (tray) { layout(); updateHud(); }
   if (!$('menu').hidden) showMenu();
 }

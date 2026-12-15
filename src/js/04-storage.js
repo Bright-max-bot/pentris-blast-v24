@@ -177,6 +177,6 @@ const prog = { stats: boot0.stats, hist: boot0.hist, rec: boot0.rec, xp: boot0.x
 const saveSettings = () => Store.touch(true);
 const saveProgress = () => Store.touch();
 let best = boot0.best;
-let skin = boot0.skin;
+let skin = effectiveSkin(boot0.skin);                 // the Sandfall event skin while it runs (saved choice is not changed)
 Store.adopt(boot0.rev || boot0.updated ? boot0 : null, true);
 

@@ -201,6 +201,7 @@ function renderOver() {
   countUp($('oScore'), score); $('oBest').textContent = best; $('oLines').textContent = gameLines; $('oCombo').textContent = gameBestCombo;
   const run = solo && lastRun && lastRun.score === score ? lastRun : null, fmt = v => Number(v).toLocaleString('en-US');
   $('oNew').hidden = !(solo && score > bestAtStart && score > 0);
+  { const ov = $('over'); if (ov) { ov.classList.remove('event-over'); void ov.offsetWidth; ov.classList.toggle('event-over', solo && eventActive()); } }   // SANDFALL: green shockwave on game over
   const oc = $('oChal');
   if (oc) { oc.hidden = !(solo && challengeTo > 0 && score > 0); if (!oc.hidden) oc.textContent = score > challengeTo ? 'You beat the challenge: ' + fmtN(score) + ' vs ' + fmtN(challengeTo) : 'Challenge: ' + fmtN(challengeTo - score) + ' more to beat ' + fmtN(challengeTo); }
   $('oPb').hidden = !(run && run.newBest);

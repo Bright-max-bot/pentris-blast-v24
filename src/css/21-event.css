@@ -1,0 +1,25 @@
+/*# 21-event.css - SANDFALL event: menu theme (sandstorm, pulsing green moon, floating particles), banner, wasteland board, game-over shockwave */
+.event-banner { position: relative; z-index: 2; margin: 0 auto 10px; width: fit-content; max-width: 100%; padding: 8px 14px; border-radius: 14px; text-align: center;
+  background: linear-gradient(180deg, rgba(20, 22, 14, .92), rgba(10, 12, 8, .92)); border: 1px solid #7dff3a; box-shadow: 0 0 22px rgba(125, 255, 58, .35); }
+.event-banner[hidden] { display: none; }
+.ev-title { display: block; font: 800 13px/1.2 var(--mono); letter-spacing: .08em; color: #d8ff9a; text-transform: uppercase; }
+.ev-time { display: block; margin-top: 3px; font: 700 12px/1.2 var(--mono); color: #e8d9a8; font-variant-numeric: tabular-nums; }
+/* menu theme: applied while the event runs */
+body.event-on #menu { background: radial-gradient(70% 45% at 50% 18%, rgba(125, 255, 58, .32), rgba(0, 0, 0, 0) 70%), linear-gradient(180deg, #1c1d14 0%, #2a2414 55%, #0f0e08 100%) !important; }
+body.event-on #menu::before { content: ""; position: absolute; left: 50%; top: 9%; width: 170px; height: 170px; margin-left: -85px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 40% 38%, #eaffd0 0%, #7dff3a 40%, rgba(60, 160, 30, .5) 66%, rgba(0, 0, 0, 0) 72%); box-shadow: 0 0 60px rgba(125, 255, 58, .55); animation: moonPulse 5.5s ease-in-out infinite; }
+body.event-on #menu::after { content: ""; position: absolute; inset: -20%; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(100deg, rgba(232, 217, 168, 0) 0 60px, rgba(232, 217, 168, .14) 90px, rgba(232, 217, 168, 0) 150px); animation: sandDrift 9s linear infinite; }
+@keyframes moonPulse { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes sandDrift { from { transform: translate3d(-12%, 0, 0); } to { transform: translate3d(12%, -4%, 0); } }
+body.event-on .hero, body.event-on .menu-body { position: relative; z-index: 1; }
+/* wasteland board background (auto while the event runs) */
+#boardBg[data-bg="wasteland"] { background: linear-gradient(180deg, #1c1d14, #2a2414 70%, #14120b); }
+#boardBg[data-bg="wasteland"]::before { background: radial-gradient(40% 30% at 70% 15%, rgba(125, 255, 58, .3), rgba(0, 0, 0, 0) 70%), repeating-linear-gradient(100deg, rgba(232, 217, 168, 0) 0 30px, rgba(232, 217, 168, .12) 46px, rgba(232, 217, 168, 0) 70px); animation: sandDrift 12s linear infinite alternate; }
+#boardBg[data-bg="wasteland"]::after { background: radial-gradient(18% 14% at 85% 12%, rgba(125, 255, 58, .45), rgba(0, 0, 0, 0) 70%); animation: moonPulse 6s ease-in-out infinite; }
+/* game over: a green shockwave and a darker screen for a moment */
+#over.event-over .over-card::after { content: ""; position: absolute; left: 50%; top: 40%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid #7dff3a; pointer-events: none; animation: shock 1.1s ease-out 1; }
+@keyframes shock { from { transform: scale(.2); opacity: 1; } to { transform: scale(9); opacity: 0; } }
+#over.event-over { background: rgba(0, 0, 0, .72); }
+.calm #menu::before, .calm #menu::after, .calm #boardBg::before, .calm #boardBg::after, .calm .event-banner { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { body.event-on #menu::before, body.event-on #menu::after, #boardBg::before, #boardBg::after, #over.event-over .over-card::after { animation: none !important; } }

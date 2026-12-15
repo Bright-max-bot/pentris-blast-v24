@@ -13,11 +13,6 @@
     "test:e2e": "python3 tests/run-all.py"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.1",
     "acorn": "^8.14.0"
-  },
-  "dependencies": {
-    "@capacitor/android": "^8.7.1",
-    "@capacitor/core": "^8.7.1"
   }
 }

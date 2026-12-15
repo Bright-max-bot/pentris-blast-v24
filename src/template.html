@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script src="ads-config.js"></script>
+<script src="event-config.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
 <style>
@@ -106,6 +107,7 @@
   <button class="round l" id="mAboutBtn" aria-label="About" title="About"><svg class="ico"><use href="#i-info"/></svg></button>
   <button class="round r" id="mSetBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-gear"/></svg></button>
   <div class="menu-body">
+    <div class="event-banner" id="eventBanner" hidden><span class="ev-title" id="eventTitle"></span><span class="ev-time" id="eventTime"></span></div>
     <div class="hero">
       <div class="puzzle" id="puzzle" role="img" aria-label="Pentris Blast logo"></div>
       <h1 class="wm" aria-label="Pentris Blast">

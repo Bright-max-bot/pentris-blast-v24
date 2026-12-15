@@ -5,9 +5,10 @@
    score or the network. Reduce motion shows the same picture without movement.
    ========================================================================== */
 const BOARD_BGS = { off: 'Off', aurora: 'Aurora', stars: 'Stars', embers: 'Embers', storm: 'Storm', waves: 'Waves' };
-const BG_AUTO = { storm: 'storm', koi: 'waves', fire: 'embers', cosmic: 'stars', eclipse: 'stars', frost: 'aurora', arcane: 'aurora' };
+const BG_AUTO = { wasteland: 'wasteland', storm: 'storm', koi: 'waves', fire: 'embers', cosmic: 'stars', eclipse: 'stars', frost: 'aurora', arcane: 'aurora' };
 function boardBgKind() {
   const b = settings.board; if (b && b !== 'auto') return b === 'off' ? '' : (BOARD_BGS[b] ? b : '');
+  if (eventActive()) return 'wasteland';                                 // the event theme while it runs
   return BG_AUTO[famOf(skin)] || '';
 }
 function applyBoardBg() {

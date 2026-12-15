@@ -4,8 +4,8 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 
 ## Summary
 
-- Parts: 37 JavaScript, 20 CSS
-- DOM ids defined in the template: 249; referenced from code: 192
+- Parts: 38 JavaScript, 21 CSS
+- DOM ids defined in the template: 252; referenced from code: 195
 - Referenced but not defined in the static template (created dynamically or missing): none
 - Inline `on*=` handlers in the template: 0
 - Globals exposed on `window`: PB
@@ -26,6 +26,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 |---|---|---|---|---|
 | 01-config | 0 | 6 | 0 | 0/0/0 |
 | 02-utils | 1 | 7 | 0 | 0/0/0 |
+| 02b-event | 3 | 4 | 0 | 0/1/0 |
 | 03-state | 0 | 7 | 0 | 0/0/0 |
 | 04-storage | 6 | 17 | 11 | 3/0/0 |
 | 05-skins-tasks | 3 | 3 | 0 | 0/0/0 |
@@ -60,16 +61,17 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 | 32-init | 0 | 0 | 2 | 1/0/1 |
 | 33-update | 3 | 3 | 3 | 3/1/0 |
 | 34-ads | 11 | 9 | 2 | 3/0/0 |
-| 35-share | 9 | 3 | 0 | 2/0/0 |
+| 35-share | 9 | 4 | 1 | 2/0/0 |
 
 ## Cross-part dependencies (part -> parts whose names it uses)
 
 - **01-config** -> (none)
 - **02-utils** -> (none)
+- **02b-event** -> 04-storage(5), 02-utils(3), 22-layout(2), 29-logo-save-about(2), 13-board-render-effects(2)
 - **03-state** -> (none)
-- **04-storage** -> 11-game-state-hud(17), 09-board-dealer(12), 01-config(7), 02-utils(6), 03-state(5), 23-net-core(2), 18-special-blocks(2), 06-challenges(1), 20-powerups(1), 19-game-flow(1)
+- **04-storage** -> 11-game-state-hud(17), 09-board-dealer(12), 01-config(7), 02-utils(6), 03-state(5), 23-net-core(2), 18-special-blocks(2), 06-challenges(1), 20-powerups(1), 19-game-flow(1), 02b-event(1)
 - **05-skins-tasks** -> 04-storage(15), 06-challenges(3), 13-board-render-effects(2), 08-audio(1)
-- **06-challenges** -> 11-game-state-hud(23), 04-storage(10), 02-utils(4), 08-audio(2), 09-board-dealer(1), 05-skins-tasks(1), 10-sprites-skin-painters(1)
+- **06-challenges** -> 11-game-state-hud(23), 04-storage(10), 02-utils(4), 08-audio(2), 02b-event(1), 09-board-dealer(1), 05-skins-tasks(1), 10-sprites-skin-painters(1)
 - **07-shapes** -> 02-utils(4), 01-config(1)
 - **08-audio** -> 15-sound-identity(15), 04-storage(6), 13-board-render-effects(3), 11-game-state-hud(1), 10-sprites-skin-painters(1)
 - **09-board-dealer** -> 01-config(66), 02-utils(31), 07-shapes(18), 04-storage(10), 23-net-core(7), 03-state(6), 11-game-state-hud(2), 06-challenges(1), 18-special-blocks(1)
@@ -78,7 +80,7 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 - **12-scoring** -> 11-game-state-hud(8), 18-special-blocks(2)
 - **13-board-render-effects** -> 11-game-state-hud(127), 10-sprites-skin-painters(58), 01-config(53), 14-skin-identity(17), 18-special-blocks(17), 09-board-dealer(12), 04-storage(10), 08-audio(5), 20-powerups(5), 02-utils(3), 12-scoring(1)
 - **14-skin-identity** -> 02-utils(38), 01-config(7), 10-sprites-skin-painters(7), 09-board-dealer(6), 13-board-render-effects(4), 11-game-state-hud(4), 04-storage(3)
-- **14a-board-bg** -> 04-storage(10), 02-utils(5), 10-sprites-skin-painters(2), 14-skin-identity(1), 13-board-render-effects(1), 28-dialogs(1)
+- **14a-board-bg** -> 04-storage(10), 02-utils(5), 10-sprites-skin-painters(2), 02b-event(1), 14-skin-identity(1), 13-board-render-effects(1), 28-dialogs(1)
 - **14b-appearance** -> 04-storage(16), 02-utils(4), 03-state(3), 28-dialogs(1), 11-game-state-hud(1)
 - **15-sound-identity** -> 01-config(48), 08-audio(9), 14-skin-identity(2), 05-skins-tasks(2)
 - **16-skin-preview** -> 14-skin-identity(11), 01-config(10), 08-audio(9), 02-utils(8), 13-board-render-effects(5), 04-storage(4), 10-sprites-skin-painters(3), 05-skins-tasks(3), 28-dialogs(3), 27-screens(1)
@@ -97,10 +99,10 @@ Generated from `src/`. Dependency counts ignore variable shadowing, so they are 
 - **29-logo-save-about** -> 04-storage(43), 02-utils(28), 13-board-render-effects(10), 27-screens(5), 03-state(3), 01-config(3), 14b-appearance(2), 08-audio(2), 11-game-state-hud(2), 14a-board-bg(1), 28-dialogs(1), 22-layout(1), 19-game-flow(1), 05-skins-tasks(1)
 - **30-boot** -> 09-board-dealer(3), 11-game-state-hud(2), 20-powerups(1)
 - **31-dev-console** -> 04-storage(39), 06-challenges(11), 05-skins-tasks(8), 11-game-state-hud(7), 28-dialogs(4), 23-net-core(3), 09-board-dealer(2), 27-screens(1)
-- **32-init** -> 04-storage(17), 02-utils(5), 29-logo-save-about(4), 23-net-core(3), 01-config(2), 27-screens(2), 05-skins-tasks(1), 22-layout(1), 11-game-state-hud(1), 28-dialogs(1), 13-board-render-effects(1), 19-game-flow(1), 24-net-events(1)
+- **32-init** -> 04-storage(17), 02-utils(5), 29-logo-save-about(4), 23-net-core(3), 01-config(2), 27-screens(2), 05-skins-tasks(1), 22-layout(1), 11-game-state-hud(1), 28-dialogs(1), 13-board-render-effects(1), 19-game-flow(1), 24-net-events(1), 02b-event(1)
 - **33-update** -> 02-utils(4), 23-net-core(2), 11-game-state-hud(1), 01-config(1), 04-storage(1)
 - **34-ads** -> 09-board-dealer(12), 04-storage(11), 11-game-state-hud(10), 06-challenges(7), 02-utils(6), 10-sprites-skin-painters(6), 01-config(5), 13-board-render-effects(5), 08-audio(3), 23-net-core(2), 19-game-flow(2), 20-powerups(2), 18-special-blocks(1)
-- **35-share** -> 11-game-state-hud(13), 03-state(10), 04-storage(4), 05-skins-tasks(4), 02-utils(2), 23-net-core(2), 10-sprites-skin-painters(1)
+- **35-share** -> 11-game-state-hud(13), 03-state(10), 04-storage(4), 05-skins-tasks(4), 02-utils(3), 23-net-core(2), 10-sprites-skin-painters(1)
 
 ## Top-level declarations per part
 
@@ -115,6 +117,12 @@ Other: `APP`, `CFG`, `PERF`, `KEYS`, `N`, `FULL`
 Functions: `mulberry32`
 
 Other: `$`, `easeOut`, `storage`, `popcount`, `clamp01`, `seedFor`, `rnd`
+
+### 02b-event
+
+Functions: `eventActive`, `eventLeft`, `eventTick`
+
+Other: `EVENT_SKIN`, `eventCfg`, `effectiveSkin`, `eventWasOn`
 
 ### 03-state
 
@@ -324,5 +332,5 @@ Other: `ADS_TEST`, `ADS_TIMEOUT_MS`, `ADS_SHOW_WATCHDOG_MS`, `ADS_REWARD_GRACE_M
 
 Functions: `shareUrl`, `shareText`, `shareCanvas`, `roundRectPath`, `shareStatus`, `copyText`, `shareScore`, `savePicture`, `challengeSync`
 
-Other: `SHARE_ORIGIN`, `fmtN`, `RARITY_RGB`
+Other: `SHARE_ORIGIN`, `fmtN`, `RARITY_RGB`, `onClick`
 

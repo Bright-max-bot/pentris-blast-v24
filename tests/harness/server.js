@@ -39,6 +39,8 @@ http.createServer((req, res) => {
     };
     handler(req, res); return;
   }
+  // Tests run with the SANDFALL event OFF unless PB_EVENT_LIVE=1 (the event test routes its own dates).
+  if (u.pathname === '/event-config.js' && !process.env.PB_EVENT_LIVE) { res.setHeader('Content-Type', 'text/javascript'); res.end("window.PB_EVENT={id:'sandfall',name:'SANDFALL',start:'2020-01-01T00:00:00Z',end:'2020-02-01T00:00:00Z'};"); return; }
   if (u.pathname === '/api/share') { require(path.join(ROOT, 'api', 'share.js'))(req, res); return; }
   if (u.pathname === '/index.html' || u.pathname === '/') { res.setHeader('Content-Type', 'text/html'); res.end(fs.readFileSync(SRC)); return; }
   if (u.pathname === '/t.html') { res.setHeader('Content-Type', 'text/html'); res.end(hooked()); return; }

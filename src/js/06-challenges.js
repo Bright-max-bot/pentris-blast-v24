@@ -60,6 +60,7 @@ const CHALLENGES = [
   { id: 'sd1', tier: 5, title: 'Eternal noon', goal: 'Play 45 minutes of active time in one game', need: 45, val: () => Math.floor((G.ms | 0) / 60000), reward: 'solardial' },
   { id: 'd1', tier: 5, title: 'Sunrise', goal: 'Score 48000 points in one game', need: 48000, val: () => score, reward: 'regent' },
   { id: 'd2', tier: 5, title: 'Hourglass', goal: 'Empty the whole board 3 times without a bomb', need: 3, val: () => G.bombs ? 0 : G.sweeps, reward: 'sorcerer' },
+  { id: 'ev1', tier: 4, title: 'Sandfall', goal: 'Play during the SANDFALL event', need: 1, val: () => (eventActive() ? 1 : 0), reward: 'dunewraith' },
   { id: 's1', tier: 4, title: 'Eye of the storm', goal: 'Reach a x15 streak', need: 15, val: () => gameBestCombo, reward: 'stormcaller' },
   { id: 's2', tier: 4, title: 'Still waters', goal: 'Place 150 blocks in one game without a bomb', need: 150, val: () => G.bombs ? 0 : G.moves, reward: 'koi' },
   { id: 'x5', tier: 4, title: 'Pure',           goal: 'Score 20000 points without using a bomb',          need: 20000, val: () => G.bombs ? 0 : score }

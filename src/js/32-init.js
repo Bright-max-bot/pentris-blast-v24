@@ -20,4 +20,4 @@ $('playBtn').disabled = true;
 })();
 addEventListener('pagehide', e => { Store.flush(); if (!e.persisted && mp.match && chOpen()) sendRaw({ t: 'bye' }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) Store.flush(); });
-
+eventTick();                                             // check the Sandfall event window once at start (then every 15 s)

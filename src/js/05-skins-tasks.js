@@ -49,6 +49,7 @@ const SKINS = [
   { id: 'sorcerer', name: 'Crimson Hourglass', chal: 'd2' },
   { id: 'stormcaller', name: 'Stormcaller', chal: 's1' },
   { id: 'koi', name: 'Shogun Koi', chal: 's2' },
+  { id: 'dunewraith', name: 'Dune Wraith', chal: 'ev1' },
   { id: 'bloodmoon', name: 'Blood Moon', chal: 'bm1' },
   { id: 'solardial', name: 'Solar Dial', chal: 'sd1' }
 ];
@@ -81,6 +82,7 @@ const SKIN_FX = {
   nebula: { c: ['#ff4fa3', '#4f8cff', '#ffffff', '#b478ff'], k: 'star', g: 0.05, big: 1.4 }, eclipse: { c: ['#ffd666', '#ffaa3c', '#ffffff'], k: 'ring', g: 0, big: 1.2 },
   singularity: { c: ['#9664ff', '#ffffff', '#5ac8ff'], k: 'ring', g: 0, inward: true }, zenith: { c: ['#ffffff', '#ffd36b', '#ff5d73', '#5bb8ff', '#5fe3a1'], k: 'star', g: 0.1, big: 1.5 },
   sorcerer: { c: ['#ff4d4d', '#ffd1a8', '#ffb13b', '#ffffff'], k: ['shard', 'streak', 'dot', 'ring'], g: 0.35, spd: 1.3, big: 1.3, inward: true, sig: 1, ch: ['⌛', '!', '•'], words: ['TIME BENT', 'SANDS FALL', 'ONE MORE TURN', 'ALL THE SAND'] },
+  dunewraith: { c: ['#7dff3a', '#d8ff9a', '#2aa84a', '#e8d9a8'], k: ['dot', 'streak', 'shard', 'ring'], g: -0.12, spd: 1.35, big: 1.25, inward: false, ch: ['☢', '+', '•'], words: ['SANDFALL', 'RADIANT', 'SURVIVOR', 'GREEN GLOW'] },
   bloodmoon: { c: ['#ff3d3d', '#ffb3a0', '#7a0c14', '#ffd27a'], k: ['dot', 'shard', 'ring'], g: 0.15, spd: 1.2, big: 1.3, inward: false, ch: ['!', '•'], words: ['BLOOD MOON', 'CRIMSON TIDE', 'RISING'] },
   solardial: { c: ['#ffd54a', '#fff6c8', '#ffb13b', '#ffffff'], k: ['star', 'ring', 'streak', 'dot'], g: -0.05, spd: 1.4, big: 1.25, inward: false, ch: ['☀', '✦', '+'], words: ['NOON', 'HIGH SUN', 'ETERNAL', 'DAYLIGHT'] },
   regent: { c: ['#ffd54a', '#fff3c4', '#ff9a3c', '#ffffff'], k: ['streak', 'star', 'ring', 'shard'], g: -0.05, spd: 1.5, big: 1.35, inward: false, ch: ['☀', '✦', '+'], words: ['RADIANT', 'SUNRISE', 'GOLDEN HOUR', 'LET THERE BE LIGHT'] },

@@ -552,6 +552,21 @@ const SKIN_PAINTERS = {
     g.strokeStyle = '#ffc83a'; g.lineWidth = Math.max(1.5, s * 0.045); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
     g.fillStyle = '#ffc83a'; [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.44, cy + Math.sin(a) * s * 0.44, s * 0.022, 0, 7); g.fill(); });
   },
+  /** Dune Wraith (event): a sand-coloured hooded survivor with glowing green eyes and a green energy seam. Original design. */
+  dunewraith(g, s, c) {
+    const r = s * 0.16, cx = s / 2;
+    roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const bg = g.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#3a3424'); bg.addColorStop(1, '#14120b'); g.fillStyle = bg; g.fill();
+    g.save(); roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); g.clip();
+    g.fillStyle = 'rgba(232,217,168,.18)'; for (let i = 0; i < 26; i++) { g.fillRect((i * 37) % s, s * 0.7 + ((i * 23) % (s * 0.3)), s * 0.03, s * 0.012); }
+    const hood = g.createLinearGradient(0, s * 0.12, 0, s * 0.8); hood.addColorStop(0, '#e8d9a8'); hood.addColorStop(1, '#8a7449');
+    g.beginPath(); g.moveTo(cx, s * 0.12); g.quadraticCurveTo(s * 0.9, s * 0.2, s * 0.82, s * 0.86); g.lineTo(s * 0.18, s * 0.86); g.quadraticCurveTo(s * 0.1, s * 0.2, cx, s * 0.12); g.fillStyle = hood; g.fill();
+    g.fillStyle = '#0c0d08'; g.beginPath(); g.ellipse(cx, s * 0.5, s * 0.22, s * 0.2, 0, 0, 6.3); g.fill();
+    const glow = g.createRadialGradient(cx, s * 0.5, s * 0.02, cx, s * 0.5, s * 0.26); glow.addColorStop(0, 'rgba(125,255,58,.6)'); glow.addColorStop(1, 'rgba(125,255,58,0)'); g.fillStyle = glow; g.fillRect(0, 0, s, s);
+    g.fillStyle = '#7dff3a'; g.shadowColor = '#7dff3a'; g.shadowBlur = s * 0.12; [[cx - s * 0.09, s * 0.49], [cx + s * 0.09, s * 0.49]].forEach(q => { g.beginPath(); g.ellipse(q[0], q[1], s * 0.045, s * 0.03, 0, 0, 6.3); g.fill(); }); g.shadowBlur = 0;
+    g.strokeStyle = '#7dff3a'; g.lineWidth = Math.max(1.5, s * 0.035); g.globalAlpha = 0.85; g.beginPath(); g.moveTo(s * 0.2, s * 0.8); g.quadraticCurveTo(cx, s * 0.7, s * 0.8, s * 0.8); g.stroke(); g.globalAlpha = 1;
+    g.restore();
+    g.strokeStyle = '#7dff3a'; g.lineWidth = Math.max(1.5, s * 0.045); roundRect(g, 1.5, 1.5, s - 3, s - 3, r); g.stroke();
+  },
   regent(g, s, c) {
     const r = s * 0.16, cx = s / 2, cy = s / 2;
     roundRect(g, s * 0.02, s * 0.02, s * 0.96, s * 0.96, r); const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, '#2a2f6b'); gr.addColorStop(0.55, '#141a40'); gr.addColorStop(1, '#0a0d24'); g.fillStyle = gr; g.fill();

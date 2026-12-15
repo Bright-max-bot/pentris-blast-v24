@@ -27,6 +27,20 @@
    ],
    "classes": []
   },
+  "02b-event": {
+   "functions": [
+    "eventActive",
+    "eventLeft",
+    "eventTick"
+   ],
+   "vars": [
+    "EVENT_SKIN",
+    "eventCfg",
+    "effectiveSkin",
+    "eventWasOn"
+   ],
+   "classes": []
+  },
   "03-state": {
    "functions": [],
    "vars": [
@@ -810,7 +824,8 @@
    "vars": [
     "SHARE_ORIGIN",
     "fmtN",
-    "RARITY_RGB"
+    "RARITY_RGB",
+    "onClick"
    ],
    "classes": []
   }
@@ -818,6 +833,13 @@
  "dependencies": {
   "01-config": [],
   "02-utils": [],
+  "02b-event": [
+   "04-storage(5)",
+   "02-utils(3)",
+   "22-layout(2)",
+   "29-logo-save-about(2)",
+   "13-board-render-effects(2)"
+  ],
   "03-state": [],
   "04-storage": [
    "11-game-state-hud(17)",
@@ -829,7 +851,8 @@
    "18-special-blocks(2)",
    "06-challenges(1)",
    "20-powerups(1)",
-   "19-game-flow(1)"
+   "19-game-flow(1)",
+   "02b-event(1)"
   ],
   "05-skins-tasks": [
    "04-storage(15)",
@@ -842,6 +865,7 @@
    "04-storage(10)",
    "02-utils(4)",
    "08-audio(2)",
+   "02b-event(1)",
    "09-board-dealer(1)",
    "05-skins-tasks(1)",
    "10-sprites-skin-painters(1)"
@@ -918,6 +942,7 @@
    "04-storage(10)",
    "02-utils(5)",
    "10-sprites-skin-painters(2)",
+   "02b-event(1)",
    "14-skin-identity(1)",
    "13-board-render-effects(1)",
    "28-dialogs(1)"
@@ -1153,7 +1178,8 @@
    "28-dialogs(1)",
    "13-board-render-effects(1)",
    "19-game-flow(1)",
-   "24-net-events(1)"
+   "24-net-events(1)",
+   "02b-event(1)"
   ],
   "33-update": [
    "02-utils(4)",
@@ -1182,13 +1208,13 @@
    "03-state(10)",
    "04-storage(4)",
    "05-skins-tasks(4)",
-   "02-utils(2)",
+   "02-utils(3)",
    "23-net-core(2)",
    "10-sprites-skin-painters(1)"
   ]
  },
- "domIdsDefinedInTemplate": 249,
- "domIdsReferenced": 192,
+ "domIdsDefinedInTemplate": 252,
+ "domIdsReferenced": 195,
  "domIdsReferencedButNotStatic": [],
  "storage": [
   "key",
@@ -1248,6 +1274,7 @@
  "listeners": {
   "01-config": 0,
   "02-utils": 0,
+  "02b-event": 0,
   "03-state": 0,
   "04-storage": 11,
   "05-skins-tasks": 0,
@@ -1282,7 +1309,7 @@
   "32-init": 2,
   "33-update": 3,
   "34-ads": 2,
-  "35-share": 0
+  "35-share": 1
  },
  "timers": {
   "01-config": {
@@ -1293,6 +1320,11 @@
   "02-utils": {
    "setTimeout": 0,
    "setInterval": 0,
+   "raf": 0
+  },
+  "02b-event": {
+   "setTimeout": 0,
+   "setInterval": 1,
    "raf": 0
   },
   "03-state": {
